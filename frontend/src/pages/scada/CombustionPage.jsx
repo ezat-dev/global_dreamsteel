@@ -8,7 +8,7 @@ import { useStageStretch } from '../../components/scada/useStageScale';
 import useFolderTagValues from '../../components/scada/useFolderTagValues';
 import useAlarmList from '../../components/scada/useAlarmList';
 import {
-  lampClassOf, lampOf, tagState, writeTag, TAG_ON, TAG_UNKNOWN,
+  lampClassOf, lampOf, tagState, writeTag, TAG_OFF, TAG_ON, TAG_UNKNOWN,
 } from '../../api/scada/foldertagApi';
 import { useHoldMs } from '../../components/scada/HoldMsContext';
 import { beginPress, endPress } from '../../components/scada/pressGuard';
@@ -328,12 +328,13 @@ export default function CombustionPage() {
   const { values: tagValues, error: tagValueError } = useFolderTagValues(CB_FOLDER_ID);
 
   /* 위쪽 배관 부속 여섯 — 값이 1이면 초록, 0이거나 못 읽으면 빨강(빨강일 때만 클래스가 붙는다).
+     압력스위치 넷(zeroGreen)은 반대로 0이면 초록, 1이거나 못 읽으면 빨강이다(2026-11-30).
      구동화면 화살표·모터와 같은 방식이다: 작화는 memo로 묶인 고정 그림이라 값을 넘기지
      않고, 무대에 클래스만 붙여서 실제로 색을 바꾸는 일은 CombustionPage.css가 맡는다.
 
      tagValues 아래에 두어야 한다 — 위에 두면 선언 전에 읽어서(TDZ) 렌더가 통째로 죽는다. */
   const fittingRedClasses = Object.entries(FITTING_TAGS)
-    .filter(([, fitting]) => tagState(tagValues?.[fitting.tag]) !== TAG_ON)
+    .filter(([, fitting]) => tagState(tagValues?.[fitting.tag]) !== (fitting.zeroGreen ? TAG_OFF : TAG_ON))
     .map(([cls]) => ` ${fittingRedClass(cls)}`)
     .join('');
 

@@ -27,20 +27,24 @@ import i18n from '../../i18n';
      blower-pre  x 917 y  9  연소 BLOWER 압력 조절밸브
      blower-pump x1001 y 26  연소 BLOWER 송풍기
    (2026-11 압력·솔 그림을 모양에 맞게 바꿔 끼웠다 — combustionOverview.css의 .gas-pre 주석.
-    키와 태그는 자리를 따라가므로 그대로다) */
+    키와 태그는 자리를 따라가므로 그대로다)
+
+   zeroGreen — 규칙이 반대다: 0이면 초록, 1이거나 못 읽으면 빨강(2026-11-30 사용자 지정).
+   압력스위치 넷(gas-pre / gas-pre2 / gas-pre3 / blower-pre)만 그렇다. */
 export const FITTING_TAGS = {
-  'gas-pre': { tag: 'main_gas_valve_lamp' },
-  'gas-pre2': { tag: 'main_gas_valve2_lamp' },
-  'gas-pre3': { tag: 'main_gas_valve3_lamp' },
+  'gas-pre': { tag: 'main_gas_valve_lamp', zeroGreen: true },
+  'gas-pre2': { tag: 'main_gas_valve2_lamp', zeroGreen: true },
+  'gas-pre3': { tag: 'main_gas_valve3_lamp', zeroGreen: true },
   'gas-sol': { tag: 'main_gas_sol_valve_lamp' },
-  'blower-pre': { tag: 'combustion_blower_valve_lamp' },
+  'blower-pre': { tag: 'combustion_blower_valve_lamp', zeroGreen: true },
   'blower-pump': { tag: 'combustion_blower_motor_lamp' },
 };
 
 /* 그림 위에 마우스를 올렸을 때 뜨는 글. 화면의 다른 title들과 같은 꼴이다. */
 export const fittingTitle = (cls) => {
-  const { tag } = FITTING_TAGS[cls];
-  return `${i18n.t(`combustion:art.${tag}`)} / ${tag} — ${i18n.t('combustion:rule.fitting')}`;
+  const { tag, zeroGreen } = FITTING_TAGS[cls];
+  const rule = zeroGreen ? 'fittingZeroGreen' : 'fitting';
+  return `${i18n.t(`combustion:art.${tag}`)} / ${tag} — ${i18n.t(`combustion:rule.${rule}`)}`;
 };
 
 /* 빨강으로 만들 때 무대에 붙는 클래스. CombustionPage.css의 선택자와 짝이 맞아야 한다. */

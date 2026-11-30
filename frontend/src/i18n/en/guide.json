@@ -185,7 +185,8 @@
       "title": "Equipment drawing",
       "body": [
         "The drawing changes with the equipment state.",
-        "The MAIN GAS valves and the combustion blower valve and fan turn green [[on]] when open/running and red [[alarm]] when closed/stopped.",
+        "The MAIN GAS solenoid valve and the combustion blower fan turn green [[on]] when open/running and red [[alarm]] when closed/stopped.",
+        "The pressure switches (three on MAIN GAS, one on the combustion blower) turn green [[on]] when normal and red [[alarm]] when abnormal.",
         "The lightning marks behind the flames appear only while igniting.",
         "A flame appears only while a flame is detected at that burner.",
         "Each burner's gas valve (yellow) and air valve (white) turn green [[on]] when open and red [[alarm]] when closed."
