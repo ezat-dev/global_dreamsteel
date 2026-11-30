@@ -227,7 +227,7 @@ export default function AtmospherePage() {
 
      tagValues 아래에 두어야 한다 — 위에 두면 선언 전에 읽어서(TDZ) 렌더가 통째로 죽는다. */
   /* 질소발생기 압력 스위치·솔밸브(zeroRed)는 0일 때 빨강, 못 읽으면 회색.
-     왼쪽 위 압력·솔 넷(offRed)은 0이거나 못 읽으면 빨강(연소화면과 같은 규칙). 블로워만 회색. */
+     왼쪽 위 압력·솔 넷과 블로워(offRed)는 0이거나 못 읽으면 빨강(연소화면과 같은 규칙). */
   const fittingClasses = Object.entries(FITTING_TAGS)
     .map(([cls, fitting]) => {
       const st = tagState(tagValues?.[fitting.tag]);

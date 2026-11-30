@@ -10,7 +10,7 @@ import { fireTitle, fittingTitle, thunderTitle, valveTitle, zoneBoxTitle } from 
      - src="A.png" → src="/scada/combustion/A.png"  (public 폴더로 옮겨서 경로가 생김)
      - 배관 부속 4개(gas-pre0 / gas-sol0 / blower-pre0 / blower-pump0)를 .png → .svg
        (2026-11 압력·솔 그림을 모양에 맞게 바꿔 끼웠다 — cb-regulator-gas / cb-solenoid-gas /
-        cb-regulator-air.svg. combustionOverview.css의 .gas-pre 주석)
+        cb-regulator-air.svg. 이 셋과 blower-pump0.svg는 안 쓰게 되어 2026-11-30에 지웠다)
        (2026-11-27 gas-pre / blower-pre는 분위기제어의 at-pressure-switch.svg, gas-sol은
         at-solenoid-n2.svg로 다시 바꿨다 — 질소발생기 왼쪽과 같은 그림을 같이 쓴다)
      - 존 밸브 42개(obj0~obj41.png)를 obj-valve-small.svg / obj-valve-wide.svg 로 교체
@@ -224,7 +224,7 @@ function CombustionOverview({ lang }) {
         <div className="pipe135"></div>
         <div className="pipe136"></div>
         <img className="blower-pre" src="/scada/atmosphere/at-pressure-switch.svg" title={fittingTitle('blower-pre')} />
-        {/* 송풍기 그림은 현장 사진대로 바꿨다(2026-11-27, cb-blower-fan.svg). 예전 그림은 blower-pump0.svg */}
+        {/* 송풍기 그림은 현장 사진대로 바꿨다(2026-11-27, cb-blower-fan.svg). 예전 그림 blower-pump0.svg는 2026-11-30에 지웠다 */}
         <img className="blower-pump" src="/scada/combustion/cb-blower-fan.svg" title={fittingTitle('blower-pump')} />
       </div>
       <div className="zon-box-1"></div>

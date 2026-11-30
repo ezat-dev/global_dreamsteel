@@ -36,9 +36,9 @@ const nameOf = (tag) => i18n.t(`atmosphere:art.${tag}`);
    (2026-11-26 사용자 지정).
 
    offRed — 0이거나 못 읽으면 빨강이다(연소화면 위 부속과 같은 규칙, 2026-11-27 사용자 지정).
-   왼쪽 위 압력·솔 넷이 그렇다. 블로워(motor-1)만 그대로 0이거나 못 읽으면 회색이다. */
+   왼쪽 위 압력·솔 넷과 블로워(motor-1, 2026-11-30 사용자 지정)가 그렇다. */
 export const FITTING_TAGS = {
-  'motor-1': { tag: 'add_blowe_motor_lamp' },
+  'motor-1': { tag: 'add_blowe_motor_lamp', offRed: true },
   'blowe-pre': { tag: 'add_blowe_valve_lamp', offRed: true },
   'blowe-sol': { tag: 'add_blowe_sol_valve_lamp', offRed: true },
   'gas-pre': { tag: 'add_gas_valve_lamp', offRed: true },
