@@ -74,7 +74,7 @@ export const beaconTitle = (cls) => {
 export const beaconGreenClass = (cls) => `beacon-green-${cls}`;
 export const beaconGrayClass = (cls) => `beacon-gray-${cls}`;
 
-/* 주배관 위 컨트롤 밸브(작화 valve-1, x 626~676 / y 118~161).
+/* 주배관 위 컨트롤 밸브(작화 valve-1, x 686~736 / y 118~161 — 2026-11-30 +60 옮김).
    디스크가 도는 그림(at-valve-spin.svg)과 멈춘 그림(at-valve.svg) 두 벌이 있어서
    값에 따라 파일을 바꿔 끼운다 — 회전이 SVG 안의 <animateTransform>이라 <img>로
    띄운 바깥에서는 멈출 수 없다(구동화면 롤러·팬과 같은 사정).

@@ -23,7 +23,8 @@ import {
      at-regulator-gas.svg / at-regulator-air.svg   압력 조절밸브   (2026-11-27부터 안 씀)
      at-solenoid-gas.svg  / at-solenoid-air.svg    솔레노이드 밸브 (2026-11-27부터 안 씀)
        → gas-pre / blowe-pre는 at-pressure-switch.svg, gas-sol / blowe-sol은 at-solenoid-n2.svg
-     at-blower.svg                                 송풍기 케이싱   motor-1
+     at-blower.svg                                 송풍기 케이싱   motor-1 (2026-11-30부터 안 씀
+                                                     → 현장 사진을 그린 at-blower-ring.svg)
      at-beacon.svg                                 경광등          alarm-1
      at-valve-spin.svg / at-valve.svg              컨트롤 밸브     valve-1
                                                    (연소화면 존 밸브와 같은 기기.
@@ -65,6 +66,8 @@ function AtmosphereOverview({ valveSpinning = true, lang }) {
       <div className="pipe-8"></div>
       <div className="pipe-9"></div>
       <div className="pipe-10"></div>
+      {/* 블로워 출구(케이싱 아래)에서 공기관으로 올라가는 세로관 — 2026-11-30 추가(atmosphereOverview.css .pipe-15) */}
+      <div className="pipe-15"></div>
       <img className="blowe" src="/scada/atmosphere/blowe0.png" />
       <img className="gas" src="/scada/atmosphere/gas0.png" />
       <img className="obj-1" src="/scada/atmosphere/obj-10.png" />
@@ -77,13 +80,17 @@ function AtmosphereOverview({ valveSpinning = true, lang }) {
         title={rotateValveTitle()}
       />
       <img className="valve-2" src="/scada/atmosphere/at-ballvalve.svg" title={genValveTitle()} />
-      <img className="motor-1" src="/scada/atmosphere/at-blower.svg" title={fittingTitle('motor-1')} />
+      {/* 2026-11-30 현장 사진(회녹색 링 블로워)으로 그림을 바꿨다. 예전 그림은 at-blower.svg로 남아 있다 */}
+      <img className="motor-1" src="/scada/atmosphere/at-blower-ring.svg" title={fittingTitle('motor-1')} />
       {/* 압력·솔 네 자리는 2026-11-27부터 질소발생기 왼쪽(n2-pre / n2-sol)과 같은 그림이다
           (atmosphereOverview.css의 .blowe-pre 주석). */}
       <img className="blowe-pre" src="/scada/atmosphere/at-pressure-switch.svg" title={fittingTitle('blowe-pre')} />
       <img className="blowe-sol" src="/scada/atmosphere/at-solenoid-n2.svg" title={fittingTitle('blowe-sol')} />
       <img className="gas-pre" src="/scada/atmosphere/at-pressure-switch.svg" title={fittingTitle('gas-pre')} />
       <img className="gas-sol" src="/scada/atmosphere/at-solenoid-n2.svg" title={fittingTitle('gas-sol')} />
+      {/* 컨트롤 모터 두 자리(공기·가스) — 2026-11-30 현장 사진을 그린 것. 자리는 atmosphereOverview.css의 .blowe-motor 주석 */}
+      <img className="blowe-motor" src="/scada/atmosphere/at-control-motor.svg" />
+      <img className="gas-motor" src="/scada/atmosphere/at-control-motor.svg" />
       <img className="down-1" src="/scada/atmosphere/at-arrow-down.svg" />
       <img className="down-2" src="/scada/atmosphere/at-arrow-down.svg" />
       <img className="alarm-1" src="/scada/atmosphere/at-beacon.svg" title={beaconTitle('alarm-1')} />
