@@ -197,16 +197,19 @@ const DEVICE_PANELS = [
    글씨는 사전 combustion.json의 pipe.<kind>.on/off/unknown.
 
    태그 이름(…_normal / …_close / …_abnormal)은 등록 당시 이름이라 뜻과 안 맞는 것이 있다
-   (sol_close가 1이면 열림, pressure_abnormal이 1이면 정상). 이름이 아니라 위 규칙을 따른다. */
+   (sol_close가 1이면 열림). 이름이 아니라 위 규칙을 따른다.
+
+   zeroOn — 압력 넷은 2026-11-30부터 반대다(위 압력스위치 그림과 같이): 0 → 초록 압력 정상,
+   1 → 빨강 압력 이상. SOL만 위 규칙 그대로다. */
 const PIPE_LABELS = [
-  { key: 'gasPre', cx: 273, top: 44, tag: 'main_gas_pressure_normal_lamp', kind: 'press' },
+  { key: 'gasPre', cx: 273, top: 44, tag: 'main_gas_pressure_normal_lamp', kind: 'press', zeroOn: true },
   /* 압력 2·3 — 2026-11-27 추가(새 태그, 임시 M300). 1번과 같은 규칙·글씨다. 툴팁의 태그로 구분한다.
      cx는 그림 가운데(combustionOverview.css의 .gas-gov 주석). SOL도 그만큼 밀렸다(332 → 534). */
-  { key: 'gasPre2', cx: 390, top: 44, tag: 'main_gas_pressure2_normal_lamp', kind: 'press' },
-  { key: 'gasPre3', cx: 466, top: 44, tag: 'main_gas_pressure3_normal_lamp', kind: 'press' },
+  { key: 'gasPre2', cx: 390, top: 44, tag: 'main_gas_pressure2_normal_lamp', kind: 'press', zeroOn: true },
+  { key: 'gasPre3', cx: 466, top: 44, tag: 'main_gas_pressure3_normal_lamp', kind: 'press', zeroOn: true },
   { key: 'gasSol', cx: 534, top: 44, tag: 'main_gas_sol_close_lamp', kind: 'sol' },
   // 블로워 압력 조절밸브(blower-pre, x 917~961 / y 9~38) 바로 아래
-  { key: 'blowPre', cx: 938, top: 48, tag: 'combustion_blower_pressure_abnormal_lamp', kind: 'press' },
+  { key: 'blowPre', cx: 938, top: 48, tag: 'combustion_blower_pressure_abnormal_lamp', kind: 'press', zeroOn: true },
 ];
 
 /* 좌측 하단 경보 목록 — 경보이력·구동화면과 같은 API(getAlarmList)를 최근 100건만 받아 쓴다.
@@ -400,7 +403,7 @@ export default function CombustionPage() {
   const pipeState = (l) => {
     const st = tagState(tagValues?.[l.tag]);
     if (st === TAG_UNKNOWN) return { cls: ' is-unknown', text: t(`pipe.${l.kind}.unknown`) };
-    return st === TAG_ON
+    return st === (l.zeroOn ? TAG_OFF : TAG_ON)
       ? { cls: ' is-on', text: t(`pipe.${l.kind}.on`) }
       : { cls: ' is-alarm', text: t(`pipe.${l.kind}.off`) };
   };
@@ -624,7 +627,7 @@ export default function CombustionPage() {
                   key={l.key}
                   style={{ left: l.cx, top: l.top, transform: 'translateX(-50%)' }}
                   data-tag={l.tag}
-                  title={t('pipeTip', {
+                  title={t(l.zeroOn ? 'pipeTipZero' : 'pipeTip', {
                     tag: l.tag,
                     on: t(`pipe.${l.kind}.on`).replace('\n', ' '),
                     off: t(`pipe.${l.kind}.off`).replace('\n', ' '),

@@ -18,6 +18,7 @@
     "sol": { "on": "SOL\nOPEN", "off": "SOL\nSHUT", "unknown": "SOL" }
   },
   "pipeTip": "{{tag}} — read only / green {{on}} at 1, red {{off}} at 0",
+  "pipeTipZero": "{{tag}} — read only / green {{on}} at 0, red {{off}} at 1",
   "burn": {
     "on": "BURN\nON",
     "off": "BURN\nOFF"

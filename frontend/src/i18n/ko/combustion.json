@@ -18,6 +18,7 @@
     "sol": { "on": "SOL열림", "off": "SOL닫힘", "unknown": "SOL" }
   },
   "pipeTip": "{{tag}} — 읽기 전용 / 1이면 초록 {{on}}, 0이면 빨강 {{off}}",
+  "pipeTipZero": "{{tag}} — 읽기 전용 / 0이면 초록 {{on}}, 1이면 빨강 {{off}}",
   "burn": {
     "on": "연소\nON",
     "off": "연소\nOFF"
