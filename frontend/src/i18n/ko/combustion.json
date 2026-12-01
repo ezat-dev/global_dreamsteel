@@ -38,8 +38,8 @@
   },
   "zoneBurners": "{{n}}ZONE 개별연소",
   "action": {
-    "misfire": "실화 ALARM",
-    "burner": "BURNER ALARM",
+    "misfire": "실화 알람",
+    "burner": "버너 알람",
     "purge": "전 존 퍼지"
   },
   "resetTip": "{{cmd}} / 램프 {{lamp}} — {{sec}}초 누르면 전송 (색은 늘 노랑)",

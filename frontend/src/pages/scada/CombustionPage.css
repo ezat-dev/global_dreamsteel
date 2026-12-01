@@ -268,6 +268,13 @@
   position: static;
 }
 
+/* 위 띠에 얹는 것(MAIN GAS·BLOWER 판, 압력·SOL 글씨)도 작화 위 띠와 같이 내린다 —
+   CombustionPage.jsx의 TOP_DROP. 껍데기(.cb-dev)에 걸면 자식의 기준 상자가 바뀌어서 자식에 건다. */
+.cb-dev > em,
+.cb-pipe-label {
+  translate: 0 var(--cb-top-drop, 0px);
+}
+
 /* ===== 설비 제목판 ====================================================== */
 
 /* 설비 이름표 — 광택 띠에서 납작한 칩으로 바꿨다.
@@ -954,7 +961,9 @@ html[lang="en"] .cb-pipe-label {
    낮게 잡을수록 위 무대가 커진다 — 배율을 묶는 건 가로가 아니라 세로다. */
 .cb-bottom {
   flex-shrink: 0;
-  height: 88px;
+  /* 경보 표가 3행 보이는 높이(머리 26 + 행 31×3 + 테두리). 2026-12-01 요청으로 88 → 125,
+     늘어난 만큼 위 그림이 낮아진다(무대는 남는 세로를 재서 배율을 낸다). */
+  height: 125px;
   display: flex;
   align-items: stretch;
   gap: 8px;
@@ -965,7 +974,9 @@ html[lang="en"] .cb-pipe-label {
 .cb-alarm {
   border-radius: 8px;
   overflow: hidden;
-  flex: 0 0 560px;
+  /* 조작판 셋이 쓰고 남은 폭을 전부 가져간다(2026-12-01 — 실화·버너 알람 판이 버튼 크기로
+     좁아지면서 남는 폭을 표에 넘겼다. 예전엔 560px 고정). */
+  flex: 1 1 0;
   min-width: 0;
   position: relative;
   border: 1px solid var(--hmi-light);
@@ -1010,6 +1021,12 @@ html[lang="en"] .cb-pipe-label {
 .cb-action .cb-plate--action {
   width: 100%;
   max-width: 260px;
+  /* 제목판이 남는 세로를 다 가져가서 아래 버튼·램프 줄이 판 아래끝에 붙는다
+     (2026-12-01 요청 — 판이 125px로 높아진 뒤 위아래가 비어 보였다). 글자는 가운데. */
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* 램프를 키운 뒤에도 좁은 화면에서 삐져나오지 않게 줄바꿈을 허용한다
@@ -1039,22 +1056,48 @@ html[lang="en"] .cb-pipe-label {
   flex: 1 1 auto;
 }
 
-/* 전 존 퍼지는 퍼지 시작·정지 + 상태 램프 하나로 3칸이다(2026-12-01 전엔 램프 셋으로 5칸).
-   넓은 화면에서는 한 줄로 둔다 — 판 높이(96px)에 두 줄은 안 들어간다. */
+/* 실화 알람·버너 알람·전 존 퍼지 — 램프와 버튼을 존 '연소 ON/OFF' 버튼과 같은 크기로 못박는다
+   (2026-12-01 요청). 크기는 화면이 그 버튼을 재서 넘긴 --cb-zbtn-w/-h(.cb-bottom 인라인)이고,
+   판은 내용 폭만 차지한다 — 남는 폭은 왼쪽 경보 표가 가져간다.
+   전 존 퍼지도 칸 폭이 고정이라 상태 글자(퍼지준비 ↔ 퍼지 중 ↔ 퍼지)가 바뀌어도 흔들리지 않는다. */
+.cb-action--misfire,
+.cb-action--burner,
+.cb-action--purge {
+  flex: none;
+}
+
+.cb-action--misfire .cb-action-row,
+.cb-action--burner .cb-action-row,
 .cb-action--purge .cb-action-row {
   flex-wrap: nowrap;
+  justify-content: center;
   gap: 6px;
 }
 
-.cb-action--purge .cb-action-lamp {
-  padding: 7px 6px;
-  font-size: 14px;
+.cb-action--misfire .cb-action-row > *,
+.cb-action--burner .cb-action-row > *,
+.cb-action--purge .cb-action-row > * {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--cb-zbtn-w, 63px);
+  height: var(--cb-zbtn-h, 23px);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1.1;
+  text-align: center;
+  /* 영어(START PURGE 등)는 좁은 폭에서 두 줄로 접는다 — 칸 크기가 고정이라 한 줄이면 넘친다 */
+  white-space: normal;
+  letter-spacing: -.2px;
 }
 
-/* 세 칸을 같은 폭으로 — 글자 길이로 나누면(flex-basis auto) 상태 글자가 바뀔 때마다
-   (퍼지준비 ↔ 퍼지 중 ↔ 퍼지) 세 칸 폭이 같이 흔들린다 */
-.cb-action--purge .cb-action-row > * {
-  flex: 1 1 0;
+/* 영어 'ABNORMAL'은 한 단어라 접히지도 않는다 — 칸 폭에 맞춰 글자만 줄인다(용어는 지정된 것이라 그대로).
+   글자 폭이 글씨 크기의 약 5.6배이고 테두리 2px이 빠지므로 폭/6이면 안쪽에 들어간다.
+   넓은 화면에서는 13px 그대로다. */
+html[lang^="en"] .cb-action--burner [data-tag="burner_alarm_abnormal_lamp"] {
+  font-size: min(13px, calc(var(--cb-zbtn-w, 63px) / 6));
 }
 
 /* '퍼지 중' — 노랑(.is-warn)으로 점멸. 꺼지는 쪽도 완전히 사라지지 않게 흐리게만 한다
@@ -1269,31 +1312,8 @@ html[lang="en"] .cb-pipe-label {
     font-size: 12.5px;
   }
 
-  /* 윗줄 '퍼지 시작'·'퍼지 정지' 두 칸이 나란히 서야 해서 다른 두 판보다 폭을 더 받는다.
-     (예전 램프 셋일 때 정한 값이다 — 같은 폭이면 1024에서 칸이 좁아 글자가 잘렸다.) */
-  .cb-action--purge {
-    flex-grow: 1.6;
-  }
-
-  .cb-action--purge .cb-action-row {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 4px 6px;
-  }
-
-  .cb-action--purge .cb-action-lamp {
-    padding: 3px 4px;
-    font-size: 12.5px;
-  }
-
-  .cb-action--purge .cb-action-row > button {
-    grid-column: span 3;
-  }
-
-  /* 상태 램프 하나가 아랫줄을 통째로 쓴다(예전엔 램프 셋이 2칸씩) */
-  .cb-action--purge .cb-action-row > span {
-    grid-column: span 6;
-  }
+  /* 전 존 퍼지의 두 줄 접기(6칸 격자)는 2026-12-01에 뺐다 — 세 칸이 연소 ON/OFF 크기로
+     고정되어 어느 폭에서나 한 줄에 들어간다. */
 }
 
 /* ===== 좁은 화면(태블릿 가로) ===============================================
@@ -1306,9 +1326,11 @@ html[lang="en"] .cb-pipe-label {
    글씨(15px — 화면의 다른 글씨는 11~13px이다)를 주변과 맞춘다.
    ALL PURGE는 항목이 4개라 이래야 줄바꿈 없이 한 줄에 들어간다. */
 @media (max-width: 1100px) {
-  .cb-alarm {
-    /* 2줄 미리보기용이라 이 정도면 발생시각·태그이름·경보주석이 다 보인다 */
-    flex-basis: 430px;
+  /* 존 연소 ON/OFF 글씨가 이 폭에서 10px로 줄어드니 같이 줄인다 */
+  .cb-action--misfire .cb-action-row > *,
+  .cb-action--burner .cb-action-row > *,
+  .cb-action--purge .cb-action-row > * {
+    font-size: 10px;
   }
 
   /* 개별연소 이름표·버튼 — 판 폭이 약 102px까지 좁아져 12.5px로는 '1ZONE 개별...'로
@@ -1378,12 +1400,4 @@ html[lang="en"] .cb-pipe-label {
     font-size: 12px;
   }
 
-  .cb-action--purge .cb-action-lamp {
-    padding: 3px 4px;
-    font-size: 11px;
-  }
-
-  /* ALL PURGE의 두 줄 접기(ON·OFF / 램프 셋)는 위 1700px 규칙이 그대로 이어진다.
-     남는 폭(약 165px)에 한 줄로는 절대 안 들어가고, 그냥 접히게 두면 세 줄이 되어
-     88px을 넘쳐 마지막 칸이 잘린다. */
 }

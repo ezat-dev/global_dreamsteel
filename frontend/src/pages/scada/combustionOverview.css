@@ -2505,3 +2505,21 @@
 .cb-stage-inner.hide-rev-fire-3 .rev-fire-3 { display: none; }
 .cb-stage-inner.hide-rev-fire-2 .rev-fire-2 { display: none; }
 .cb-stage-inner.hide-rev-fire-1 .rev-fire-1 { display: none; }
+
+/* ===== 위 띠 내리기(2026-12-01) ===========================================
+   경보 표를 3행으로 키우면서 그림 크기를 지키려고, 헤더(y 93) 위쪽 조각만 --cb-top-drop(21px)
+   내리고 그 아래로 떨어지는 관 둘(pipe131 노랑, pipe135 흰색)을 그만큼 줄였다. 그림 전체는
+   CombustionPage.jsx의 DRAW_SHIFT로 같은 만큼 올라간다.
+   translate 속성은 각 조각의 transform(rotate/scale)과 따로 먼저 걸려서 회전과 상관없이 아래로 간다. */
+.combustion .main-gas2, .combustion .pipe129, .combustion .pipe130, .combustion .pipe131,
+.combustion .pipe132, .combustion .gas-pre, .combustion .gas-gov, .combustion .gas-pre2,
+.combustion .gas-pre3, .combustion .gas-sol, .combustion .main-blower2, .combustion .pipe133,
+.combustion .pipe134, .combustion .pipe136, .combustion .blower-pre, .combustion .blower-pump {
+  translate: 0 var(--cb-top-drop, 0px);
+}
+
+/* pipe131은 위 끝(27)이 내려가고, pipe135는 아래 끝(93)에서 위로 그려져 길이만 줄면 된다 */
+.combustion .pipe131,
+.combustion .pipe135 {
+  width: calc(66px - var(--cb-top-drop, 0px));
+}

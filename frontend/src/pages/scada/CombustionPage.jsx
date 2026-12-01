@@ -52,13 +52,21 @@ const STAGE_W = 1285;  // 얹는 것이 전부 그림 안에 들어와서 그림
 /* 그림 아래끝. 작화 조각 대부분이 transform-origin: 0 0 에 rotate(-180deg)라
    CSS의 top이 아래쪽 끝이고 실제 자리는 top-height ~ top 이다. 그래서 top만 봐도
    (469), top+height로 봐도(532) 둘 다 틀리고, 회전을 반영해 재면 475다.
-   짧게 잡으면 아래가 잘리고, 길게 잡으면 그만큼 아래에 빈 띠가 생긴다. */
-const STAGE_H = 475;
+   짧게 잡으면 아래가 잘리고, 길게 잡으면 그만큼 아래에 빈 띠가 생긴다.
+   2026-12-01 → 470: obj 그림을 지운 뒤로는 맨 아래가 아래 줄 '다음 버너' 칸(440+29=469)이다.
+   남던 빈 띠 6px을 거둬 그림 배율을 지키는 데 보탰다(위 TOP_DROP과 같은 이유). */
+const STAGE_H = 470;
 
 /* 예전에는 y가 음수인 조각(pipe135) 때문에 그림 전체를 39px 내려야 했다.
    지금 작화 CSS에는 음수 top이 하나도 없어서(최소 0) 내릴 필요가 없다 —
    0이 아니면 그만큼 위쪽에 빈 띠가 생기고 그림은 그만큼 눌린다. */
-const DRAW_SHIFT = 0;
+/* 2026-12-01 — 아래 경보 표를 3행으로 키우면서(.cb-bottom 88 → 125) 그림이 작아지지 않게,
+   위 띠(MAIN GAS·밸브·압력 글씨·BLOWER)만 TOP_DROP만큼 내리고 내려가는 관 둘(pipe131·135)을
+   그만큼 줄였다. 위가 비는 만큼 그림 전체를 올린다(DRAW_SHIFT 음수) — 무대가 그만큼 낮아도
+   배율은 그대로다. 21이 상한이다: 더 내리면 압력 글씨(blowPre)가 위 '다음 버너' 칸(top 89)에 닿는다.
+   내리는 규칙은 combustionOverview.css 맨 끝(--cb-top-drop)과 CombustionPage.css(.cb-dev, .cb-pipe-label). */
+const TOP_DROP = 21;
+const DRAW_SHIFT = -TOP_DROP;
 
 // 무대는 그림만 담는다(개별연소 판은 무대 밖 .cb-zonebar).
 const STAGE_TOTAL_H = DRAW_SHIFT + STAGE_H;
@@ -294,14 +302,14 @@ const ZONE_BURN_BUTTONS = [
    RESET은 두 언어가 같아 text를 그대로 두고, 퍼지 버튼은 purgeBtn.<labelKey>다. */
 const ACTION_PANELS = [
   {
-    key: 'misfire',   // 실화 ALARM
+    key: 'misfire',   // 실화 알람
     items: [
       { tag: 'misfire_alarm_misfire_lamp', lit: ' is-alarm' },   // 실화
       { text: 'RESET', kind: 'btn', cmd: 'misfire_alarm_reset_cmd' },
     ],
   },
   {
-    key: 'burner',    // BURNER ALARM
+    key: 'burner',    // 버너 알람
     items: [
       { tag: 'burner_alarm_abnormal_lamp', lit: ' is-alarm' },   // 이상
       { text: 'RESET', kind: 'btn', cmd: 'burner_alarm_reset_cmd' },
@@ -357,6 +365,11 @@ export default function CombustionPage() {
       '--cb-btn-h': `${zoneBtn.h / scale.y}px`,
     }
     : {};
+  /* 아래 실화·버너 알람 판의 램프·RESET도 같은 크기로(2026-12-01 요청). 그 판은 연소 ON/OFF처럼
+     배율 없는 무대 밖이라 잰 값을 그대로 넘긴다. */
+  const bottomVars = zoneBtn
+    ? { '--cb-zbtn-w': `${zoneBtn.w}px`, '--cb-zbtn-h': `${zoneBtn.h}px` }
+    : undefined;
 
   const { t, i18n } = useTranslation('combustion');
   // 경보 목록 열 — 언어가 바뀔 때만 새로 만든다(바뀌면 표가 다시 만들어진다)
@@ -603,6 +616,7 @@ export default function CombustionPage() {
             height: STAGE_TOTAL_H,
             transform: `scale(${scale.x}, ${scale.y})`,
             visibility: scale.x ? 'visible' : 'hidden',
+            '--cb-top-drop': `${TOP_DROP}px`,
             ...btnVars,
           }}
         >
@@ -855,15 +869,15 @@ export default function CombustionPage() {
       </div>
 
       {/* ===== 무대 밖 — 경보 목록과 조작판 (글씨가 배율에 안 눌리도록 밖에 둔다) ===== */}
-      <div className="cb-bottom">
+      <div className="cb-bottom" style={bottomVars}>
         <div className="cb-alarm">
           {alarmError && <div className="cb-alarm-error">{alarmError}</div>}
           <HmiTable data={alarms} columns={alarmCols} options={ALARM_OPTIONS} height="100%" />
         </div>
 
         {ACTION_PANELS.map((p) => (
-          /* key별 클래스를 같이 준다 — 항목이 셋인 전 존 퍼지만 좁은 화면에서
-             두 줄(버튼 둘 / 상태 램프)로 접어야 해서 CSS가 그 판을 집어낼 수 있어야 한다. */
+          /* key별 클래스를 같이 준다 — 화면 설명서(guideSteps)가 판을 하나씩 짚을 때 쓴다.
+             (세 판 모두 칸이 연소 ON/OFF 크기로 고정이라 접는 판은 이제 없다 — 2026-12-01) */
           <div className={`cb-action cb-action--${p.key}`} key={p.key}>
             <span className="cb-plate cb-plate--action">{t(`action.${p.key}`)}</span>
             <div className="cb-action-row">
