@@ -10,6 +10,10 @@
     "misfire_alarm_misfire_lamp": "실화",
     "burner_alarm_abnormal_lamp": "이상"
   },
+  "nextBurner": {
+    "label": "다음 버너:",
+    "tip": "{{n}}ZONE {{row}} 다음 버너 — 아직 태그 없음"
+  },
   "purgeBtn": {
     "on": "퍼지 시작",
     "off": "퍼지 정지"

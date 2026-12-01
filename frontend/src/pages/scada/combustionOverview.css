@@ -667,7 +667,7 @@
 }
 .combustion .pipe64 {
   background: #ffcc00;
-  width: 907px;
+  width: 892px;    /* 907 → 892(2026-12-01) — 회전이라 x 220~1127이던 왼쪽 끝을 1존 세로관(pipe-6, x 235~245) 바깥 끝 235에 맞춤. 지운 베이지 판이 가리던 15px */
   height: 10px;
   position: absolute;
   left: 1127px;
@@ -1327,7 +1327,7 @@
 }
 .combustion .pipe128 {
   background: #ffcc00;
-  width: 907px;
+  width: 892px;    /* 907 → 892 (2026-12-01) — x 153~1060이던 오른쪽 끝을 7존 세로관(pipe-62, x 1035~1045) 바깥 끝 1045에 맞춤. 지운 베이지 판이 가리던 15px */
   height: 10px;
   position: absolute;
   left: 153px;
@@ -1588,11 +1588,11 @@
 }
 .combustion .for-1-zone-per {
   background: #d9d9d9;
-  width: 68px;
+  width: 72px;   /* 68 → 72(2026-12-01) — 다음 버너 칸과 폭을 맞춤 */
   height: 29px;
   position: absolute;
-  left: 165px;
-  top: 122px;   /* 2026-12-01 밸브(obj) 자리로 +30 — 원래 92 */
+  left: 163px;   /* 165 → 163 — 가운데 유지 -2 */
+  top: 121px;   /* y 121~150. 존마다 121/122로 1 달라 다음 버너 칸과 간격이 0·1로 들쭉날쭉했다 — 2026-12-01 하나로 통일 */
 }
 /* 1존 밸브 4개 — 모양은 .zone-valve-up이, 뒤집기는 .is-flip이 맡고 여기는 자리만 준다.
    양 끝(137·261)이 배관에 물리는 자리다 — 고치지 말 것. 가운데 둘만 그 사이를 나눈다. */
@@ -1625,11 +1625,11 @@
 }
 .combustion .for-2-zone-per {
   background: #d9d9d9;
-  width: 68px;
+  width: 72px;   /* 68 → 72(2026-12-01) — 다음 버너 칸과 폭을 맞춤 */
   height: 29px;
   position: absolute;
-  left: 312px;
-  top: 122px;   /* 2026-12-01 밸브(obj) 자리로 +30 — 원래 92 */
+  left: 310px;   /* 312 → 310 — 가운데 유지 -2 */
+  top: 121px;   /* y 121~150. 존마다 121/122로 1 달라 다음 버너 칸과 간격이 0·1로 들쭉날쭉했다 — 2026-12-01 하나로 통일 */
 }
 /* 2존 밸브 4개 */
 .combustion .for-2-zone-valve-1 { left: 287.5px; }
@@ -1661,11 +1661,11 @@
 }
 .combustion .for-3-zone-per {
   background: #d9d9d9;
-  width: 68px;
+  width: 72px;   /* 68 → 72(2026-12-01) — 다음 버너 칸과 폭을 맞춤 */
   height: 29px;
   position: absolute;
-  left: 459px;
-  top: 122px;   /* 2026-12-01 밸브(obj) 자리로 +30 — 원래 92 */
+  left: 457px;   /* 459 → 457 — 가운데 유지 -2 */
+  top: 121px;   /* y 121~150. 존마다 121/122로 1 달라 다음 버너 칸과 간격이 0·1로 들쭉날쭉했다 — 2026-12-01 하나로 통일 */
 }
 /* 3존 밸브 4개 */
 .combustion .for-3-zone-valve-1 { left: 434.5px; }
@@ -1697,11 +1697,11 @@
 }
 .combustion .for-4-zone-per {
   background: #d9d9d9;
-  width: 68px;
+  width: 72px;   /* 68 → 72(2026-12-01) — 다음 버너 칸과 폭을 맞춤 */
   height: 29px;
   position: absolute;
-  left: 606px;
-  top: 122px;   /* 2026-12-01 밸브(obj) 자리로 +30 — 원래 92 */
+  left: 604px;   /* 606 → 604 — 가운데 유지 -2 */
+  top: 121px;   /* y 121~150. 존마다 121/122로 1 달라 다음 버너 칸과 간격이 0·1로 들쭉날쭉했다 — 2026-12-01 하나로 통일 */
 }
 /* 4존 밸브 4개 — 위 줄은 4·5·6존도 버너가 4개다(아래 줄만 3개).
    자리는 3존 값에 존 간격 147을 더한 것이다. */
@@ -1734,11 +1734,11 @@
 }
 .combustion .for-5-zone-per {
   background: #d9d9d9;
-  width: 68px;
+  width: 72px;   /* 68 → 72(2026-12-01) — 다음 버너 칸과 폭을 맞춤 */
   height: 29px;
   position: absolute;
-  left: 753px;
-  top: 121px;   /* 2026-12-01 밸브(obj) 자리로 +30 — 원래 91 */
+  left: 751px;   /* 753 → 751 — 가운데 유지 -2 */
+  top: 121px;   /* y 121~150. 존마다 121/122로 1 달라 다음 버너 칸과 간격이 0·1로 들쭉날쭉했다 — 2026-12-01 하나로 통일 */
 }
 /* 5존 밸브 4개 */
 .combustion .for-5-zone-valve-1 { left: 728.5px; }
@@ -1770,11 +1770,11 @@
 }
 .combustion .for-6-zone-per {
   background: #d9d9d9;
-  width: 68px;
+  width: 72px;   /* 68 → 72(2026-12-01) — 다음 버너 칸과 폭을 맞춤 */
   height: 29px;
   position: absolute;
-  left: 900px;
-  top: 121px;   /* 2026-12-01 밸브(obj) 자리로 +30 — 원래 91 */
+  left: 898px;   /* 900 → 898 — 가운데 유지 -2 */
+  top: 121px;   /* y 121~150. 존마다 121/122로 1 달라 다음 버너 칸과 간격이 0·1로 들쭉날쭉했다 — 2026-12-01 하나로 통일 */
 }
 /* 6존 밸브 4개 */
 .combustion .for-6-zone-valve-1 { left: 875.5px; }
@@ -1806,11 +1806,11 @@
 }
 .combustion .for-7-zone-per {
   background: #d9d9d9;
-  width: 68px;
+  width: 72px;   /* 68 → 72(2026-12-01) — 다음 버너 칸과 폭을 맞춤 */
   height: 29px;
   position: absolute;
-  left: 1047px;
-  top: 121px;   /* 2026-12-01 밸브(obj) 자리로 +30 — 원래 91 */
+  left: 1045px;   /* 1047 → 1045 — 가운데 유지 -2 */
+  top: 121px;   /* y 121~150. 존마다 121/122로 1 달라 다음 버너 칸과 간격이 0·1로 들쭉날쭉했다 — 2026-12-01 하나로 통일 */
 }
 /* 7존 밸브 4개 */
 .combustion .for-7-zone-valve-1 { left: 1022.5px; }
@@ -2035,11 +2035,11 @@
 }
 .combustion .rev-1-zone-per {
   background: #d9d9d9;
-  width: 68px;
+  width: 72px;   /* 68 → 72(2026-12-01) — 다음 버너 칸과 폭을 맞춤 */
   height: 29px;
   position: absolute;
-  left: 1115px;
-  top: 436px;   /* 2026-12-01 밸브(obj) 자리로 -30(회전이라 아래 끝) — 원래 466 */
+  left: 1117px;   /* 1115 → 1117 — 회전이라 오른쪽 끝, 가운데 유지 +2 */
+  top: 437px;   /* 회전이라 아래 끝, y 408~437. 존마다 436/437로 1 달라 다음 버너 칸과 간격이 0·1로 들쭉날쭉했다 — 2026-12-01 하나로 통일 */
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
@@ -2078,11 +2078,11 @@
 }
 .combustion .rev-2-zone-per {
   background: #d9d9d9;
-  width: 68px;
+  width: 72px;   /* 68 → 72(2026-12-01) — 다음 버너 칸과 폭을 맞춤 */
   height: 29px;
   position: absolute;
-  left: 968px;
-  top: 436px;   /* 2026-12-01 밸브(obj) 자리로 -30(회전이라 아래 끝) — 원래 466 */
+  left: 970px;   /* 968 → 970 — 회전이라 오른쪽 끝, 가운데 유지 +2 */
+  top: 437px;   /* 회전이라 아래 끝, y 408~437. 존마다 436/437로 1 달라 다음 버너 칸과 간격이 0·1로 들쭉날쭉했다 — 2026-12-01 하나로 통일 */
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
@@ -2120,11 +2120,11 @@
 }
 .combustion .rev-3-zone-per {
   background: #d9d9d9;
-  width: 68px;
+  width: 72px;   /* 68 → 72(2026-12-01) — 다음 버너 칸과 폭을 맞춤 */
   height: 29px;
   position: absolute;
-  left: 821px;
-  top: 436px;   /* 2026-12-01 밸브(obj) 자리로 -30(회전이라 아래 끝) — 원래 466 */
+  left: 823px;   /* 821 → 823 — 회전이라 오른쪽 끝, 가운데 유지 +2 */
+  top: 437px;   /* 회전이라 아래 끝, y 408~437. 존마다 436/437로 1 달라 다음 버너 칸과 간격이 0·1로 들쭉날쭉했다 — 2026-12-01 하나로 통일 */
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
@@ -2160,11 +2160,11 @@
 }
 .combustion .rev-4-zone-per {
   background: #d9d9d9;
-  width: 68px;
+  width: 72px;   /* 68 → 72(2026-12-01) — 다음 버너 칸과 폭을 맞춤 */
   height: 29px;
   position: absolute;
-  left: 674px;
-  top: 436px;   /* 2026-12-01 밸브(obj) 자리로 -30(회전이라 아래 끝) — 원래 466 */
+  left: 676px;   /* 674 → 676 — 회전이라 오른쪽 끝, 가운데 유지 +2 */
+  top: 437px;   /* 회전이라 아래 끝, y 408~437. 존마다 436/437로 1 달라 다음 버너 칸과 간격이 0·1로 들쭉날쭉했다 — 2026-12-01 하나로 통일 */
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
@@ -2200,11 +2200,11 @@
 }
 .combustion .rev-5-zone-per {
   background: #d9d9d9;
-  width: 68px;
+  width: 72px;   /* 68 → 72(2026-12-01) — 다음 버너 칸과 폭을 맞춤 */
   height: 29px;
   position: absolute;
-  left: 527px;
-  top: 437px;   /* 2026-12-01 밸브(obj) 자리로 -30(회전이라 아래 끝) — 원래 467 */
+  left: 529px;   /* 527 → 529 — 회전이라 오른쪽 끝, 가운데 유지 +2 */
+  top: 437px;   /* 회전이라 아래 끝, y 408~437. 존마다 436/437로 1 달라 다음 버너 칸과 간격이 0·1로 들쭉날쭉했다 — 2026-12-01 하나로 통일 */
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
@@ -2242,11 +2242,11 @@
 }
 .combustion .rev-6-zone-per {
   background: #d9d9d9;
-  width: 68px;
+  width: 72px;   /* 68 → 72(2026-12-01) — 다음 버너 칸과 폭을 맞춤 */
   height: 29px;
   position: absolute;
-  left: 380px;
-  top: 437px;   /* 2026-12-01 밸브(obj) 자리로 -30(회전이라 아래 끝) — 원래 467 */
+  left: 382px;   /* 380 → 382 — 회전이라 오른쪽 끝, 가운데 유지 +2 */
+  top: 437px;   /* 회전이라 아래 끝, y 408~437. 존마다 436/437로 1 달라 다음 버너 칸과 간격이 0·1로 들쭉날쭉했다 — 2026-12-01 하나로 통일 */
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
@@ -2284,11 +2284,11 @@
 }
 .combustion .rev-7-zone-per {
   background: #d9d9d9;
-  width: 68px;
+  width: 72px;   /* 68 → 72(2026-12-01) — 다음 버너 칸과 폭을 맞춤 */
   height: 29px;
   position: absolute;
-  left: 233px;
-  top: 437px;   /* 2026-12-01 밸브(obj) 자리로 -30(회전이라 아래 끝) — 원래 467 */
+  left: 235px;   /* 233 → 235 — 회전이라 오른쪽 끝, 가운데 유지 +2 */
+  top: 437px;   /* 회전이라 아래 끝, y 408~437. 존마다 436/437로 1 달라 다음 버너 칸과 간격이 0·1로 들쭉날쭉했다 — 2026-12-01 하나로 통일 */
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }

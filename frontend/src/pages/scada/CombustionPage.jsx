@@ -99,8 +99,16 @@ const botCx = (n) => BOT_CX0 + (n - 1) * ZONE_STEP;
 
 /* 2026-12-01 개도 칸을 밸브(obj, 지움) 자리로 옮겼다 — 위 줄은 30 내리고 아래 줄은 30 올렸다
    (combustionOverview.css의 for/rev-N-zone-per). 원래 96 / 442. */
-const PER_TOP = 126;   // 상단 개도 글씨 top (박스 y 121~151 안쪽)
-const PER_BOT = 412;   // 하단 개도 글씨 top (박스 y 407~437 안쪽 — 회전 반영 후 실제 자리)
+const PER_TOP = 126;   // 상단 개도 글씨 top (박스 y 121~150 안쪽 — 아래 줄과 같은 높이에 오게)
+const PER_BOT = 413;   // 하단 개도 글씨 top (박스 y 408~437 안쪽 — 회전 반영 후 실제 자리)
+
+/* '다음 버너' 칸 — 예전 개도 칸 자리(위 y 92~121 / 아래 y 437~466) 근처에 둔다(2026-12-01 사용자 요청).
+   다음에 켜질 버너 번호를 보여 줄 자리다. 아직 태그가 없어 번호는 '-'로 비워 둔다.
+   가로 가운데는 개도 칸과 같은 topCx/botCx, 폭 72는 양옆 세로관(흰 관 ~163 / 노란 관 235~) 사이다.
+   개도 칸과 모든 존에서 3 띄운다 — 위 89~118 | 3 | 개도 121~150, 아래 개도 408~437 | 3 | 440~469.
+   (처음엔 92 / 437이라 존마다 간격이 0·1로 달라 몇 존은 두 칸이 붙어 겹쳐 보였다.) */
+const NEXT_TOP = 89;
+const NEXT_BOT = 440;
 
 /* 존 박스(y 191~369) 안에서 이름표·PV·SV가 놓이는 높이.
 
@@ -719,6 +727,22 @@ export default function CombustionPage() {
                 {zoneText(n, 'mv')} %
               </span>
             ))}
+
+            {/* ── 다음 버너 — 위 줄·아래 줄 각각. 태그가 붙으면 '-' 자리에 번호를 넣는다 ── */}
+            {ZONES.flatMap((n) => [
+              { key: `nt${n}`, left: topCx(n), top: NEXT_TOP, row: 'top' },
+              { key: `nb${n}`, left: botCx(n), top: NEXT_BOT, row: 'bottom' },
+            ].map((s) => (
+              <span
+                className={`cb-next cb-next--${s.row}`}
+                key={s.key}
+                style={{ left: s.left, top: s.top }}
+                title={t('nextBurner.tip', { n, row: t(`modal.${s.row}`) })}
+              >
+                <span className="cb-next-label">{t('nextBurner.label')}</span>
+                <em className="cb-next-no">-</em>
+              </span>
+            )))}
 
             {/* ── 존 이름표 + PV/SV ── */}
             {ZONES.map((n) => (

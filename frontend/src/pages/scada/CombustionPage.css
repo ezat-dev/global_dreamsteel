@@ -459,12 +459,55 @@ html[lang="en"] .cb-pipe-label {
 /* 작화가 그려둔 박스(for/rev-N-zone-per, 68x29) 한가운데에 글씨만 얹는다 */
 .cb-per {
   transform: translateX(-50%);
-  width: 68px;
+  width: 72px;   /* 작화 칸과 같은 폭 — 2026-12-01 68 → 72(다음 버너 칸과 맞춤) */
   text-align: center;
   font-size: 13px;
   font-weight: 800;
   color: var(--hmi-text);
   white-space: nowrap;
+}
+
+/* ===== 다음 버너 ========================================================
+   예전 개도 칸 자리(위·아래 관이 지나가는 곳)에 얹는 칸이라, 예전 개도 칸처럼 불투명하게 관을 덮는다.
+   글자는 무대 배율로 커지므로(1920에서 약 1.5배) 무대 좌표로는 작게 잡는다. */
+.cb-next {
+  transform: translateX(-50%);
+  /* 72 = 양옆 세로관 사이 전부(흰 관 ~163 / 노란 관 235~). '다음 버너:' + 번호 칸이 빠듯하게 들어간다 */
+  width: 72px;
+  height: 29px;
+  padding: 0 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  /* 위 개도 칸(-zone-per, 다크 테마 규칙)과 같은 색. 화면 배경 남색과 구분되게 밝게 잡았다 */
+  background: #2a3a52;
+  border: 1px solid #6b82a6;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.cb-next-label {
+  font-size: 10.5px;
+  letter-spacing: -.3px;
+  font-weight: 700;
+  color: var(--hmi-text);
+}
+
+/* 번호 칸 — 값 칸이라 LED 모양(검은 바탕). 숫자 한 자리가 들어갈 만큼 */
+.cb-next-no {
+  min-width: 15px;
+  padding: 1px 2px;
+  border: 1px solid var(--hmi-shadow-dark);
+  border-radius: 3px;
+  background: var(--hmi-led-bg);
+  font-family: 'Consolas', 'D2Coding', 'Courier New', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--hmi-led-yellow);
 }
 
 /* ===== 버너 번호표 ======================================================
@@ -1116,8 +1159,12 @@ html[lang="en"] .cb-pipe-label {
 /* 개도(MV) 값이 앉는 창 — 값을 읽는 칸이므로 아예 검게 낮춰 LED 창처럼 만든다.
    글씨(.cb-per)는 --hmi-text라 이미 밝다. (뒤에 깔려 있던 베이지 버너판 *-zone-box는
    2026-12-01 사용자 요청으로 지웠다.) */
+/* 2026-12-01 #0d1524 → #2a3a52 + 밝은 테두리 — 화면 배경과 같은 남색이라 칸이 묻혔다(사용자 지적).
+   테두리는 inset 그림자로 그린다 — 작화 칸(68x29)은 크기가 정해져 있어 border를 더하면 커진다.
+   아래 '다음 버너' 칸(.cb-next)과 같은 색이다. */
 .cb-page.hmi-dark .combustion [class$="-zone-per"] {
-  background: #0d1524;
+  background: #2a3a52;
+  box-shadow: inset 0 0 0 1px #6b82a6;
 }
 
 /* ── 1) 작화 위에 얹히는 판 ── */
