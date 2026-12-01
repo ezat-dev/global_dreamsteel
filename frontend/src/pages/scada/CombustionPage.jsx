@@ -300,26 +300,33 @@ const ACTION_PANELS = [
       { labelKey: 'on', cmd: 'all_purge_on_cmd', lit: ' is-on' },
       { labelKey: 'off', cmd: 'all_purge_off_cmd', lit: ' is-alarm' },
       /* 퍼지 상태 램프 하나 — 2026-12-01 사용자 요청으로 준비·중·완료 램프 셋을 합쳤다.
-         두 태그를 같이 보고 셋 중 하나를 그린다(purgeState 참고).
-           doing(M108) = 1 → '퍼지 중'  노랑 점멸
-           done (M109) = 1 → '퍼지완료' 초록
-           둘 다 0       → '퍼지준비' 빨강
-         예전 all_purge_ready_lamp는 이제 읽지 않는다(준비는 둘 다 0인 것으로 안다). */
-      { kind: 'purgeState', doing: 'all_purge_doing_lamp', done: 'all_purge_complete_lamp' },
+         세 태그를 같이 보고 하나를 그린다(purgeState 참고). 태그마다 자기 신호가 있다:
+           doing (M107) = 1 → '퍼지 중'  노랑 점멸
+           done  (M108) = 1 → '퍼지완료' 초록
+           ready (M109) = 1 → '퍼지준비' 빨강
+           셋 다 0         → 회색(꺼짐), 글자 '퍼지' */
+      {
+        kind: 'purgeState',
+        doing: 'all_purge_doing_lamp',
+        done: 'all_purge_complete_lamp',
+        ready: 'all_purge_ready_lamp',
+      },
     ],
   },
 ];
 
 /** 전 존 퍼지 상태 램프의 클래스·글자 키.
-    둘 다 1이면 '퍼지 중'을 먼저 본다 — 아직 돌고 있는데 완료로 보이면 안 된다.
-    하나라도 못 읽으면 점선(모름)이다 — 못 읽은 것을 0으로 치면 '퍼지준비'로 오보가 난다. */
+    둘 이상 1이면 중 → 완료 → 준비 순으로 앞의 것을 그린다 — 아직 돌고 있는데 완료로
+    보이면 안 된다. 1인 것이 없고 하나라도 못 읽으면 점선(모름)이다. */
 function purgeState(values, it) {
-  const doing = tagState(values?.[it.doing]);
-  const done = tagState(values?.[it.done]);
-  if (doing === TAG_ON) return { cls: ' is-warn is-blink', key: 'doing' };
-  if (done === TAG_ON) return { cls: ' is-on', key: 'done' };
-  if (doing === TAG_UNKNOWN || done === TAG_UNKNOWN) return { cls: ' is-unknown', key: 'unknown' };
-  return { cls: ' is-alarm', key: 'ready' };
+  const st = (tag) => tagState(values?.[tag]);
+  if (st(it.doing) === TAG_ON) return { cls: ' is-warn is-blink', key: 'doing' };
+  if (st(it.done) === TAG_ON) return { cls: ' is-on', key: 'done' };
+  if (st(it.ready) === TAG_ON) return { cls: ' is-alarm', key: 'ready' };
+  if ([it.doing, it.done, it.ready].some((tag) => st(tag) === TAG_UNKNOWN)) {
+    return { cls: ' is-unknown', key: 'unknown' };
+  }
+  return { cls: '', key: 'off' };
 }
 
 export default function CombustionPage() {
@@ -857,8 +864,8 @@ export default function CombustionPage() {
                     <span
                       className={`cb-action-lamp cb-purge-state hmi-lampbox${ps.cls}`}
                       key="purgeState"
-                      data-tag={`${it.doing},${it.done}`}
-                      title={t('purgeState.tip', { doing: it.doing, done: it.done })}
+                      data-tag={`${it.doing},${it.done},${it.ready}`}
+                      title={t('purgeState.tip', { doing: it.doing, done: it.done, ready: it.ready })}
                     >
                       {t(`purgeState.${ps.key}`)}
                     </span>

@@ -19,7 +19,8 @@
     "doing": "PURGING",
     "done": "DONE",
     "unknown": "PURGE",
-    "tip": "Purge state — read only / {{doing}} = 1: blinking yellow PURGING, {{done}} = 1: green DONE, both 0: red READY"
+    "off": "PURGE",
+    "tip": "Purge state — read only / {{doing}} = 1: blinking yellow PURGING, {{done}} = 1: green DONE, {{ready}} = 1: red READY, all 0: gray"
   },
   "pipe": {
     "press": { "on": "PRESS\nNORMAL", "off": "PRESS\nABNORMAL", "unknown": "PRESS" },
