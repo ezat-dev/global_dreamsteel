@@ -1340,21 +1340,23 @@
   height: 93px;
   position: static;
 }
+/* 2026-12-01 폭 242 → 162 — 위에 얹는 OPEN/CLOSE를 존 연소 ON/OFF 크기로 줄이면서 판도 맞췄다
+   (CombustionPage.jsx의 DEVICE_PANELS). 원본 비율이 아니므로 cover(잘림) 대신 fill로 늘인다. */
 .combustion .main-gas2 {
-  width: 242px;
+  width: 162px;
   height: 64px;
   position: absolute;
   left: 0px;
   top: 0px;
-  object-fit: cover;
-  aspect-ratio: 242/64;
+  object-fit: fill;
 }
+/* 원래 18 @242 — 판이 162까지로 줄어 그 틈(162~242)을 이 관이 메운다 */
 .combustion .pipe129 {
   background: #ffcc00;
-  width: 18px;
+  width: 98px;
   height: 10px;
   position: absolute;
-  left: 242px;
+  left: 162px;
   top: 27px;
 }
 .combustion .pipe130 {
@@ -1452,14 +1454,14 @@
   height: 93px;
   position: static;
 }
+/* 2026-12-01 폭 241 → 162(왼쪽 끝 1038은 그대로 — 송풍기 그림이 여기 붙는다). 위 .main-gas2와 같은 사정 */
 .combustion .main-blower2 {
-  width: 241px;
+  width: 162px;
   height: 64px;
   position: absolute;
   left: 1038px;
   top: 0px;
-  object-fit: cover;
-  aspect-ratio: 241/64;
+  object-fit: fill;
 }
 .combustion .pipe133 {
   background: #ffffff;
