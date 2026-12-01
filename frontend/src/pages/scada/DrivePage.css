@@ -346,9 +346,11 @@
   color: var(--hmi-text-sub);
 }
 
+/* 숫자 글씨 — led-sm의 12px로는 잘 안 보여 15px로 키웠다(2026-12-01 사용자 요청) */
 .dr-drive .hmi-led-input {
   width: 74px;
   flex: none;
+  font-size: 15px;
 }
 
 /* SV는 작업자가 넣는 설정값이라 PV(빨강)와 색으로 구분한다.
@@ -419,7 +421,8 @@
   border-radius: 5px;
   background: var(--hmi-led-bg);
   font-family: 'Consolas', 'D2Coding', 'Courier New', monospace;
-  font-size: 11px;
+  /* 11px → 14px(2026-12-01 사용자 요청, 잘 안 보임). 아래 존 SV 칸과 같은 값이어야 한다. */
+  font-size: 14px;
   font-weight: 700;
   font-style: normal;
   letter-spacing: .5px;
@@ -448,7 +451,7 @@
   width: 100%;
   border-width: 1px;
   padding: 0 3px;
-  font-size: 11px;
+  font-size: 14px;   /* 위 PV 칸(.dr-val)과 같은 값 */
   letter-spacing: .5px;
   text-align: center;
   color: var(--hmi-led-green);
