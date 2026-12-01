@@ -47,6 +47,7 @@
     "bottom": "Bottom row",
     "burnOn": "BURN ON",
     "burnOff": "BURN OFF",
+    "purgeName": "{{zone}}ZONE PURGE",
     "purgeStart": "START PURGE",
     "purgeStop": "STOP PURGE"
   },

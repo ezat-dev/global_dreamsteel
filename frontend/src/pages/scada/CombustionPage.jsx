@@ -12,6 +12,7 @@ import {
 } from '../../api/scada/foldertagApi';
 import { useHoldMs } from '../../components/scada/HoldMsContext';
 import { beginPress, endPress } from '../../components/scada/pressGuard';
+import { ALL_PURGE_TAGS, purgeState } from '../../components/scada/purgeLamp';
 import {
   ZONE_BOTTOM, ZONE_TOP,
   FIRE_TAGS, FITTING_TAGS, THUNDER_TAGS, VALVE_TAGS, fireHideClass, fireTag, fittingRedClass,
@@ -300,34 +301,12 @@ const ACTION_PANELS = [
       { labelKey: 'on', cmd: 'all_purge_on_cmd', lit: ' is-on' },
       { labelKey: 'off', cmd: 'all_purge_off_cmd', lit: ' is-alarm' },
       /* 퍼지 상태 램프 하나 — 2026-12-01 사용자 요청으로 준비·중·완료 램프 셋을 합쳤다.
-         세 태그를 같이 보고 하나를 그린다(purgeState 참고). 태그마다 자기 신호가 있다:
-           doing (M107) = 1 → '퍼지 중'  노랑 점멸
-           done  (M108) = 1 → '퍼지완료' 초록
-           ready (M109) = 1 → '퍼지준비' 빨강
-           셋 다 0         → 회색(꺼짐), 글자 '퍼지' */
-      {
-        kind: 'purgeState',
-        doing: 'all_purge_doing_lamp',
-        done: 'all_purge_complete_lamp',
-        ready: 'all_purge_ready_lamp',
-      },
+         세 태그(M107 중 / M108 완료 / M109 준비)를 같이 보고 하나를 그린다.
+         규칙은 개별연소 창의 존 퍼지 램프와 같아서 purgeLamp.js에 모았다. */
+      { kind: 'purgeState', ...ALL_PURGE_TAGS },
     ],
   },
 ];
-
-/** 전 존 퍼지 상태 램프의 클래스·글자 키.
-    둘 이상 1이면 중 → 완료 → 준비 순으로 앞의 것을 그린다 — 아직 돌고 있는데 완료로
-    보이면 안 된다. 1인 것이 없고 하나라도 못 읽으면 점선(모름)이다. */
-function purgeState(values, it) {
-  const st = (tag) => tagState(values?.[tag]);
-  if (st(it.doing) === TAG_ON) return { cls: ' is-warn is-blink', key: 'doing' };
-  if (st(it.done) === TAG_ON) return { cls: ' is-on', key: 'done' };
-  if (st(it.ready) === TAG_ON) return { cls: ' is-alarm', key: 'ready' };
-  if ([it.doing, it.done, it.ready].some((tag) => st(tag) === TAG_UNKNOWN)) {
-    return { cls: ' is-unknown', key: 'unknown' };
-  }
-  return { cls: '', key: 'off' };
-}
 
 export default function CombustionPage() {
   /* 가로 기준으로 잡아 좌우 여백을 없앤다. 그림만 담으면 1285x508(약 2.5:1)이라

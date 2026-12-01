@@ -47,8 +47,9 @@
     "bottom": "아래 줄",
     "burnOn": "연소 ON",
     "burnOff": "연소 OFF",
-    "purgeStart": "PURGE 시작",
-    "purgeStop": "PURGE 정지"
+    "purgeName": "{{zone}}존 퍼지",
+    "purgeStart": "퍼지 시작",
+    "purgeStop": "퍼지 정지"
   },
   "art": {
     "main_gas_valve_lamp": "MAIN GAS 압력 조절밸브",

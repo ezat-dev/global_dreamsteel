@@ -725,10 +725,11 @@ html[lang="en"] .cb-pipe-label {
   white-space: nowrap;
 }
 
-/* 존 PURGE 시작 / 정지 — 버너 칸 아래에 선을 긋고 한 줄로 둔다 */
+/* 존 퍼지 시작 / 정지 / 상태 램프 — 버너 칸 아래에 선을 긋고 한 줄로 둔다.
+   2026-12-01 상태 램프가 들어오면서 세 칸이 폭을 나눠 가져 버튼이 그만큼 좁아졌다. */
 .cb-zmodal-purgerow {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: auto repeat(3, minmax(0, 1fr));
   align-items: center;
   gap: 10px;
   margin-top: 12px;
@@ -799,9 +800,10 @@ html[lang="en"] .cb-pipe-label {
 }
 
 .cb-zmodal.is-compact .cb-zmodal-purge,
-.cb-zmodal.is-compact .cb-zmodal-purgestop {
-  padding: 12px 4px;
-  font-size: 14px;
+.cb-zmodal.is-compact .cb-zmodal-purgestop,
+.cb-zmodal.is-compact .cb-zmodal-purgelamp {
+  padding: 12px 2px;
+  font-size: 13px;
 }
 
 /* PURGE 정지 — 버너 연소 OFF와 같은 램프 칸(걸려 있으면 빨강, 아니면 회색, 못 읽으면 점선).
@@ -848,6 +850,23 @@ html[lang="en"] .cb-pipe-label {
 .cb-zmodal-purge.is-on {
   background: #15803d;
   border-color: #15803d;
+}
+
+/* 존 퍼지 상태 램프 — 누르는 칸이 아니라 표시만 한다. 크기·글씨는 옆 두 버튼과 맞춘다.
+   색 규칙은 전 존 퍼지 램프와 같다(purgeLamp.js, '퍼지 중'은 노랑 점멸). */
+.cb-zmodal-purgelamp {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 6px;
+  border-radius: 4px;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.cb-zmodal-purgelamp.is-blink {
+  animation: hmi-blink .8s steps(1, end) infinite;
 }
 
 /* 상태를 못 읽은 경우. 다른 램프와 같은 규칙(.hmi-lampbox.is-unknown)으로 점선. */

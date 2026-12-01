@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { lampClassOf, lampOf } from '../../api/scada/foldertagApi';
+import { purgeState, zonePurgeTags } from './purgeLamp';
 
 /* ===========================================================================
    존 개별연소 모달 — 연소화면에서 "N ZONE 개별연소" 이름표를 누르면 열린다.
@@ -256,11 +257,26 @@ export default function ZoneBurnerModal({
               (걸려 있으면 빨강)이다. 태그가 folders_tags에 없으면 누를 때
               "태그를 찾을 수 없음"이 화면 아래 안내로 뜬다 — 태그만 넣으면 코드 수정 없이 동작한다. */}
           <div className="cb-zmodal-purgerow">
-            <span className="cb-zmodal-name">{`${zone}ZONE PURGE`}</span>
+            <span className="cb-zmodal-name">{t('modal.purgeName', { zone })}</span>
             {pressButton(purgeCmd(zone),
               `cb-zmodal-purge${lampClass(purgeCmd(zone), ' is-on')}`, t('modal.purgeStart'))}
             {pressButton(purgeStopCmd(zone),
               `cb-zmodal-purgestop hmi-lampbox${lampClass(purgeStopCmd(zone), ' is-alarm')}`, t('modal.purgeStop'))}
+            {/* 존 퍼지 상태 램프 — 전 존 퍼지 판의 램프와 같은 규칙(purgeLamp.js).
+                2026-12-01 추가, 1존 M110~M112 … 7존 M140~M142(중·완료·준비 순) */}
+            {(() => {
+              const tags = zonePurgeTags(zone);
+              const ps = purgeState(values, tags);
+              return (
+                <span
+                  className={`cb-zmodal-purgelamp hmi-lampbox${ps.cls}`}
+                  data-tag={`${tags.doing},${tags.done},${tags.ready}`}
+                  title={t('purgeState.tip', tags)}
+                >
+                  {t(`purgeState.${ps.key}`)}
+                </span>
+              );
+            })()}
           </div>
         </div>
       </div>
