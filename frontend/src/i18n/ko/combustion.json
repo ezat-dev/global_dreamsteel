@@ -11,8 +11,8 @@
     "burner_alarm_abnormal_lamp": "이상"
   },
   "nextBurner": {
-    "label": "다음 버너:",
-    "tip": "{{n}}ZONE {{row}} 다음 버너 — 아직 태그 없음"
+    "label": "버너 제어 순서:",
+    "tip": "{{n}}ZONE {{row}} 버너 제어 순서 — 태그: {{tag}}"
   },
   "purgeBtn": {
     "on": "퍼지 시작",

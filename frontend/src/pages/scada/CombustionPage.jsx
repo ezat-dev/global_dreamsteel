@@ -546,6 +546,8 @@ export default function CombustionPage() {
      값을 못 받았으면 0이 아니라 '---'로 둔다 — 읽지 못한 온도를 0으로 그리면
      노가 식은 것으로 오해한다. */
   const zoneTag = (n, suffix) => `tic_z${n}_${suffix}`;
+  // 다음에 켜질 버너 번호 — 존마다 하나(위아래 줄이 같은 값을 보여 준다)
+  const nextBurnerTag = (n) => `cb_z${n}_next_burner`;
 
   const zoneText = (n, suffix) => {
     const v = tagValues?.[zoneTag(n, suffix)];
@@ -743,21 +745,27 @@ export default function CombustionPage() {
               </span>
             ))}
 
-            {/* ── 다음 버너 — 위 줄·아래 줄 각각. 태그가 붙으면 '-' 자리에 번호를 넣는다 ── */}
+            {/* ── 다음 버너 — 위 줄·아래 줄 각각. 존마다 태그 하나(cb_zN_next_burner)를 위아래가
+                같이 본다(2026-12-01, 임시 주소 M300 — sql/next_burner_tags.sql). 못 읽으면 '-' ── */}
             {ZONES.flatMap((n) => [
               { key: `nt${n}`, left: topCx(n), top: NEXT_TOP, row: 'top' },
               { key: `nb${n}`, left: botCx(n), top: NEXT_BOT, row: 'bottom' },
-            ].map((s) => (
-              <span
-                className={`cb-next cb-next--${s.row}`}
-                key={s.key}
-                style={{ left: s.left, top: s.top }}
-                title={t('nextBurner.tip', { n, row: t(`modal.${s.row}`) })}
-              >
-                <span className="cb-next-label">{t('nextBurner.label')}</span>
-                <em className="cb-next-no">-</em>
-              </span>
-            )))}
+            ].map((s) => {
+              const tag = nextBurnerTag(n);
+              const v = tagValues?.[tag];
+              return (
+                <span
+                  className={`cb-next cb-next--${s.row}`}
+                  key={s.key}
+                  style={{ left: s.left, top: s.top }}
+                  data-tag={tag}
+                  title={t('nextBurner.tip', { n, row: t(`modal.${s.row}`), tag })}
+                >
+                  <span className="cb-next-label">{t('nextBurner.label')}</span>
+                  <em className="cb-next-no">{v == null || v === '' ? '-' : String(v)}</em>
+                </span>
+              );
+            }))}
 
             {/* ── 존 이름표 + PV/SV ── */}
             {ZONES.map((n) => (

@@ -11,8 +11,8 @@
     "burner_alarm_abnormal_lamp": "ABNORMAL"
   },
   "nextBurner": {
-    "label": "NEXT:",
-    "tip": "{{n}}ZONE {{row}} next burner — no tag yet"
+    "label": "BURN ORDER:",
+    "tip": "{{n}}ZONE {{row}} burner control order — tag: {{tag}}"
   },
   "purgeBtn": {
     "on": "START PURGE",

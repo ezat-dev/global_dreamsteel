@@ -479,8 +479,9 @@ html[lang="en"] .cb-pipe-label {
    글자는 무대 배율로 커지므로(1920에서 약 1.5배) 무대 좌표로는 작게 잡는다. */
 .cb-next {
   transform: translateX(-50%);
-  /* 72 = 양옆 세로관 사이 전부(흰 관 ~163 / 노란 관 235~). '다음 버너:' + 번호 칸이 빠듯하게 들어간다 */
-  width: 72px;
+  /* 원래 72(양옆 세로관 사이 전부). 2026-12-01 글자가 '버너 제어 순서:'로 길어져 한 줄에 넣으려고
+     96으로 넓혔다(필요 폭 93.4) — 양옆 세로관을 조금씩 덮는다. */
+  width: 96px;
   height: 29px;
   padding: 0 2px;
   display: flex;
@@ -494,6 +495,7 @@ html[lang="en"] .cb-pipe-label {
   white-space: nowrap;
 }
 
+/* 2026-12-01 '다음 버너' → '버너 제어 순서'. 한 줄로 두고 칸(.cb-next) 폭을 넓혔다. */
 .cb-next-label {
   font-size: 10.5px;
   letter-spacing: -.3px;

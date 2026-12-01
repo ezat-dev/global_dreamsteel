@@ -147,7 +147,7 @@
       "body": [
         "The % boxes above and below each zone show its burner opening (output). Both boxes show the same value.",
         "It is the same value as the output (MV) on the Temp Control screen.",
-        "NEXT on the outer side of each % box (above the top row, below the bottom row) is the number of the burner that lights next in that row."
+        "BURN ORDER on the outer side of each % box (above the top row, below the bottom row) is the number of the burner that lights next in that row."
       ]
     },
     "zoneBurn": {
