@@ -905,15 +905,15 @@ html[lang="en"] .cb-pipe-label {
 }
 
 
-/* PURGE 시작 — 사진처럼 두 램프 칸을 합친 폭의 빨간 버튼 */
+/* 퍼지 시작 — 2026-12-01부터 정지와 같은 램프 칸(.hmi-lampbox)이다. 평소엔 회색이고,
+   누름 지연 시간을 채워 1이 나간 동안만 램프 값이 1이면 초록이 된다(ZoneBurnerModal.jsx).
+   (예전엔 바탕이 늘 빨강인 버튼이었다.) */
 .cb-zmodal-purge {
+  align-self: stretch;
   width: 100%;
   /* 위 ON/OFF와 같은 높이로 맞춘다 — 한 줄에 나란히 보이는 칸들이라 어긋나면 눈에 띈다 */
   padding: 18px 6px;
   border-radius: 4px;
-  border: 1px solid rgba(0, 0, 0, .4);
-  background: #dc2626;
-  color: #ffffff;
   font-family: inherit;
   font-size: 17px;
   font-weight: 800;

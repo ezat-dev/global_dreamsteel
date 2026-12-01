@@ -258,10 +258,14 @@ export default function ZoneBurnerModal({
               "태그를 찾을 수 없음"이 화면 아래 안내로 뜬다 — 태그만 넣으면 코드 수정 없이 동작한다. */}
           <div className="cb-zmodal-purgerow">
             <span className="cb-zmodal-name">{t('modal.purgeName', { zone })}</span>
+            {/* 퍼지 시작·정지는 누름 지연 시간을 채워 1이 나간 동안(armedTag)만 램프 값을 본다 —
+                떼면 램프가 1이어도 다시 꺼진 모양이다(2026-12-01 요청). 켜지면 시작 초록 / 정지 빨강. */}
             {pressButton(purgeCmd(zone),
-              `cb-zmodal-purge${lampClass(purgeCmd(zone), ' is-on')}`, t('modal.purgeStart'))}
+              `cb-zmodal-purge hmi-lampbox${armedTag === purgeCmd(zone) ? lampClass(purgeCmd(zone), ' is-on') : ''}`,
+              t('modal.purgeStart'))}
             {pressButton(purgeStopCmd(zone),
-              `cb-zmodal-purgestop hmi-lampbox${lampClass(purgeStopCmd(zone), ' is-alarm')}`, t('modal.purgeStop'))}
+              `cb-zmodal-purgestop hmi-lampbox${armedTag === purgeStopCmd(zone) ? lampClass(purgeStopCmd(zone), ' is-alarm') : ''}`,
+              t('modal.purgeStop'))}
             {/* 존 퍼지 상태 램프 — 전 존 퍼지 판의 램프와 같은 규칙(purgeLamp.js).
                 2026-12-01 추가, 1존 M110~M112 … 7존 M140~M142(중·완료·준비 순) */}
             {(() => {

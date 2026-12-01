@@ -176,8 +176,8 @@
     "zmPurge": {
       "title": "Burner window — zone PURGE · close",
       "body": [
-        "Hold START PURGE for the hold delay to purge just this zone. It lights green [[on]] while purging.",
-        "Hold STOP PURGE for the hold delay to stop this zone's purge. It lights red [[alarm]] when the stop is active.",
+        "Hold START PURGE for the hold delay to purge just this zone. While you hold it, it lights green [[on]] once the command is accepted, and goes dark when you let go.",
+        "Hold STOP PURGE for the hold delay to stop this zone's purge. While you hold it, it lights red [[alarm]] once the stop is active, and goes dark when you let go.",
         "The state lamp on the far right changes: READY (red [[alarm]]) → PURGING (yellow [[warn]], blinking) → DONE (green [[on]]).",
         "The window opens beside its zone so the zone stays visible. You can also drag the title bar to move it.",
         "Close the window with ✕ at the top right, Esc, or by tapping outside."
