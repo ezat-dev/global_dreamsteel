@@ -245,22 +245,23 @@ const PIPE_LABELS = [
    화면이 갱신되지 않는다. 열 제목이 언어를 따르므로 t를 받아 만들고, 화면이 언어가
    바뀔 때만 새로 만든다(useMemo). */
 const alarmColumns = (t) => [
-  /* 최소 폭 합이 판 폭보다 크면 가로 스크롤이 생긴다. 태블릿에서 이 판은 430px까지
-     좁아지므로 합을 397px(145+80+100+72)로 맞춰 둔다.
+  /* 최소 폭 합이 판 폭보다 크면 가로 스크롤이 생긴다. 합은 437px(145+92+100+100)이고,
+     이 판은 2026-12-01부터 조작판이 쓰고 남은 폭을 다 가져가 1024 화면에서도 약 600px이다.
 
      발생시각만 145를 지킨다 — 'yyyy-MM-dd HH:mm:ss' 19자가 들어가야 해서 더 줄이면
-     글자가 잘린다. 나머지 셋을 줄였다.
+     글자가 잘린다.
 
-     데스크톱(560px)에서는 남는 폭을 widthGrow가 2:3으로 나눠 가지므로 보이는 폭이
-     예전과 거의 같다(태그이름 144→145, 경보주석 181→198). 최소값만 낮춘 것이라
-     넓은 화면의 모양은 건드리지 않는다. */
+     남는 폭은 widthGrow 1:3으로 태그이름·경보주석이 나눠 갖는다(2026-12-01 태그이름을 2 → 1로
+     줄이고 경보상태를 72 → 100으로 넓혔다). 태그이름 최소 92는 영어 제목 'Tag Name'이
+     정렬 화살표와 같이 들어가는 폭이다. */
   { title: t('common:alarmCol.occurTime'), field: 'occurTimeStr', width: 145, hozAlign: 'center' },
-  { title: t('common:alarmCol.tagName'), field: 'tagName', minWidth: 80, widthGrow: 2, tooltip: true, hozAlign: 'center' },
+  { title: t('common:alarmCol.tagName'), field: 'tagName', minWidth: 92, widthGrow: 1, tooltip: true, hozAlign: 'center' },
   // msgShown — 화면 언어의 경보주석(useAlarmList가 붙인다. 영문이 비어 있으면 한글)
   { title: t('common:alarmCol.alarmMsg'), field: 'msgShown', minWidth: 100, widthGrow: 3, tooltip: true, hozAlign: 'center' },
   {
-    // 배지('발생'/'해제')만 들어가는 칸이라 72px이면 충분하다
-    title: t('common:alarmCol.status'), field: 'alarmStatus', width: 72, hozAlign: 'center',
+    /* 72px일 땐 제목('경보상태' + 정렬 화살표)이 '경보...'로 잘렸다 — 2026-12-01 요청으로 넓히고
+       그만큼 태그이름 몫(widthGrow 2 → 1)을 줄였다 */
+    title: t('common:alarmCol.status'), field: 'alarmStatus', width: 100, hozAlign: 'center',
     // DB(vw_alarm_history)는 ACTIVE / CLEARED로 준다. ACTIVE만 빨간 '발생'이다.
     formatter: (cell) => (cell.getValue() === 'ACTIVE'
       ? `<span class="ht-badge on">${t('common:alarmCol.active')}</span>`
