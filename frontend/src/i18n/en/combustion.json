@@ -8,10 +8,18 @@
     "main_gas_sol_close_lamp": "SOL\nSHUT",
     "combustion_blower_pressure_abnormal_lamp": "PRESS\nABNORMAL",
     "misfire_alarm_misfire_lamp": "MISFIRE",
-    "burner_alarm_abnormal_lamp": "ABNORMAL",
-    "all_purge_ready_lamp": "READY",
-    "all_purge_doing_lamp": "PURGING",
-    "all_purge_complete_lamp": "DONE"
+    "burner_alarm_abnormal_lamp": "ABNORMAL"
+  },
+  "purgeBtn": {
+    "on": "START PURGE",
+    "off": "STOP PURGE"
+  },
+  "purgeState": {
+    "ready": "READY",
+    "doing": "PURGING",
+    "done": "DONE",
+    "unknown": "PURGE",
+    "tip": "Purge state — read only / {{doing}} = 1: blinking yellow PURGING, {{done}} = 1: green DONE, both 0: red READY"
   },
   "pipe": {
     "press": { "on": "PRESS\nNORMAL", "off": "PRESS\nABNORMAL", "unknown": "PRESS" },
@@ -27,7 +35,7 @@
   "action": {
     "misfire": "MISFIRE ALARM",
     "burner": "BURNER ALARM",
-    "purge": "ALL PURGE"
+    "purge": "ALL ZONE PURGE"
   },
   "resetTip": "{{cmd}} / lamp {{lamp}} — hold {{sec}}s to send (always yellow)",
   "litTip": "{{what}} — read only / {{tag}} — lit at 1",

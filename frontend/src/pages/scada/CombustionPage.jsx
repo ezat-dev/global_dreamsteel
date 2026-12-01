@@ -271,14 +271,13 @@ const ZONE_BURN_BUTTONS = [
 
    칸이 세 종류다.
      kind: 'btn'  RESET — 누르는 버튼. 색은 값과 무관하게 늘 노랑이다(.cb-action-btn).
-     cmd          램프이면서 버튼(ALL PURGE의 ON/OFF). 색은 _cmd_lamp가 정한다 —
-                  1이면 lit 색(ON 초록 / OFF 빨강, 본판의 다른 ON/OFF와 같은 짝), 0이면 회색.
+     cmd          램프이면서 버튼(전 존 퍼지의 시작/정지). 색은 _cmd_lamp가 정한다 —
+                  1이면 lit 색(시작 초록 / 정지 빨강, 본판의 다른 ON/OFF와 같은 짝), 0이면 회색.
      tag          누를 수 없는 표시 램프. 값이 1이면 lit 색, 0이면 회색, 못 읽으면 점선.
-
-   lit이 칸마다 다르다 — 퍼지 단계는 준비(빨강) → 중(노랑) → 완료(초록)로 넘어간다.
+     kind: 'purgeState'  전 존 퍼지 상태 램프 하나 — 두 태그로 준비/중/완료를 가른다.
 
    판 제목은 combustion.json의 action.<key>, 표시 램프 글자는 lamp.<태그>다.
-   버튼(RESET·ON)은 두 언어가 같아 text를 그대로 둔다. */
+   RESET은 두 언어가 같아 text를 그대로 두고, 퍼지 버튼은 purgeBtn.<labelKey>다. */
 const ACTION_PANELS = [
   {
     key: 'misfire',   // 실화 ALARM
@@ -295,16 +294,33 @@ const ACTION_PANELS = [
     ],
   },
   {
-    key: 'purge',     // ALL PURGE
+    key: 'purge',     // 전 존 퍼지 (예전 ALL PURGE)
     items: [
-      { text: 'ON', cmd: 'all_purge_on_cmd', lit: ' is-on' },
-      { text: 'OFF', cmd: 'all_purge_off_cmd', lit: ' is-alarm' },
-      { tag: 'all_purge_ready_lamp', lit: ' is-alarm' },      // PURGE 준비
-      { tag: 'all_purge_doing_lamp', lit: ' is-warn' },       // PURGE 중
-      { tag: 'all_purge_complete_lamp', lit: ' is-on' },      // PURGE 완료
+      // 글자는 combustion.json의 purgeBtn.<labelKey> — "퍼지 시작" / "퍼지 정지"
+      { labelKey: 'on', cmd: 'all_purge_on_cmd', lit: ' is-on' },
+      { labelKey: 'off', cmd: 'all_purge_off_cmd', lit: ' is-alarm' },
+      /* 퍼지 상태 램프 하나 — 2026-12-01 사용자 요청으로 준비·중·완료 램프 셋을 합쳤다.
+         두 태그를 같이 보고 셋 중 하나를 그린다(purgeState 참고).
+           doing(M108) = 1 → '퍼지 중'  노랑 점멸
+           done (M109) = 1 → '퍼지완료' 초록
+           둘 다 0       → '퍼지준비' 빨강
+         예전 all_purge_ready_lamp는 이제 읽지 않는다(준비는 둘 다 0인 것으로 안다). */
+      { kind: 'purgeState', doing: 'all_purge_doing_lamp', done: 'all_purge_complete_lamp' },
     ],
   },
 ];
+
+/** 전 존 퍼지 상태 램프의 클래스·글자 키.
+    둘 다 1이면 '퍼지 중'을 먼저 본다 — 아직 돌고 있는데 완료로 보이면 안 된다.
+    하나라도 못 읽으면 점선(모름)이다 — 못 읽은 것을 0으로 치면 '퍼지준비'로 오보가 난다. */
+function purgeState(values, it) {
+  const doing = tagState(values?.[it.doing]);
+  const done = tagState(values?.[it.done]);
+  if (doing === TAG_ON) return { cls: ' is-warn is-blink', key: 'doing' };
+  if (done === TAG_ON) return { cls: ' is-on', key: 'done' };
+  if (doing === TAG_UNKNOWN || done === TAG_UNKNOWN) return { cls: ' is-unknown', key: 'unknown' };
+  return { cls: ' is-alarm', key: 'ready' };
+}
 
 export default function CombustionPage() {
   /* 가로 기준으로 잡아 좌우 여백을 없앤다. 그림만 담으면 1285x508(약 2.5:1)이라
@@ -801,8 +817,8 @@ export default function CombustionPage() {
         </div>
 
         {ACTION_PANELS.map((p) => (
-          /* key별 클래스를 같이 준다 — 항목이 4개인 ALL PURGE만 좁은 화면에서
-             2×2로 접어야 해서 CSS가 그 판을 집어낼 수 있어야 한다. */
+          /* key별 클래스를 같이 준다 — 항목이 셋인 전 존 퍼지만 좁은 화면에서
+             두 줄(버튼 둘 / 상태 램프)로 접어야 해서 CSS가 그 판을 집어낼 수 있어야 한다. */
           <div className={`cb-action cb-action--${p.key}`} key={p.key}>
             <span className="cb-plate cb-plate--action">{t(`action.${p.key}`)}</span>
             <div className="cb-action-row">
@@ -835,11 +851,26 @@ export default function CombustionPage() {
                    색은 누른 것과 무관하게 램프(_cmd_lamp)가 정한다.
                    disabled를 걸지 않는 이유도 같다 — 비활성 요소는 뗌 이벤트를 못 받아서
                    비트가 1로 남는다. */
+                if (it.kind === 'purgeState') {
+                  const ps = purgeState(tagValues, it);
+                  return (
+                    <span
+                      className={`cb-action-lamp cb-purge-state hmi-lampbox${ps.cls}`}
+                      key="purgeState"
+                      data-tag={`${it.doing},${it.done}`}
+                      title={t('purgeState.tip', { doing: it.doing, done: it.done })}
+                    >
+                      {t(`purgeState.${ps.key}`)}
+                    </span>
+                  );
+                }
+
                 if (it.cmd) {
+                  const label = it.labelKey ? t(`purgeBtn.${it.labelKey}`) : it.text;
                   return (
                     <button
                       type="button"
-                      key={it.text}
+                      key={it.cmd}
                       className={`cb-action-lamp hmi-lampbox${lampClass(it.cmd, it.lit)}`
                         + (heldTag === it.cmd ? ' is-held' : '')
                         + (armedTag === it.cmd ? ' is-armed' : '')}
@@ -847,7 +878,7 @@ export default function CombustionPage() {
                       data-tag={it.cmd}
                       title={holdTip(it.cmd)}
                     >
-                      {it.text}
+                      {label}
                       {heldTag === it.cmd && (
                         <span className="cb-hold-bar" style={{ animationDuration: `${holdMs}ms` }} />
                       )}

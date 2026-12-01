@@ -8,10 +8,18 @@
     "main_gas_sol_close_lamp": "SOL닫힘",
     "combustion_blower_pressure_abnormal_lamp": "압력 이상",
     "misfire_alarm_misfire_lamp": "실화",
-    "burner_alarm_abnormal_lamp": "이상",
-    "all_purge_ready_lamp": "PURGE 준비",
-    "all_purge_doing_lamp": "PURGE 중",
-    "all_purge_complete_lamp": "PURGE 완료"
+    "burner_alarm_abnormal_lamp": "이상"
+  },
+  "purgeBtn": {
+    "on": "퍼지 시작",
+    "off": "퍼지 정지"
+  },
+  "purgeState": {
+    "ready": "퍼지준비",
+    "doing": "퍼지 중",
+    "done": "퍼지완료",
+    "unknown": "퍼지",
+    "tip": "퍼지 상태 — 읽기 전용 / {{doing}} = 1이면 노랑 점멸 '퍼지 중', {{done}} = 1이면 초록 '퍼지완료', 둘 다 0이면 빨강 '퍼지준비'"
   },
   "pipe": {
     "press": { "on": "압력 정상", "off": "압력 이상", "unknown": "압력" },
@@ -27,7 +35,7 @@
   "action": {
     "misfire": "실화 ALARM",
     "burner": "BURNER ALARM",
-    "purge": "ALL PURGE"
+    "purge": "전 존 퍼지"
   },
   "resetTip": "{{cmd}} / 램프 {{lamp}} — {{sec}}초 누르면 전송 (색은 늘 노랑)",
   "litTip": "{{what}} — 읽기 전용 / {{tag}} — 1이면 켜짐",

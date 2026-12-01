@@ -297,3 +297,10 @@ INSERT INTO ez_scada.folders_tags (folder_id, name, address, plc_id, description
   (7, 'combustion_air_valve51_lamp', 'Y195', 'global_dreamsteel_mitsubishi', '7존 버너 7-6 공기 밸브 열림', 1, 'WORD'),
   (7, 'combustion_air_valve52_lamp', 'Y196', 'global_dreamsteel_mitsubishi', '7존 버너 7-7 공기 밸브 열림', 1, 'WORD'),
   (7, 'combustion_air_valve53_lamp', 'Y197', 'global_dreamsteel_mitsubishi', '7존 버너 7-8 공기 밸브 열림', 1, 'WORD');
+
+-- 2026-12-01 전 존 퍼지 상태 램프 하나로 합침(연소화면 CombustionPage.jsx의 purgeState).
+--   all_purge_doing_lamp    M108 = 1 → '퍼지 중' 노랑 점멸
+--   all_purge_complete_lamp M109 = 1 → '퍼지완료' 초록 / 둘 다 0 → '퍼지준비' 빨강
+--   all_purge_ready_lamp는 화면에서 더는 읽지 않는다.
+UPDATE ez_scada.folders_tags SET address = 'M108', description = '전 존 퍼지 중 램프' WHERE folder_id = 7 AND name = 'all_purge_doing_lamp';
+UPDATE ez_scada.folders_tags SET address = 'M109', description = '전 존 퍼지 완료 램프' WHERE folder_id = 7 AND name = 'all_purge_complete_lamp';

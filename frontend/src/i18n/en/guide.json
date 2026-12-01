@@ -208,11 +208,11 @@
       ]
     },
     "purge": {
-      "title": "ALL PURGE",
+      "title": "ALL ZONE PURGE",
       "body": [
-        "Hold ON for the hold delay to start PURGE for all zones; hold OFF to stop it.",
-        "ON lights green [[on]] when active, and OFF lights red [[alarm]] when active.",
-        "Progress lights up in order: READY (red [[alarm]]) → PURGING (yellow [[warn]]) → DONE (green [[on]])."
+        "Hold START PURGE for the hold delay to start the purge for all zones; hold STOP PURGE to stop it.",
+        "START PURGE lights green [[on]] when active, and STOP PURGE lights red [[alarm]] when active.",
+        "The single state lamp on the right changes: READY (red [[alarm]]) → PURGING (yellow [[warn]], blinking) → DONE (green [[on]])."
       ]
     },
     "end": {
