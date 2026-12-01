@@ -309,7 +309,7 @@
         "ON/OFF inside the BLOWER box runs the blower motor; OPEN/CLOSE under the solenoid valve operates the valve.",
         "Hold a button for the hold delay (2 s by default) to operate it. A bar fills under the button while you hold.",
         "When on or open, ON/OPEN lights green [[on]]; when off or closed, OFF/CLOSE lights red [[alarm]].",
-        "It stays that way after you let go. To change it, hold the other button."
+        "The buttons send the command only while held; it stops when you let go."
       ]
     },
     "pipeLamps": {

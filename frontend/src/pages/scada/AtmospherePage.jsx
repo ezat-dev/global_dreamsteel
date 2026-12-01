@@ -8,6 +8,7 @@ import {
   lampClassOf, lampOf, tagState, writeTag, TAG_OFF, TAG_ON, TAG_UNKNOWN,
 } from '../../api/scada/foldertagApi';
 import { useHoldMs } from '../../components/scada/HoldMsContext';
+import { beginPress, endPress } from '../../components/scada/pressGuard';
 import {
   BEACONS, FITTING_TAGS, GEN_VALVE, ROTATE_VALVE, beaconGrayClass, beaconGreenClass,
   fittingAlarmClass, fittingOffClass, fittingOnClass,
@@ -78,6 +79,10 @@ const DEVICE_PANELS = [
     boxOffCmd: 'add_air_blower_off_cmd',  // M313 / 램프 M613 — 0이면 빨강
     onCmd: 'add_air_open_cmd',    // M324 / 램프 M624 — 1이면 초록
     offCmd: 'add_air_close_cmd',  // M325 / 램프 M625 — 0이면 빨강
+    /* 2026-12-01 사용자 지정 — 블로워의 두 쌍(ON/OFF, OPEN/CLOSE)은 모멘터리다.
+       누름 시간을 채우면 누른 태그에만 1, 떼면 그 태그에 0. 반대쪽 태그는 건드리지 않는다.
+       아래 GAS OPEN/CLOSE도 같다. 질소발생기는 그대로 래치(한 쌍을 반대로 맞춤)다. */
+    momentary: true,
   },
   {
     key: 'gas', tone: 'gas',   // ADDITION GAS
@@ -86,6 +91,7 @@ const DEVICE_PANELS = [
     state: { left: 407 - 85, top: 244, width: 170 },
     onCmd: 'add_gas_open_cmd',    // M322 / 램프 M622 — 1이면 초록
     offCmd: 'add_gas_close_cmd',  // M323 / 램프 M623 — 0이면 빨강
+    momentary: true,   // 2026-12-01 사용자 지정 — 위 블로워와 같이 모멘터리
   },
   {
     /* 발생기는 램프 태그만 있고 명령 태그가 없어서 누를 수 없는 표시 전용이다.
@@ -277,12 +283,11 @@ export default function AtmospherePage() {
   }).join('');
 
   /* ── ADDITION 블로워·가스 OPEN/CLOSE ───────────────────────────────────
-     모멘터리가 아니다. holdMs를 채우면 누른 쪽 태그에 1, 반대쪽 태그에 0을 주고
-     그대로 남는다(래치). 떼는 것은 아무 값도 보내지 않는다 — 손을 떼면 밸브가 원래대로
-     돌아가 버리면 안 되니까. OPEN과 CLOSE는 서로 반대라 둘이 동시에 1이 될 수 없다.
-
-     개별연소 모달의 버너 버튼(누르는 동안만 1)과는 다른 방식이다. 그쪽은 PLC가 0을
-     되돌려 주지만, 여기는 화면이 두 태그를 직접 맞춰 줘야 한다. */
+     두 방식이 섞여 있다.
+     · 래치(질소발생기 OPEN/CLOSE, 밸브 자동/수동): holdMs를 채우면 누른 쪽 태그에 1,
+       반대쪽 태그에 0을 주고 그대로 남는다. 떼는 것은 아무 값도 보내지 않는다.
+     · 모멘터리(블로워 ON/OFF·OPEN/CLOSE, 가스 OPEN/CLOSE, 2026-12-01 사용자 지정): holdMs를 채우면 누른
+       태그에만 1, 떼면 그 태그에 0. 반대쪽 태그는 건드리지 않는다 — 연소화면 버튼과 같다. */
 
   const [writeError, setWriteError] = useState('');
 
@@ -301,6 +306,10 @@ export default function AtmospherePage() {
      값에 갇혀서 타이머를 못 지운다. */
   const heldRef = useRef(null);
   const holdTimerRef = useRef(null);
+  /* 모멘터리 누름에서 1이 이미 나갔는지 — 떼는 0을 보낼지 가른다(래치 누름은 늘 false).
+     1과 0의 순서는 chainRef로 지킨다 — 따로 보내면 0이 먼저 도착해 비트가 1로 남을 수 있다. */
+  const momentaryArmedRef = useRef(false);
+  const chainRef = useRef(Promise.resolve());
 
   /* 누름 시간을 채웠을 때 실제로 나가는 쓰기.
      반대쪽을 먼저 0으로 내리고 그 다음 누른 쪽을 1로 올린다. 순서가 중요하다 —
@@ -314,10 +323,12 @@ export default function AtmospherePage() {
     .then(() => writeTag(AT_FOLDER_ID, selfCmd, 1))
     .catch((e) => setWriteError(`${selfCmd} — ${e.message}`));
 
-  /* pressId는 진행 바·테두리를 그릴 버튼을 가린다(기본은 태그 이름). */
-  const handlePress = (selfCmd, otherCmd, pressId = selfCmd) => {
+  /* pressId는 진행 바·테두리를 그릴 버튼을 가린다(기본은 태그 이름).
+     momentary면 반대쪽(otherCmd)은 쓰지 않고 누른 태그만 1 → 떼면 0이다. */
+  const handlePress = (selfCmd, otherCmd, pressId = selfCmd, momentary = false) => {
     if (heldRef.current) return;   // OPEN과 CLOSE를 동시에 누르는 상황은 만들지 않는다
     heldRef.current = selfCmd;
+    momentaryArmedRef.current = false;
     setHeldTag(pressId);
     setArmedTag('');
     setWriteError('');
@@ -325,20 +336,39 @@ export default function AtmospherePage() {
     holdTimerRef.current = setTimeout(() => {
       holdTimerRef.current = null;
       setArmedTag(pressId);
-      sendPair(selfCmd, otherCmd);
+      if (!momentary) {
+        sendPair(selfCmd, otherCmd);
+        return;
+      }
+      momentaryArmedRef.current = true;
+      // 지금부터 이 버튼의 0이 나가야 한다 — 그 전에는 로그인 화면으로 넘어가지 않는다(pressGuard)
+      beginPress();
+      chainRef.current = writeTag(AT_FOLDER_ID, selfCmd, 1)
+        .catch((e) => setWriteError(`${selfCmd} — ${e.message}`));
     }, holdMs);
   };
 
-  /* 뗌은 값을 보내지 않는다. 시간을 채우기 전에 뗐을 때 예약된 쓰기를 취소하는 것이
-     전부다(그래서 이름이 cancel이다). 채운 뒤에 떼면 이미 나갔으므로 할 일이 없다. */
+  /* 시간을 채우기 전에 떼면 예약된 쓰기를 취소하는 것이 전부다.
+     래치는 채운 뒤에 떼도 할 일이 없고, 모멘터리는 채운 뒤에 떼면 그 태그에 0을 보낸다. */
   const handleRelease = () => {
-    if (!heldRef.current) return;
+    const name = heldRef.current;
+    if (!name) return;
     heldRef.current = null;
     setHeldTag('');
     setArmedTag('');
 
     clearTimeout(holdTimerRef.current);
     holdTimerRef.current = null;
+
+    if (!momentaryArmedRef.current) return;
+    momentaryArmedRef.current = false;
+
+    /* 1이 실패했어도 0은 보낸다 — 확실히 내리는 쪽이 안전하다.
+       log=false: 이 0은 누름의 자동 해제라 기록하지 않는다(연소화면과 같다). */
+    chainRef.current = chainRef.current
+      .then(() => writeTag(AT_FOLDER_ID, name, 0, false))
+      .catch((e) => setWriteError(t('common:hmi.releaseFailed', { name, msg: e.message })))
+      .finally(endPress);
   };
 
   /* 뗌을 버튼이 아니라 window에서 받는다.
@@ -363,8 +393,9 @@ export default function AtmospherePage() {
 
   /* 명령 버튼 한 쌍 — onText 쪽이 onCmd, offText 쪽이 offCmd다.
      솔밸브 아래 OPEN/CLOSE와 블로워 상자 안 ON/OFF가 이것을 같이 쓴다(태그와 글자만 다르다). */
-  const cmdButtons = (onCmd, offCmd, onText, offText) => (
-    /* other = 반대쪽 버튼의 태그. 누를 때 이쪽에 1, 반대쪽에 0을 준다. */
+  const cmdButtons = (onCmd, offCmd, onText, offText, momentary = false) => (
+    /* other = 반대쪽 버튼의 태그. 래치면 누를 때 이쪽에 1, 반대쪽에 0을 준다.
+       momentary면 other는 쓰지 않는다(이쪽만 1 → 떼면 0). */
     [
       { cmd: onCmd, other: offCmd, text: onText, onClassName: ' is-on' },
       /* 끄는 쪽만 켜지는 값이 반대다 — 램프가 0일 때 빨강이고 1이면 회색이다.
@@ -385,9 +416,9 @@ export default function AtmospherePage() {
           className={`hmi-lampbox${lampClassOf(tagValues, b.cmd, b.onClassName, b.litWhen)}`
             + (heldTag === pressId ? ' is-held' : '')
             + (armedTag === pressId ? ' is-armed' : '')}
-          onPointerDown={() => handlePress(b.cmd, b.other, pressId)}
+          onPointerDown={() => handlePress(b.cmd, b.other, pressId, momentary)}
           data-tag={b.cmd}
-          title={t('openCloseTip', {
+          title={t(momentary ? 'momentaryTip' : 'openCloseTip', {
             sec: holdMs / 1000, other: b.other, cmd: b.cmd, lamp: lampOf(b.cmd),
           })}
         >
@@ -533,7 +564,7 @@ export default function AtmospherePage() {
                 </span>
                 <span className={`at-openclose at-dev--${d.key}`} style={d.state}>
                   {d.onCmd ? (
-                    cmdButtons(d.onCmd, d.offCmd, 'OPEN', 'CLOSE')
+                    cmdButtons(d.onCmd, d.offCmd, 'OPEN', 'CLOSE', d.momentary)
                   ) : (
                     <>
                       <em
@@ -556,7 +587,7 @@ export default function AtmospherePage() {
                 {/* 상자 안 ON/OFF — 위 OPEN/CLOSE와 같은 동작, 태그만 다르다(블로워만, DEVICE_PANELS의 boxState) */}
                 {d.boxState && (
                   <span className="at-openclose at-openclose--box" style={d.boxState}>
-                    {cmdButtons(d.boxOnCmd, d.boxOffCmd, 'ON', 'OFF')}
+                    {cmdButtons(d.boxOnCmd, d.boxOffCmd, 'ON', 'OFF', d.momentary)}
                   </span>
                 )}
               </Fragment>

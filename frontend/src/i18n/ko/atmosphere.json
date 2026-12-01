@@ -23,6 +23,7 @@
     "generator_gas_open_lamp": "발생기 GAS OPEN"
   },
   "openCloseTip": "{{sec}}초 누르면 {{other}}=0, {{cmd}}=1 / 램프 {{lamp}}",
+  "momentaryTip": "{{sec}}초 누르면 {{cmd}}=1, 떼면 0 / 램프 {{lamp}}",
   "genOpenTip": "발생기 OPEN — 읽기 전용 / {{tag}} — 0이면 초록",
   "genCloseTip": "발생기 CLOSE — 읽기 전용 / {{tag}} — 1이면 빨강",
   "pipe": {

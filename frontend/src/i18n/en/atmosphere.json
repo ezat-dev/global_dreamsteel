@@ -23,6 +23,7 @@
     "generator_gas_open_lamp": "GENERATOR GAS OPEN"
   },
   "openCloseTip": "Hold {{sec}}s to send {{other}}=0, {{cmd}}=1 / lamp {{lamp}}",
+  "momentaryTip": "Hold {{sec}}s to send {{cmd}}=1, release for 0 / lamp {{lamp}}",
   "genOpenTip": "Generator OPEN — read only / {{tag}} — green at 0",
   "genCloseTip": "Generator CLOSE — read only / {{tag}} — red at 1",
   "pipe": {
