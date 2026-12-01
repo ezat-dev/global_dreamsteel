@@ -7,7 +7,7 @@ import { ZONE_TOP } from './combustionArtTags';
 
    양식은 'PLC Point Configuration_EZ26391_버너설정(임시).xlsx'의 버너설정 시트 그대로다
    (주소는 그 뒤 '_261030 (버너부분 수정).xlsx'로 갱신 — 퍼지 타이머만 옮겨졌다).
-     왼쪽  퍼지 타이머 / 펄스제어 싸이클 타이머 / 버너수량 / 전 버너 켜짐 출력치 ×2 / 버너별 펄스제어 순번
+     왼쪽  퍼지 타이머 / 펄스제어 싸이클 타이머 / 버너수량 / 전 버너 켜짐·꺼짐 출력치 / 버너별 펄스제어 순번
      오른쪽 펄스제어 온도제어 출력구간(버너 수만큼) — "앞 구간 상한 % ~ 이 구간 상한 % → 켤 버너 수"
 
    주소는 존마다 100개씩이다(1존 R100~R199, 2존 R200~R299 …). 태그 이름은 bc_zN_… 이고
@@ -28,7 +28,7 @@ export const burnerTag = {
   cycle: (n) => `bc_z${n}_pulse_cycle_timer`,      // R n32 펄스제어 싸이클 타이머 (초)
   count: (n) => `bc_z${n}_pulse_burner_count`,     // R n34 펄스제어 버너수량 (개)
   allOn1: (n) => `bc_z${n}_all_on_output_1`,       // R n38 전 버너 켜짐 출력치 (%)
-  allOn2: (n) => `bc_z${n}_all_on_output_2`,       // R n39 전 버너 켜짐 출력치 (%)
+  allOn2: (n) => `bc_z${n}_all_on_output_2`,       // R n39 전 버너 꺼짐 출력치 (%) — 이름은 on이지만 꺼짐(12/01)
   order: (n, b) => `bc_z${n}_b${b}_pulse_order`,   // R n41~ 버너 n-b 펄스제어 순번
   secHi: (n, k) => `bc_z${n}_sec${k}_high`,        // R n51~ 구간 k 상한 (%) — 구간 수 = 버너 수
   secCount: (n, k) => `bc_z${n}_sec${k}_burners`,  // R n61~ 구간 k 켤 버너 수 (개)
@@ -78,7 +78,9 @@ export default function BurnerZonePanel({ zone, values, onWrite }) {
     { tag: burnerTag.cycle(zone), label: t('burner.cycle'), min: 10, max: 600, unit: 'sec' },
     { tag: burnerTag.count(zone), label: t('burner.count'), min: 1, max: burners },
     { tag: burnerTag.allOn1(zone), label: t('burner.allOn'), min: 0, max: 100, unit: '%' },
-    { tag: burnerTag.allOn2(zone), label: t('burner.allOn'), min: 10, max: 100, unit: '%' },
+    /* 두 번째 칸은 '꺼짐' 출력치다 — 태그 이름(all_on_output_2)은 DB와 맞춰야 해서 그대로 둔다.
+       범위는 시트의 10~100이었으나 2026-12-01 사용자 지정으로 0~100. */
+    { tag: burnerTag.allOn2(zone), label: t('burner.allOff'), min: 0, max: 100, unit: '%' },
   ];
 
   /* 배치도의 버너 한 자리 — 버너 그림 + (번호표·순번 칸 한 묶음).
