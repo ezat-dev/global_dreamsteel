@@ -97,8 +97,10 @@ const ZONE_STEP = 147;
 const topCx = (n) => TOP_CX0 + (n - 1) * ZONE_STEP;
 const botCx = (n) => BOT_CX0 + (n - 1) * ZONE_STEP;
 
-const PER_TOP = 96;    // 상단 개도 글씨 top (박스 y 91~121 안쪽)
-const PER_BOT = 442;   // 하단 개도 글씨 top (박스 y 437~467 안쪽 — 회전 반영 후 실제 자리)
+/* 2026-12-01 개도 칸을 밸브(obj, 지움) 자리로 옮겼다 — 위 줄은 30 내리고 아래 줄은 30 올렸다
+   (combustionOverview.css의 for/rev-N-zone-per). 원래 96 / 442. */
+const PER_TOP = 126;   // 상단 개도 글씨 top (박스 y 121~151 안쪽)
+const PER_BOT = 412;   // 하단 개도 글씨 top (박스 y 407~437 안쪽 — 회전 반영 후 실제 자리)
 
 /* 존 박스(y 191~369) 안에서 이름표·PV·SV가 놓이는 높이.
 
@@ -164,25 +166,28 @@ const ZONE_SV_MAX = 1000;
 const DEVICE_PANELS = [
   {
     key: 'mainGas', tone: 'gas',   // MAIN GAS
-    /* 2026-12-01 사용자 요청 — OPEN/CLOSE를 아래 존 '연소 ON/OFF'와 같은 크기로.
-       그 버튼은 무대 밖(배율 없음)이라 1920 화면에서 잰 93x36px을 이 무대 배율(가로 1.48)로
-       나눈 63px이 한 칸이다 → 두 칸 + 사이 6 = 132. 노란 판(main-gas2)도 242 → 162로 줄였다
-       (combustionOverview.css). 폭은 창 크기에 따라 조금씩 다를 수 있다 — 두 버튼이 서로 다른 배율을 받기 때문이다. */
-    plate: { left: 15, top: 2, width: 132 },
-    state: { left: 15, top: 40, width: 132 },
+    /* 2026-12-01 사용자 요청 — OPEN/CLOSE를 아래 존 '연소 ON/OFF'와 모든 폭에서 같은 크기로.
+       버튼 한 칸 크기는 화면이 그 버튼을 재서 CSS 변수(--cb-btn-w/-h)로 넘기고, 판 폭(--cb-box-w =
+       두 칸 + 사이 6 + 좌우 여백 15씩)도 거기서 나온다(CombustionPage.css의 .cb-stage-inner).
+       1920 화면에서는 한 칸 63 → 판 162다. */
+    /* 세로 자리는 아래 연소 BLOWER와 같다(2026-12-01) — 예전 top 2 / 40이면 버튼이 판 아래 테두리에
+       1px로 붙어서, 크기가 같아도 BLOWER 버튼보다 커 보였다. */
+    plate: { left: 15, top: 3, width: 'calc(var(--cb-box-w) - 30px)' },
+    state: { left: 15, top: 36, width: 'calc(var(--cb-box-w) - 30px)' },
     on: 'OPEN', off: 'CLOSE',
     /* OPEN/CLOSE 램프가 따로 있다 — 두 칸이 서로를 보고 그리지 않고 각자 1일 때 켜진다.
        둘 다 0이면 둘 다 꺼진 채로 둔다(동작 중이거나 어느 쪽도 아닌 상태). */
     onCmd: 'main_gas_open_cmd',   // M320 / 램프 M620 — 1이면 초록
     offCmd: 'main_gas_close_cmd', // M321 / 램프 M621 — 1이면 빨강
   },
-  /* 연소 BLOWER는 작화가 깔아둔 파란 패널 바탕(main-blower2, x 1038~1200 / y 0~64, 12/01 전엔 ~1279)
+  /* 연소 BLOWER는 작화가 깔아둔 파란 패널 바탕(main-blower2, x 1117~1279 / y 0~64 — 12/01 전엔 1038~1279)
      위에 그대로 얹는다. main-blower1.png는 블로워 그림이 아니라 이 패널의 배경이다. */
   {
     key: 'blower', tone: 'blue',   // 연소 BLOWER
-    // 위 MAIN GAS와 같은 이유로 132(한 칸 63). 파란 판(main-blower2)도 241 → 162, 왼쪽 끝(1038)은 그대로
-    plate: { left: 1053, top: 3, width: 132 },
-    state: { left: 1053, top: 36, width: 132 },
+    /* 위 MAIN GAS와 같은 크기 규칙. 판은 오른쪽 끝(1279)에 붙어 있어서 폭이 바뀌면 왼쪽 끝
+       (--cb-blower-left = 1279 - 판 폭)이 움직인다 — 1920 화면에서 1117. */
+    plate: { left: 'calc(var(--cb-blower-left) + 15px)', top: 3, width: 'calc(var(--cb-box-w) - 30px)' },
+    state: { left: 'calc(var(--cb-blower-left) + 15px)', top: 36, width: 'calc(var(--cb-box-w) - 30px)' },
     on: 'ON', off: 'OFF',
     /* MAIN GAS와 같은 구조 — ON/OFF 램프가 따로 있고 각자 1일 때 켜진다.
        이름이 cb_z1_b1_on_cmd(버너 "연소 ON")와 헷갈리지 않게 blower_로 뒀다. */
@@ -315,6 +320,35 @@ export default function CombustionPage() {
      비율을 지키면(useStageScale) 아래 판들(.cb-zonebar 104 + .cb-bottom 96)이 세로를
      먼저 가져가는 만큼 그림이 작아지고 좌우가 비게 된다. */
   const [stageRef, scale] = useStageStretch(STAGE_W, STAGE_TOTAL_H);
+
+  /* 존 '연소 ON/OFF' 버튼 한 칸의 실제 크기(화면 px). MAIN GAS·연소 BLOWER 버튼을 이것과
+     같은 크기로 그리려고 잰다(2026-12-01 사용자 요청 — "모든 폭에서 같게").
+     연소 ON/OFF는 배율 없는 무대 밖(.cb-zonebar)이라 폭·높이가 그림 배율과 따로 움직인다.
+     그래서 상수로는 한 폭에서만 맞는다 — 실제 크기를 재서 무대 배율로 나눈 값을
+     CSS 변수(--cb-btn-w/-h)로 무대에 넘긴다. 판·관·송풍기 자리도 이 값을 따라간다
+     (CombustionPage.css의 .cb-stage-inner, combustionOverview.css의 main-gas2 / main-blower2). */
+  const [zoneBtn, setZoneBtn] = useState(null);
+  useEffect(() => {
+    const el = document.querySelector('.cb-zonebar .cb-burn .cb-onoff > button');
+    if (!el) return undefined;
+    /* borderBoxSize는 transform 전 크기다 — 설명서를 열어 화면 전체(.hmi-shell)가 scale로
+       줄어도 값이 안 바뀐다. 무대 배율(scale)도 transform 전 기준이라 그대로 나누면 된다.
+       (getBoundingClientRect를 쓰면 껍데기 배율이 섞여 설명서를 연 동안 어긋난다.) */
+    const ro = new ResizeObserver(([entry]) => {
+      const box = entry.borderBoxSize?.[0];
+      const w = box ? box.inlineSize : el.offsetWidth;
+      const h = box ? box.blockSize : el.offsetHeight;
+      if (w && h) setZoneBtn({ w, h });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const btnVars = zoneBtn && scale.x && scale.y
+    ? {
+      '--cb-btn-w': `${zoneBtn.w / scale.x}px`,
+      '--cb-btn-h': `${zoneBtn.h / scale.y}px`,
+    }
+    : {};
 
   const { t, i18n } = useTranslation('combustion');
   // 경보 목록 열 — 언어가 바뀔 때만 새로 만든다(바뀌면 표가 다시 만들어진다)
@@ -561,6 +595,7 @@ export default function CombustionPage() {
             height: STAGE_TOTAL_H,
             transform: `scale(${scale.x}, ${scale.y})`,
             visibility: scale.x ? 'visible' : 'hidden',
+            ...btnVars,
           }}
         >
           {/* 그림과 오버레이를 함께 내려서 y가 음수인 조각(pipe135)이 안 잘리게 한다.

@@ -14,6 +14,10 @@ import { fireTitle, fittingTitle, thunderTitle, valveTitle, zoneBoxTitle } from 
        (2026-11-27 gas-pre / blower-pre는 분위기제어의 at-pressure-switch.svg, gas-sol은
         at-solenoid-n2.svg로 다시 바꿨다 — 질소발생기 왼쪽과 같은 그림을 같이 쓴다)
      - 존 밸브 42개(obj0~obj41.png)를 obj-valve-small.svg / obj-valve-wide.svg 로 교체
+       → 2026-12-01 사용자 요청으로 42개 다 지웠다(안 쓴다). 그 자리에 개도 % 칸
+         (for/rev-N-zone-per)이 들어갔다 — 위 줄은 30 내리고 아래 줄은 30 올렸다.
+         아래 '밸브가 42개지만…' 문단은 그때의 기록이다.
+         같은 날 그 뒤의 베이지 버너판(for/rev-N-zone-box) 14개도 지웠다.
      - 존 가스 밸브 28개(*-zone-valve-*.png)를 zone-valve.svg 로 교체
      - 존 불꽃 28개(*-fire-*.png)를 zone-fire.svg 로 교체 (뒤의 ?v=2는 캐시 무효화다 —
        public/ 자산은 파일명에 해시가 안 붙어서, 파일을 고쳐도 브라우저가 옛것을 계속 쓴다.
@@ -241,12 +245,8 @@ function CombustionOverview({ lang }) {
         ></div>
       ))}
       <div className="for-1-zone-obj">
-        <div className="for-1-zone-box"></div>
         <div className="pipe137"></div>
         <div className="pipe138"></div>
-        <img className="obj" src="/scada/combustion/obj-valve-small.svg" />
-        <img className="obj2" src="/scada/combustion/obj-valve-wide.svg" />
-        <img className="obj3" src="/scada/combustion/obj-valve-small.svg" />
         <div className="for-1-zone-per"></div>
         {/* 밸브 4개 — 버너 하나에 하나씩. is-flip은 존 오른쪽 절반이라 돔이 바깥을 본다 */}
         <div className="zone-gas-drop for-1-gas-drop-2"></div>
@@ -261,12 +261,8 @@ function CombustionOverview({ lang }) {
         <img className="zone-valve-up is-flip is-outer for-1-zone-valve-4" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-1-zone-valve-4', 'gas')} />
       </div>
       <div className="for-2-zone-obj">
-        <div className="for-2-zone-box"></div>
         <div className="pipe139"></div>
         <div className="pipe140"></div>
-        <img className="obj4" src="/scada/combustion/obj-valve-small.svg" />
-        <img className="obj5" src="/scada/combustion/obj-valve-wide.svg" />
-        <img className="obj6" src="/scada/combustion/obj-valve-small.svg" />
         <div className="for-2-zone-per"></div>
         <div className="zone-gas-drop for-2-gas-drop-2"></div>
         <div className="zone-gas-drop for-2-gas-drop-3"></div>
@@ -280,12 +276,8 @@ function CombustionOverview({ lang }) {
         <img className="zone-valve-up is-flip is-outer for-2-zone-valve-4" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-2-zone-valve-4', 'gas')} />
       </div>
       <div className="for-3-zone-obj">
-        <div className="for-3-zone-box"></div>
         <div className="pipe141"></div>
         <div className="pipe142"></div>
-        <img className="obj7" src="/scada/combustion/obj-valve-small.svg" />
-        <img className="obj8" src="/scada/combustion/obj-valve-wide.svg" />
-        <img className="obj9" src="/scada/combustion/obj-valve-small.svg" />
         <div className="for-3-zone-per"></div>
         <div className="zone-gas-drop for-3-gas-drop-2"></div>
         <div className="zone-gas-drop for-3-gas-drop-3"></div>
@@ -299,12 +291,8 @@ function CombustionOverview({ lang }) {
         <img className="zone-valve-up is-flip is-outer for-3-zone-valve-4" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-3-zone-valve-4', 'gas')} />
       </div>
       <div className="for-4-zone-obj">
-        <div className="for-4-zone-box"></div>
         <div className="pipe143"></div>
         <div className="pipe144"></div>
-        <img className="obj10" src="/scada/combustion/obj-valve-small.svg" />
-        <img className="obj11" src="/scada/combustion/obj-valve-wide.svg" />
-        <img className="obj12" src="/scada/combustion/obj-valve-small.svg" />
         <div className="for-4-zone-per"></div>
         {/* 4~6존도 위 줄은 버너가 4개다(아래 줄이 3개) */}
         <div className="zone-gas-drop for-4-gas-drop-2"></div>
@@ -319,12 +307,8 @@ function CombustionOverview({ lang }) {
         <img className="zone-valve-up is-flip is-outer for-4-zone-valve-4" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-4-zone-valve-4', 'gas')} />
       </div>
       <div className="for-5-zone-obj">
-        <div className="for-5-zone-box"></div>
         <div className="pipe145"></div>
         <div className="pipe146"></div>
-        <img className="obj13" src="/scada/combustion/obj-valve-small.svg" />
-        <img className="obj14" src="/scada/combustion/obj-valve-wide.svg" />
-        <img className="obj15" src="/scada/combustion/obj-valve-small.svg" />
         <div className="for-5-zone-per"></div>
         <div className="zone-gas-drop for-5-gas-drop-2"></div>
         <div className="zone-gas-drop for-5-gas-drop-3"></div>
@@ -338,12 +322,8 @@ function CombustionOverview({ lang }) {
         <img className="zone-valve-up is-flip is-outer for-5-zone-valve-4" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-5-zone-valve-4', 'gas')} />
       </div>
       <div className="for-6-zone-obj">
-        <div className="for-6-zone-box"></div>
         <div className="pipe147"></div>
         <div className="pipe148"></div>
-        <img className="obj16" src="/scada/combustion/obj-valve-small.svg" />
-        <img className="obj17" src="/scada/combustion/obj-valve-wide.svg" />
-        <img className="obj18" src="/scada/combustion/obj-valve-small.svg" />
         <div className="for-6-zone-per"></div>
         <div className="zone-gas-drop for-6-gas-drop-2"></div>
         <div className="zone-gas-drop for-6-gas-drop-3"></div>
@@ -357,12 +337,8 @@ function CombustionOverview({ lang }) {
         <img className="zone-valve-up is-flip is-outer for-6-zone-valve-4" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-6-zone-valve-4', 'gas')} />
       </div>
       <div className="for-7-zone-obj">
-        <div className="for-7-zone-box"></div>
         <div className="pipe149"></div>
         <div className="pipe150"></div>
-        <img className="obj19" src="/scada/combustion/obj-valve-small.svg" />
-        <img className="obj20" src="/scada/combustion/obj-valve-wide.svg" />
-        <img className="obj21" src="/scada/combustion/obj-valve-small.svg" />
         <div className="for-7-zone-per"></div>
         <div className="zone-gas-drop for-7-gas-drop-2"></div>
         <div className="zone-gas-drop for-7-gas-drop-3"></div>
@@ -447,12 +423,8 @@ function CombustionOverview({ lang }) {
         <img className="zone-fire-up for-fire-28" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-28')} />
       </div>
       <div className="rev-1-zone-obj">
-        <div className="rev-1-zone-box"></div>
         <div className="pipe151"></div>
         <div className="pipe152"></div>
-        <img className="obj22" src="/scada/combustion/obj-valve-small.svg" />
-        <img className="obj23" src="/scada/combustion/obj-valve-wide.svg" />
-        <img className="obj24" src="/scada/combustion/obj-valve-small.svg" />
         <div className="rev-1-zone-per"></div>
         {/* 밸브 4개. 아래쪽은 존1이 화면 오른쪽이라 is-flip이 앞 둘에 붙는다 */}
         <div className="zone-gas-drop is-down rev-1-gas-drop-2"></div>
@@ -467,12 +439,8 @@ function CombustionOverview({ lang }) {
         <img className="zone-valve-down is-outer rev-1-zone-valve-4" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-1-zone-valve-4', 'gas')} />
       </div>
       <div className="rev-2-zone-obj">
-        <div className="rev-2-zone-box"></div>
         <div className="pipe153"></div>
         <div className="pipe154"></div>
-        <img className="obj25" src="/scada/combustion/obj-valve-small.svg" />
-        <img className="obj26" src="/scada/combustion/obj-valve-wide.svg" />
-        <img className="obj27" src="/scada/combustion/obj-valve-small.svg" />
         <div className="rev-2-zone-per"></div>
         {/* 아래 줄 4~6존(작화 rev-4·3·2)은 버너가 3개다. 오른쪽 끝(자리 1)만 is-flip —
             위 줄 3개 배치(옛 4~6존)를 좌우만 그대로 옮긴 모양이다 */}
@@ -485,12 +453,8 @@ function CombustionOverview({ lang }) {
         <img className="zone-valve-down is-outer rev-2-zone-valve-3" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-2-zone-valve-3', 'gas')} />
       </div>
       <div className="rev-3-zone-obj">
-        <div className="rev-3-zone-box"></div>
         <div className="pipe155"></div>
         <div className="pipe156"></div>
-        <img className="obj28" src="/scada/combustion/obj-valve-small.svg" />
-        <img className="obj29" src="/scada/combustion/obj-valve-wide.svg" />
-        <img className="obj30" src="/scada/combustion/obj-valve-small.svg" />
         <div className="rev-3-zone-per"></div>
         <div className="zone-gas-drop is-down rev-3-gas-drop-2"></div>
         <img className="zone-valve-down is-flip rev-3-zone-valve-1" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('rev-3-zone-valve-1', 'air')} />
@@ -501,12 +465,8 @@ function CombustionOverview({ lang }) {
         <img className="zone-valve-down is-outer rev-3-zone-valve-3" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-3-zone-valve-3', 'gas')} />
       </div>
       <div className="rev-4-zone-obj">
-        <div className="rev-4-zone-box"></div>
         <div className="pipe157"></div>
         <div className="pipe158"></div>
-        <img className="obj31" src="/scada/combustion/obj-valve-small.svg" />
-        <img className="obj32" src="/scada/combustion/obj-valve-wide.svg" />
-        <img className="obj33" src="/scada/combustion/obj-valve-small.svg" />
         <div className="rev-4-zone-per"></div>
         <div className="zone-gas-drop is-down rev-4-gas-drop-2"></div>
         <img className="zone-valve-down is-flip rev-4-zone-valve-1" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('rev-4-zone-valve-1', 'air')} />
@@ -517,12 +477,8 @@ function CombustionOverview({ lang }) {
         <img className="zone-valve-down is-outer rev-4-zone-valve-3" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-4-zone-valve-3', 'gas')} />
       </div>
       <div className="rev-5-zone-obj">
-        <div className="rev-5-zone-box"></div>
         <div className="pipe159"></div>
         <div className="pipe160"></div>
-        <img className="obj34" src="/scada/combustion/obj-valve-small.svg" />
-        <img className="obj35" src="/scada/combustion/obj-valve-wide.svg" />
-        <img className="obj36" src="/scada/combustion/obj-valve-small.svg" />
         <div className="rev-5-zone-per"></div>
         <div className="zone-gas-drop is-down rev-5-gas-drop-2"></div>
         <div className="zone-gas-drop is-down rev-5-gas-drop-3"></div>
@@ -536,12 +492,8 @@ function CombustionOverview({ lang }) {
         <img className="zone-valve-down is-outer rev-5-zone-valve-4" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-5-zone-valve-4', 'gas')} />
       </div>
       <div className="rev-6-zone-obj">
-        <div className="rev-6-zone-box"></div>
         <div className="pipe161"></div>
         <div className="pipe162"></div>
-        <img className="obj37" src="/scada/combustion/obj-valve-small.svg" />
-        <img className="obj38" src="/scada/combustion/obj-valve-wide.svg" />
-        <img className="obj39" src="/scada/combustion/obj-valve-small.svg" />
         <div className="rev-6-zone-per"></div>
         <div className="zone-gas-drop is-down rev-6-gas-drop-2"></div>
         <div className="zone-gas-drop is-down rev-6-gas-drop-3"></div>
@@ -555,12 +507,8 @@ function CombustionOverview({ lang }) {
         <img className="zone-valve-down is-outer rev-6-zone-valve-4" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-6-zone-valve-4', 'gas')} />
       </div>
       <div className="rev-7-zone-obj">
-        <div className="rev-7-zone-box"></div>
         <div className="pipe163"></div>
         <div className="pipe164"></div>
-        <img className="obj40" src="/scada/combustion/obj-valve-small.svg" />
-        <img className="obj41" src="/scada/combustion/obj-valve-wide.svg" />
-        <img className="obj42" src="/scada/combustion/obj-valve-small.svg" />
         <div className="rev-7-zone-per"></div>
         <div className="zone-gas-drop is-down rev-7-gas-drop-2"></div>
         <div className="zone-gas-drop is-down rev-7-gas-drop-3"></div>

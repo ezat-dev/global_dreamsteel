@@ -38,6 +38,14 @@
   top: 0;
   left: 0;
   transform-origin: top left;
+
+  /* MAIN GAS·연소 BLOWER 버튼 한 칸 크기(무대 좌표 px). 화면이 존 '연소 ON/OFF' 버튼을 재서
+     인라인으로 덮어쓴다(CombustionPage.jsx의 btnVars) — 여기 값은 재기 전 첫 프레임용(1920 화면 값).
+     판 폭은 두 칸 + 사이 6 + 좌우 여백 15씩. 연소 BLOWER 판은 오른쪽 끝(1279)에 붙는다. */
+  --cb-btn-w: 63px;
+  --cb-btn-h: 23px;
+  --cb-box-w: calc(var(--cb-btn-w) * 2 + 36px);
+  --cb-blower-left: calc(1279px - var(--cb-box-w));
 }
 
 /* ===== 위쪽 배관 부속 여섯 ==================================================
@@ -333,6 +341,22 @@
 .cb-onoff > button {
   cursor: pointer;
   font-size: inherit;
+}
+
+/* MAIN GAS·연소 BLOWER 버튼 — 존 '연소 ON/OFF'와 같은 크기로 못박는다(위 .cb-stage-inner의 변수).
+   칸 크기를 글자·여백이 아니라 변수가 정하므로 padding을 빼고 글자는 가운데에 둔다. */
+.cb-overlay .cb-onoff {
+  justify-content: flex-start;
+}
+
+.cb-overlay .cb-onoff > button {
+  flex: none;
+  width: var(--cb-btn-w);
+  height: var(--cb-btn-h);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* ===== momentary 버튼 공통 =============================================
@@ -1090,8 +1114,8 @@ html[lang="en"] .cb-pipe-label {
 }
 
 /* 개도(MV) 값이 앉는 창 — 값을 읽는 칸이므로 아예 검게 낮춰 LED 창처럼 만든다.
-   글씨(.cb-per)는 --hmi-text라 이미 밝다. 버너판(-zone-box, #aca095)은 그대로
-   둔다 — 그 위에 검은 배관 조각이 그려져 있어서 같이 낮추면 그게 사라진다. */
+   글씨(.cb-per)는 --hmi-text라 이미 밝다. (뒤에 깔려 있던 베이지 버너판 *-zone-box는
+   2026-12-01 사용자 요청으로 지웠다.) */
 .cb-page.hmi-dark .combustion [class$="-zone-per"] {
   background: #0d1524;
 }

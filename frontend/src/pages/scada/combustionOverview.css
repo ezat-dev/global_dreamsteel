@@ -1342,21 +1342,24 @@
 }
 /* 2026-12-01 폭 242 → 162 — 위에 얹는 OPEN/CLOSE를 존 연소 ON/OFF 크기로 줄이면서 판도 맞췄다
    (CombustionPage.jsx의 DEVICE_PANELS). 원본 비율이 아니므로 cover(잘림) 대신 fill로 늘인다. */
+/* 폭·높이는 위에 얹는 버튼 크기를 따라간다(CombustionPage.css의 .cb-stage-inner 변수 —
+   버튼이 존 '연소 ON/OFF'와 모든 폭에서 같은 크기라 창 폭마다 조금씩 다르다). 1920 화면에서 162x64.
+   높이는 버튼 아래 끝(36 + 버튼 높이) + 5, 64보다 작아지지 않는다(연소 BLOWER 판과 같은 규칙). */
 .combustion .main-gas2 {
-  width: 162px;
-  height: 64px;
+  width: var(--cb-box-w, 162px);
+  height: max(64px, calc(41px + var(--cb-btn-h, 23px)));
   position: absolute;
   left: 0px;
   top: 0px;
   object-fit: fill;
 }
-/* 원래 18 @242 — 판이 162까지로 줄어 그 틈(162~242)을 이 관이 메운다 */
+/* 원래 18 @242 — 판이 줄어 생긴 틈(판 오른쪽 끝 ~ 260)을 이 관이 메운다. 판 폭을 따라간다. */
 .combustion .pipe129 {
   background: #ffcc00;
-  width: 98px;
+  width: calc(260px - var(--cb-box-w, 162px));
   height: 10px;
   position: absolute;
-  left: 162px;
+  left: var(--cb-box-w, 162px);
   top: 27px;
 }
 .combustion .pipe130 {
@@ -1454,12 +1457,16 @@
   height: 93px;
   position: static;
 }
-/* 2026-12-01 폭 241 → 162(왼쪽 끝 1038은 그대로 — 송풍기 그림이 여기 붙는다). 위 .main-gas2와 같은 사정 */
+/* 2026-12-01 폭 241 → 162(위 .main-gas2와 같은 사정). 같은 날 오른쪽 끝으로 옮겼다(사용자 요청) —
+   예전 판의 오른쪽 끝(1279)에 맞춰 left 1038 → 1117(+79). 송풍기(blower-pump)와 그 밑 관(pipe133)도
+   같이 +79 옮기고, 압력 스위치 → 송풍기 관(pipe136)을 79 늘려 이었다. */
+/* 폭·높이는 위 .main-gas2와 같은 규칙. 오른쪽 끝 1279에 붙어 있어서 왼쪽 끝(--cb-blower-left)이
+   폭을 따라 움직인다(1920 화면에서 1117). 높이는 버튼 아래 끝(36 + 버튼 높이) + 5. */
 .combustion .main-blower2 {
-  width: 162px;
-  height: 64px;
+  width: var(--cb-box-w, 162px);
+  height: max(64px, calc(41px + var(--cb-btn-h, 23px)));
   position: absolute;
-  left: 1038px;
+  left: var(--cb-blower-left, 1117px);
   top: 0px;
   object-fit: fill;
 }
@@ -1468,7 +1475,7 @@
   width: 18px;
   height: 10px;
   position: absolute;
-  left: 1038px;
+  left: var(--cb-blower-left, 1117px);    /* 판 왼쪽 끝을 따라간다(2026-12-01, 원래 1038) */
   top: 27px;
   transform-origin: 0 0;
   transform: rotate(0deg) scale(-1, 1);
@@ -1495,12 +1502,15 @@
   transform-origin: 0 0;
   transform: rotate(-90deg) scale(1, -1);
 }
+/* 반전이라 left가 오른쪽 끝이다. 원래 51 @1002(x 951~1002) — 2026-12-01 송풍기가 +79 옮겨
+   130 @1081(x 951~1081)로 늘렸다. 오른쪽 끝은 송풍기 그림 밑으로 들어간다. */
+/* 오른쪽 끝은 판 왼쪽 끝 - 36(송풍기 그림 밑), 왼쪽 끝 951은 그대로 — 판 위치를 따라 길이가 바뀐다 */
 .combustion .pipe136 {
   background: #ffffff;
-  width: 51px;
+  width: calc(var(--cb-blower-left, 1117px) - 36px - 951px);
   height: 10px;
   position: absolute;
-  left: 1002px;
+  left: calc(var(--cb-blower-left, 1117px) - 36px);
   top: 27px;
   transform-origin: 0 0;
   transform: rotate(0deg) scale(-1, 1);
@@ -1529,11 +1539,12 @@
      오른쪽: 그림 x 74부터는 연소 BLOWER 판(main-blower2, x1038~)에 가리므로 보이는 끝(74 x 0.75 = 55.5)을
              1038에 붙였다 → left 982.5. 커진 만큼 왼쪽으로 자라고 흰 관 pipe136이 그 밑으로 들어간다.
      세로:   위는 그림 끝(0)이 상한이다. 흡입 필터가 칸 y 19.5~49.5라 흰 관(27~37)이 그 안으로 들어간다. */
+/* 2026-12-01 판을 따라 +79 → left 1061.5(보이는 끝 1117). 위 .main-blower2 주석 */
 .combustion .blower-pump {
   width: 64.5px;
   height: 51px;
   position: absolute;
-  left: 982.5px;
+  left: calc(var(--cb-blower-left, 1117px) - 55.5px);   /* 보이는 끝을 판 왼쪽 끝에 붙인다 */
   top: 0;
   object-fit: cover;
   aspect-ratio: 43/34;
@@ -1559,14 +1570,6 @@
   height: 107px;
   position: static;
 }
-.combustion .for-1-zone-box {
-  background: #aca095;
-  width: 72px;
-  height: 63px;
-  position: absolute;
-  left: 163px;
-  top: 90px;
-}
 .combustion .pipe137 {
   background: #ffffff;
   width: 41px;
@@ -1583,40 +1586,13 @@
   left: 204px;
   top: 129px;
 }
-.combustion .obj {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 149px;
-  top: 122px;
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
-.combustion .obj2 {
-  width: 39px;
-  height: 28px;
-  position: absolute;
-  left: 180px;
-  top: 122px;
-  object-fit: cover;
-  aspect-ratio: 39/28;
-}
-.combustion .obj3 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 231px;
-  top: 122px;
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
 .combustion .for-1-zone-per {
   background: #d9d9d9;
   width: 68px;
   height: 29px;
   position: absolute;
   left: 165px;
-  top: 92px;
+  top: 122px;   /* 2026-12-01 밸브(obj) 자리로 +30 — 원래 92 */
 }
 /* 1존 밸브 4개 — 모양은 .zone-valve-up이, 뒤집기는 .is-flip이 맡고 여기는 자리만 준다.
    양 끝(137·261)이 배관에 물리는 자리다 — 고치지 말 것. 가운데 둘만 그 사이를 나눈다. */
@@ -1630,14 +1606,6 @@
   width: 124px;
   height: 107px;
   position: static;
-}
-.combustion .for-2-zone-box {
-  background: #aca095;
-  width: 72px;
-  height: 63px;
-  position: absolute;
-  left: 310px;
-  top: 90px;
 }
 .combustion .pipe139 {
   background: #ffffff;
@@ -1655,40 +1623,13 @@
   left: 351px;
   top: 129px;
 }
-.combustion .obj4 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 296px;
-  top: 122px;
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
-.combustion .obj5 {
-  width: 39px;
-  height: 28px;
-  position: absolute;
-  left: 327px;
-  top: 122px;
-  object-fit: cover;
-  aspect-ratio: 39/28;
-}
-.combustion .obj6 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 378px;
-  top: 122px;
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
 .combustion .for-2-zone-per {
   background: #d9d9d9;
   width: 68px;
   height: 29px;
   position: absolute;
   left: 312px;
-  top: 92px;
+  top: 122px;   /* 2026-12-01 밸브(obj) 자리로 +30 — 원래 92 */
 }
 /* 2존 밸브 4개 */
 .combustion .for-2-zone-valve-1 { left: 287.5px; }
@@ -1701,14 +1642,6 @@
   width: 124px;
   height: 107px;
   position: static;
-}
-.combustion .for-3-zone-box {
-  background: #aca095;
-  width: 72px;
-  height: 63px;
-  position: absolute;
-  left: 457px;
-  top: 90px;
 }
 .combustion .pipe141 {
   background: #ffffff;
@@ -1726,40 +1659,13 @@
   left: 498px;
   top: 129px;
 }
-.combustion .obj7 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 443px;
-  top: 122px;
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
-.combustion .obj8 {
-  width: 39px;
-  height: 28px;
-  position: absolute;
-  left: 474px;
-  top: 122px;
-  object-fit: cover;
-  aspect-ratio: 39/28;
-}
-.combustion .obj9 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 525px;
-  top: 122px;
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
 .combustion .for-3-zone-per {
   background: #d9d9d9;
   width: 68px;
   height: 29px;
   position: absolute;
   left: 459px;
-  top: 92px;
+  top: 122px;   /* 2026-12-01 밸브(obj) 자리로 +30 — 원래 92 */
 }
 /* 3존 밸브 4개 */
 .combustion .for-3-zone-valve-1 { left: 434.5px; }
@@ -1772,14 +1678,6 @@
   width: 124px;
   height: 107px;
   position: static;
-}
-.combustion .for-4-zone-box {
-  background: #aca095;
-  width: 72px;
-  height: 63px;
-  position: absolute;
-  left: 604px;
-  top: 90px;
 }
 .combustion .pipe143 {
   background: #ffffff;
@@ -1797,40 +1695,13 @@
   left: 645px;
   top: 129px;
 }
-.combustion .obj10 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 590px;
-  top: 122px;
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
-.combustion .obj11 {
-  width: 39px;
-  height: 28px;
-  position: absolute;
-  left: 621px;
-  top: 122px;
-  object-fit: cover;
-  aspect-ratio: 39/28;
-}
-.combustion .obj12 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 672px;
-  top: 122px;
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
 .combustion .for-4-zone-per {
   background: #d9d9d9;
   width: 68px;
   height: 29px;
   position: absolute;
   left: 606px;
-  top: 92px;
+  top: 122px;   /* 2026-12-01 밸브(obj) 자리로 +30 — 원래 92 */
 }
 /* 4존 밸브 4개 — 위 줄은 4·5·6존도 버너가 4개다(아래 줄만 3개).
    자리는 3존 값에 존 간격 147을 더한 것이다. */
@@ -1844,14 +1715,6 @@
   width: 124px;
   height: 107px;
   position: static;
-}
-.combustion .for-5-zone-box {
-  background: #aca095;
-  width: 72px;
-  height: 63px;
-  position: absolute;
-  left: 751px;
-  top: 89px;
 }
 .combustion .pipe145 {
   background: #ffffff;
@@ -1869,40 +1732,13 @@
   left: 792px;
   top: 128px;
 }
-.combustion .obj13 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 737px;
-  top: 121px;
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
-.combustion .obj14 {
-  width: 39px;
-  height: 28px;
-  position: absolute;
-  left: 768px;
-  top: 121px;
-  object-fit: cover;
-  aspect-ratio: 39/28;
-}
-.combustion .obj15 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 819px;
-  top: 121px;
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
 .combustion .for-5-zone-per {
   background: #d9d9d9;
   width: 68px;
   height: 29px;
   position: absolute;
   left: 753px;
-  top: 91px;
+  top: 121px;   /* 2026-12-01 밸브(obj) 자리로 +30 — 원래 91 */
 }
 /* 5존 밸브 4개 */
 .combustion .for-5-zone-valve-1 { left: 728.5px; }
@@ -1915,14 +1751,6 @@
   width: 124px;
   height: 107px;
   position: static;
-}
-.combustion .for-6-zone-box {
-  background: #aca095;
-  width: 72px;
-  height: 63px;
-  position: absolute;
-  left: 898px;
-  top: 89px;
 }
 .combustion .pipe147 {
   background: #ffffff;
@@ -1940,40 +1768,13 @@
   left: 939px;
   top: 128px;
 }
-.combustion .obj16 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 884px;
-  top: 121px;
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
-.combustion .obj17 {
-  width: 39px;
-  height: 28px;
-  position: absolute;
-  left: 915px;
-  top: 121px;
-  object-fit: cover;
-  aspect-ratio: 39/28;
-}
-.combustion .obj18 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 966px;
-  top: 121px;
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
 .combustion .for-6-zone-per {
   background: #d9d9d9;
   width: 68px;
   height: 29px;
   position: absolute;
   left: 900px;
-  top: 91px;
+  top: 121px;   /* 2026-12-01 밸브(obj) 자리로 +30 — 원래 91 */
 }
 /* 6존 밸브 4개 */
 .combustion .for-6-zone-valve-1 { left: 875.5px; }
@@ -1986,14 +1787,6 @@
   width: 124px;
   height: 107px;
   position: static;
-}
-.combustion .for-7-zone-box {
-  background: #aca095;
-  width: 72px;
-  height: 63px;
-  position: absolute;
-  left: 1045px;
-  top: 89px;
 }
 .combustion .pipe149 {
   background: #ffffff;
@@ -2011,40 +1804,13 @@
   left: 1086px;
   top: 128px;
 }
-.combustion .obj19 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 1031px;
-  top: 121px;
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
-.combustion .obj20 {
-  width: 39px;
-  height: 28px;
-  position: absolute;
-  left: 1062px;
-  top: 121px;
-  object-fit: cover;
-  aspect-ratio: 39/28;
-}
-.combustion .obj21 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 1113px;
-  top: 121px;
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
 .combustion .for-7-zone-per {
   background: #d9d9d9;
   width: 68px;
   height: 29px;
   position: absolute;
   left: 1047px;
-  top: 91px;
+  top: 121px;   /* 2026-12-01 밸브(obj) 자리로 +30 — 원래 91 */
 }
 /* 7존 밸브 4개 */
 .combustion .for-7-zone-valve-1 { left: 1022.5px; }
@@ -2247,16 +2013,6 @@
   height: 107px;
   position: static;
 }
-.combustion .rev-1-zone-box {
-  background: #aca095;
-  width: 72px;
-  height: 63px;
-  position: absolute;
-  left: 1117px;
-  top: 468px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-}
 .combustion .pipe151 {
   background: #ffffff;
   width: 41px;
@@ -2277,46 +2033,13 @@
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
-.combustion .obj22 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 1131px;
-  top: 436px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
-.combustion .obj23 {
-  width: 39px;
-  height: 28px;
-  position: absolute;
-  left: 1100px;
-  top: 436px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 39/28;
-}
-.combustion .obj24 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 1049px;
-  top: 436px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
 .combustion .rev-1-zone-per {
   background: #d9d9d9;
   width: 68px;
   height: 29px;
   position: absolute;
   left: 1115px;
-  top: 466px;
+  top: 436px;   /* 2026-12-01 밸브(obj) 자리로 -30(회전이라 아래 끝) — 원래 466 */
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
@@ -2332,16 +2055,6 @@
   width: 124px;
   height: 107px;
   position: static;
-}
-.combustion .rev-2-zone-box {
-  background: #aca095;
-  width: 72px;
-  height: 63px;
-  position: absolute;
-  left: 970px;
-  top: 468px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
 }
 .combustion .pipe153 {
   background: #ffffff;
@@ -2363,46 +2076,13 @@
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
-.combustion .obj25 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 984px;
-  top: 436px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
-.combustion .obj26 {
-  width: 39px;
-  height: 28px;
-  position: absolute;
-  left: 953px;
-  top: 436px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 39/28;
-}
-.combustion .obj27 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 902px;
-  top: 436px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
 .combustion .rev-2-zone-per {
   background: #d9d9d9;
   width: 68px;
   height: 29px;
   position: absolute;
   left: 968px;
-  top: 466px;
+  top: 436px;   /* 2026-12-01 밸브(obj) 자리로 -30(회전이라 아래 끝) — 원래 466 */
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
@@ -2417,16 +2097,6 @@
   width: 124px;
   height: 107px;
   position: static;
-}
-.combustion .rev-3-zone-box {
-  background: #aca095;
-  width: 72px;
-  height: 63px;
-  position: absolute;
-  left: 823px;
-  top: 468px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
 }
 .combustion .pipe155 {
   background: #ffffff;
@@ -2448,46 +2118,13 @@
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
-.combustion .obj28 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 837px;
-  top: 436px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
-.combustion .obj29 {
-  width: 39px;
-  height: 28px;
-  position: absolute;
-  left: 806px;
-  top: 436px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 39/28;
-}
-.combustion .obj30 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 755px;
-  top: 436px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
 .combustion .rev-3-zone-per {
   background: #d9d9d9;
   width: 68px;
   height: 29px;
   position: absolute;
   left: 821px;
-  top: 466px;
+  top: 436px;   /* 2026-12-01 밸브(obj) 자리로 -30(회전이라 아래 끝) — 원래 466 */
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
@@ -2500,16 +2137,6 @@
   width: 124px;
   height: 107px;
   position: static;
-}
-.combustion .rev-4-zone-box {
-  background: #aca095;
-  width: 72px;
-  height: 63px;
-  position: absolute;
-  left: 676px;
-  top: 468px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
 }
 .combustion .pipe157 {
   background: #ffffff;
@@ -2531,46 +2158,13 @@
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
-.combustion .obj31 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 690px;
-  top: 436px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
-.combustion .obj32 {
-  width: 39px;
-  height: 28px;
-  position: absolute;
-  left: 659px;
-  top: 436px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 39/28;
-}
-.combustion .obj33 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 608px;
-  top: 436px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
 .combustion .rev-4-zone-per {
   background: #d9d9d9;
   width: 68px;
   height: 29px;
   position: absolute;
   left: 674px;
-  top: 466px;
+  top: 436px;   /* 2026-12-01 밸브(obj) 자리로 -30(회전이라 아래 끝) — 원래 466 */
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
@@ -2583,16 +2177,6 @@
   width: 124px;
   height: 107px;
   position: static;
-}
-.combustion .rev-5-zone-box {
-  background: #aca095;
-  width: 72px;
-  height: 63px;
-  position: absolute;
-  left: 529px;
-  top: 469px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
 }
 .combustion .pipe159 {
   background: #ffffff;
@@ -2614,46 +2198,13 @@
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
-.combustion .obj34 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 543px;
-  top: 437px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
-.combustion .obj35 {
-  width: 39px;
-  height: 28px;
-  position: absolute;
-  left: 512px;
-  top: 437px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 39/28;
-}
-.combustion .obj36 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 461px;
-  top: 437px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
 .combustion .rev-5-zone-per {
   background: #d9d9d9;
   width: 68px;
   height: 29px;
   position: absolute;
   left: 527px;
-  top: 467px;
+  top: 437px;   /* 2026-12-01 밸브(obj) 자리로 -30(회전이라 아래 끝) — 원래 467 */
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
@@ -2668,16 +2219,6 @@
   width: 124px;
   height: 107px;
   position: static;
-}
-.combustion .rev-6-zone-box {
-  background: #aca095;
-  width: 72px;
-  height: 63px;
-  position: absolute;
-  left: 382px;
-  top: 469px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
 }
 .combustion .pipe161 {
   background: #ffffff;
@@ -2699,46 +2240,13 @@
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
-.combustion .obj37 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 396px;
-  top: 437px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
-.combustion .obj38 {
-  width: 39px;
-  height: 28px;
-  position: absolute;
-  left: 365px;
-  top: 437px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 39/28;
-}
-.combustion .obj39 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 314px;
-  top: 437px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
 .combustion .rev-6-zone-per {
   background: #d9d9d9;
   width: 68px;
   height: 29px;
   position: absolute;
   left: 380px;
-  top: 467px;
+  top: 437px;   /* 2026-12-01 밸브(obj) 자리로 -30(회전이라 아래 끝) — 원래 467 */
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
@@ -2753,16 +2261,6 @@
   width: 124px;
   height: 107px;
   position: static;
-}
-.combustion .rev-7-zone-box {
-  background: #aca095;
-  width: 72px;
-  height: 63px;
-  position: absolute;
-  left: 235px;
-  top: 469px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
 }
 .combustion .pipe163 {
   background: #ffffff;
@@ -2784,46 +2282,13 @@
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
-.combustion .obj40 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 249px;
-  top: 437px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
-.combustion .obj41 {
-  width: 39px;
-  height: 28px;
-  position: absolute;
-  left: 218px;
-  top: 437px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 39/28;
-}
-.combustion .obj42 {
-  width: 19px;
-  height: 22px;
-  position: absolute;
-  left: 167px;
-  top: 437px;
-  transform-origin: 0 0;
-  transform: rotate(-180deg) scale(1, 1);
-  object-fit: cover;
-  aspect-ratio: 19/22;
-}
 .combustion .rev-7-zone-per {
   background: #d9d9d9;
   width: 68px;
   height: 29px;
   position: absolute;
   left: 233px;
-  top: 467px;
+  top: 437px;   /* 2026-12-01 밸브(obj) 자리로 -30(회전이라 아래 끝) — 원래 467 */
   transform-origin: 0 0;
   transform: rotate(-180deg) scale(1, 1);
 }
