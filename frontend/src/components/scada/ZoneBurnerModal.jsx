@@ -131,13 +131,23 @@ export default function ZoneBurnerModal({
       setSize({ w: natural, compact: natural < COMPACT_BELOW, side: 'center' });
       return;
     }
-    const c = col.getBoundingClientRect();
-    const colL = (c.left - b.r.left) / b.k;
-    const colR = (c.right - b.r.left) / b.k;
-    const side = (colL + colR) / 2 < b.w / 2 ? 'right' : 'left';
-    const avail = side === 'right' ? b.w - colR - GAP - EDGE : colL - GAP - EDGE;
-    const w = Math.max(Math.min(MIN_W, natural), Math.min(natural, avail));
-    setSize({ w, compact: w < COMPACT_BELOW, side, colL, colR });
+    /* 존 칸 하나의 [왼쪽, 오른쪽, 놓을 쪽, 옆자리 폭] */
+    const place = (el) => {
+      const c = el.getBoundingClientRect();
+      const l = (c.left - b.r.left) / b.k;
+      const r = (c.right - b.r.left) / b.k;
+      const s = (l + r) / 2 < b.w / 2 ? 'right' : 'left';
+      return { l, r, s, avail: s === 'right' ? b.w - r - GAP - EDGE : l - GAP - EDGE };
+    };
+    const me = place(col);
+    /* 폭은 일곱 존 중 옆자리가 가장 좁은 존(가운데 4존)에 맞춰 모든 존이 같이 쓴다 —
+       2026-12-01 요청. 태블릿에서 4존만 작은 창이 뜨는 게 어색하다고 해서, 어느 존을 열어도
+       같은 크기로 보이게 했다. 넓은 화면에서는 모두 760 그대로다. */
+    const minAvail = Math.min(
+      ...[...document.querySelectorAll('.cb-zonebar .cb-burn')].map((el) => place(el).avail),
+    );
+    const w = Math.max(Math.min(MIN_W, natural), Math.min(natural, minAvail));
+    setSize({ w, compact: w < COMPACT_BELOW, side: me.s, colL: me.l, colR: me.r });
   }, [zone]);
 
   useLayoutEffect(() => {

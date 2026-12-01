@@ -851,7 +851,7 @@ html[lang="en"] .cb-pipe-label {
 }
 
 .cb-zmodal.is-compact .cb-zmodal-burners {
-  gap: 0 12px;
+  gap: 0 16px;
 }
 
 .cb-zmodal.is-compact .cb-zmodal-colhead {
@@ -861,7 +861,9 @@ html[lang="en"] .cb-pipe-label {
 .cb-zmodal.is-compact .cb-zmodal-row {
   grid-template-columns: 30px minmax(0, 1fr);
   gap: 5px;
-  padding: 4px 0;
+  /* 2026-12-01 줄 사이를 띄웠다(4 → 8) — 모든 존이 이 촘촘한 창을 쓰게 되면서
+     버튼이 다닥다닥 붙어 잘못 누르기 쉬웠다 */
+  padding: 8px 0;
 }
 
 .cb-zmodal.is-compact .cb-zmodal-name {
@@ -869,24 +871,24 @@ html[lang="en"] .cb-pipe-label {
 }
 
 .cb-zmodal.is-compact .cb-zmodal-state {
-  gap: 5px;
+  gap: 8px;
 }
 
 .cb-zmodal.is-compact .cb-zmodal-state .hmi-lampbox {
-  padding: 11px 2px;
+  padding: 13px 2px;
   font-size: 13px;
 }
 
 .cb-zmodal.is-compact .cb-zmodal-purgerow {
-  gap: 6px;
-  margin-top: 8px;
-  padding-top: 10px;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 14px;
 }
 
 .cb-zmodal.is-compact .cb-zmodal-purge,
 .cb-zmodal.is-compact .cb-zmodal-purgestop,
 .cb-zmodal.is-compact .cb-zmodal-purgelamp {
-  padding: 12px 2px;
+  padding: 14px 2px;
   font-size: 13px;
 }
 
