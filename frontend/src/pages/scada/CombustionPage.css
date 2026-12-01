@@ -509,15 +509,17 @@ html[lang="en"] .cb-pipe-label {
 
      제목은 겹쳐도 글자라 불꽃 위로 읽히지만, 값 칸은 불투명 박스라 가린다.
      아래 SV(.hmi-led-input)와 같은 값이어야 한다 — 둘이 위아래로 붙어 있어서
-     한쪽만 두꺼우면 바로 티가 난다. */
-  padding: 9px 4px;
+     한쪽만 두꺼우면 바로 티가 난다.
+     2026-12-01 글자를 14 → 18px로 키우면서(사용자 요청, 잘 안 보임) padding을 9 → 6.5px로
+     줄여 칸 높이(37)는 그대로 뒀다 — 위 불꽃 사정 때문에 칸은 못 키운다. */
+  padding: 6.5px 4px;
   /* 테두리·모서리를 .hmi-led-input과 같은 값으로 둔다 — PV와 SV가 위아래로 나란히
      붙어 있어서, 하나만 각지거나 테두리 색이 다르면 바로 티가 난다. */
   border: 1px solid var(--hmi-shadow-dark);
   border-radius: 5px;
   background: var(--hmi-led-bg);
   font-family: 'Consolas', 'D2Coding', 'Courier New', monospace;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
   font-style: normal;
   text-align: center;
@@ -538,8 +540,8 @@ html[lang="en"] .cb-pipe-label {
 .cb-val-row .hmi-led-input {
   width: 100%;
   /* 위 .cb-val(PV)과 같은 값 — 나란히 붙는 칸이라 어긋나면 눈에 띈다 */
-  padding: 9px 4px;
-  font-size: 14px;
+  padding: 6.5px 4px;
+  font-size: 18px;
   letter-spacing: 0;
   text-align: center;
   color: var(--hmi-led-green);
