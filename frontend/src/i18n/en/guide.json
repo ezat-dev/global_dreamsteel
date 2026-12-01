@@ -151,10 +151,10 @@
       ]
     },
     "zoneBurn": {
-      "title": "Zone BURN ON/OFF",
+      "title": "Zone AUTO / MANUAL BURN",
       "body": [
-        "Turns burning on and off for a whole zone. Hold BURN ON/OFF for the hold delay to operate it.",
-        "While burning, ON lights green [[on]]; when stopped, OFF lights red [[alarm]]."
+        "Switches the zone between AUTO BURN and MANUAL BURN. Hold the button for the hold delay to operate it.",
+        "The current mode lights up — AUTO BURN green [[on]], MANUAL BURN red [[alarm]]."
       ]
     },
     "zoneModal": {

@@ -661,6 +661,14 @@ html[lang="en"] .cb-pipe-label {
   font-size: 13px;
 }
 
+/* 영어 'MANUAL'(수동 연소)이 칸 폭에 꼭 맞아서 좌우 여백을 빼고 자간을 살짝 좁힌다(2026-12-01) */
+.cb-burn .cb-onoff > b,
+.cb-burn .cb-onoff > button {
+  padding-left: 0;
+  padding-right: 0;
+  letter-spacing: -.3px;
+}
+
 /* 개별연소 버튼. 위에 있던 'NO.N ZONE' 이름표를 지우면서 그 몫까지 쓴다 —
    연소 ON/OFF가 그 자리로 올라오고 이 버튼이 남는 세로를 채운다.
    flex: 1이라 판 높이가 바뀌어도 알아서 따라간다(높이를 px로 박으면 어긋난다). */
@@ -1353,7 +1361,9 @@ html[lang^="en"] .cb-action--burner [data-tag="burner_alarm_abnormal_lamp"] {
      같은 모양이어야 하므로 둘 다 잡는다(위 .cb-onoff > b, > button과 같은 이유). */
   .cb-burn .cb-onoff > b,
   .cb-burn .cb-onoff > button {
-    padding: 1px 2px;
+    /* 좌우 여백 0 + 자간 -0.3 — 영어 'MANUAL'(수동 연소)이 1024 폭의 45px 칸에 들어가게(2026-12-01) */
+    padding: 1px 0;
+    letter-spacing: -.3px;
     line-height: 1.1;
   }
 
