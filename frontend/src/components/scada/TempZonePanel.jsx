@@ -23,7 +23,9 @@ const RANGE = {
 };
 
 /* 소수를 받는 칸과 자릿수. 여기 없는 칸은 정수만 받는다(숫자패드가 소수점을 막는다).
-   P는 12/02 요청으로 소수 한 자리를 연다 — 배율 없이 실수 그대로 보낸다(사용자 지정). */
+   PLC 레지스터는 정수만 담아서(실수로 보내면 C#이 거부한다) 10^자릿수를 곱한 정수로
+   쓰고, 읽은 값은 같은 수로 나눠 보여준다 — P 12.5 → PLC 125.
+   P는 12/02 요청으로 소수 한 자리를 열었다. RANGE는 화면 값 기준이다(P 1200 = PLC 12000). */
 const DECIMALS = {
   pid_p: 1,
 };
@@ -76,15 +78,20 @@ export default function TempZonePanel({
      램프의 점선 표시에 해당하는 처리다. */
   const text = (suffix) => {
     const v = raw(suffix);
-    return v == null || v === '' ? '---' : String(v);
+    if (v == null || v === '') return '---';
+    // 소수 칸은 PLC 정수를 나눠 보여준다(DECIMALS 주석). 숫자가 아니면 받은 그대로 둔다
+    const d = DECIMALS[suffix] ?? 0;
+    const n = Number(v);
+    return d > 0 && Number.isFinite(n) ? (n / 10 ** d).toFixed(d) : String(v);
   };
 
-  /* 숫자패드가 문자열을 준다. 정수 칸은 정수로 맞춘다 — C#이 int로 받는 칸에
+  /* 숫자패드가 문자열을 준다. C#은 int로 받으므로 정수로 맞춘다 —
      소수점이 섞이면 바인딩에서 400이 떨어져서 원인 찾기가 어렵다.
-     DECIMALS에 있는 칸만 그 자릿수까지 남겨 실수로 보낸다(부동소수 찌꺼기 12.500000001 방지). */
+     DECIMALS에 있는 칸은 10^자릿수를 곱한 뒤 반올림한다(12.5 → 125.
+     12.3*10이 122.99999…가 되므로 자르지 말고 반올림해야 한다). */
   const writeNumber = (suffix, value) => {
     const d = DECIMALS[suffix] ?? 0;
-    const n = Number(Number(value).toFixed(d));
+    const n = Math.round(Number(value) * 10 ** d);
     if (!Number.isFinite(n)) return;
     onWrite(tag(suffix), n);
   };
