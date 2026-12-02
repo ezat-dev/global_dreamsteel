@@ -127,8 +127,11 @@ export function getTagValueByName(folderId, name) {
  * @param log false면 기록하지 않는다. momentary 버튼을 뗄 때 나가는 0이 그렇다 —
  *            사람이 한 조작이 아니라 누름의 자동 해제라서, 기록하면 버튼 한 번에
  *            로그가 두 줄씩 쌓여 읽기 어려워진다.
+ * @param logValue 로그의 전송값에 대신 남길 화면 값. 소수 칸(P 등)은 PLC에 10을 곱한
+ *            정수를 보내서, 이걸 안 주면 3.5를 넣었는데 로그에 35로 남는다.
+ *            없으면 value가 그대로 남는다.
  */
-export function writeTag(folderId, name, value, log = true) {
+export function writeTag(folderId, name, value, log = true, logValue) {
   /* 필드명이 자바 ScadaUser의 것이다 — sendValue와 address는 곧 scada_log의 컬럼이라,
      서비스가 C# 응답의 address만 채워 넣고 그대로 INSERT할 수 있다. */
   return axiosInstance
@@ -137,6 +140,7 @@ export function writeTag(folderId, name, value, log = true) {
       tagName: name,
       sendValue: String(value),
       writeLog: log,
+      logValue: logValue == null ? undefined : String(logValue),
     })
     .then((res) => {
       const body = res.data ?? {};

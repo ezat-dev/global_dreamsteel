@@ -31,9 +31,10 @@ export default function TempPage() {
   /* 숫자 쓰기 — 숫자패드에서 [입력]을 누른 값이 여기로 온다.
      누름 시간을 요구하지 않는다: 숫자패드의 [입력] 자체가 이미 확인 단계라서,
      한 번 더 확인을 받으면 값 하나 바꾸는 데 두 번 확인하게 된다. */
-  const handleWrite = (name, value) => {
+  // logValue — 소수 칸(P)이 로그에 남길 화면 값. PLC에는 ×10 정수인 value가 나간다
+  const handleWrite = (name, value, logValue) => {
     setWriteError('');
-    return writeTag(TC_FOLDER_ID, name, value)
+    return writeTag(TC_FOLDER_ID, name, value, true, logValue)
       .catch((e) => setWriteError(`${name} — ${e.message}`));
   };
 

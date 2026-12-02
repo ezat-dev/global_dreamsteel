@@ -20,6 +20,8 @@ public class ScadaUser {
     private String logId;
     private String address;
     private String sendValue;
+    /** writeTag 요청 전용 — 로그의 send_value에 sendValue 대신 남길 화면 값(소수 칸: PLC엔 ×10) */
+    private String logValue;
     private String insertDate;
     private String userRole;
     private String deleteYn;

@@ -14,7 +14,7 @@ const RANGE = {
   alarm_h: { min: 0, max: 200 },
   alarm_l: { min: 0, max: 200 },
   alarm_ll: { min: 0, max: 400 },
-  pid_p: { min: 0, max: 1200 },
+  pid_p: { min: 0, max: 100 },
   pid_i: { min: 0, max: 2400 },
   pid_d: { min: 0, max: 600 },
   range_hi: { min: 0, max: 100 },
@@ -25,7 +25,7 @@ const RANGE = {
 /* 소수를 받는 칸과 자릿수. 여기 없는 칸은 정수만 받는다(숫자패드가 소수점을 막는다).
    PLC 레지스터는 정수만 담아서(실수로 보내면 C#이 거부한다) 10^자릿수를 곱한 정수로
    쓰고, 읽은 값은 같은 수로 나눠 보여준다 — P 12.5 → PLC 125.
-   P는 12/02 요청으로 소수 한 자리를 열었다. RANGE는 화면 값 기준이다(P 1200 = PLC 12000). */
+   P는 12/02 요청으로 소수 한 자리를 열었다. RANGE는 화면 값 기준이다(P 100 = PLC 1000). */
 const DECIMALS = {
   pid_p: 1,
 };
@@ -56,7 +56,8 @@ const DECIMALS = {
  *
  * @param zoneNo 존 번호(1~7). 태그 이름을 이걸로 조립한다
  * @param values 폴링으로 받은 { 태그이름: 값 }. null이면 아직 못 받은 상태
- * @param onWrite (tagName, number) => Promise — 숫자 쓰기(숫자패드)
+ * @param onWrite (tagName, number, logValue?) => Promise — 숫자 쓰기(숫자패드).
+ *                logValue는 소수 칸만 준다(로그에 남길 화면 값)
  * @param onModePress (tagName) => void — 모드 버튼 누름. 뗌은 화면이 window에서 받는다
  * @param heldTag 지금 누르고 있는 태그. 진행 바를 그리는 데 쓴다
  * @param armedTag 누름 시간을 채워 1이 나간 태그. 테두리를 그리는 데 쓴다
@@ -93,7 +94,8 @@ export default function TempZonePanel({
     const d = DECIMALS[suffix] ?? 0;
     const n = Math.round(Number(value) * 10 ** d);
     if (!Number.isFinite(n)) return;
-    onWrite(tag(suffix), n);
+    // 소수 칸은 로그에 PLC 값(35) 대신 넣은 값(3.5)이 남도록 화면 값을 같이 넘긴다
+    onWrite(tag(suffix), n, d > 0 ? (n / 10 ** d).toFixed(d) : undefined);
   };
 
   /** 한 레지스터를 읽고 쓰는 칸(R 영역) — 표시·입력·범위·툴팁을 한 번에 붙인다.

@@ -449,11 +449,19 @@ export default function AtmospherePage() {
   };
   const VALVE_LAMP = 'add_control_motor_allow_temp_lamp';
 
+  /* 소수를 받는 칸과 자릿수(온도제어 TempZonePanel의 DECIMALS와 같은 규칙).
+     PLC 레지스터가 정수만 담아서 10^자릿수를 곱한 정수로 쓰고, 읽은 값은 나눠 보여준다
+     — P 12.5 → PLC 125. 숫자패드 자릿수·범위는 AtmosValvePanel에 있다. */
+  const VALVE_DECIMALS = { p: 1 };
+
   /* 값을 못 받았으면 0이 아니라 '---'다 — 읽지 못한 설정값을 0으로 그리면
      실제로 0인 것과 구분되지 않는다. */
   const valveText = (field) => {
     const v = tagValues?.[VALVE_TAGS[field]];
-    return v == null || v === '' ? '---' : String(v);
+    if (v == null || v === '') return '---';
+    const d = VALVE_DECIMALS[field] ?? 0;
+    const n = Number(v);
+    return d > 0 && Number.isFinite(n) ? (n / 10 ** d).toFixed(d) : String(v);
   };
 
   const refTempState = tagState(tagValues?.[VALVE_LAMP]);
@@ -474,12 +482,15 @@ export default function AtmospherePage() {
   const handleValveChange = (field, value) => {
     /* 숫자패드가 문자열을 준다. C#은 PLC 워드를 정수로만 읽고 쓰므로 정수로 맞춘다 —
        온도·연소·구동·쿨링 화면의 같은 자리와 맞춘 처리다. 숫자패드가 소수점을 막고
-       있어서 실제로 반올림될 일은 없지만, 값이 어디서 오든 정수가 나가게 둔다. */
-    const num = Math.round(Number(value));
+       있어서 실제로 반올림될 일은 없지만, 값이 어디서 오든 정수가 나가게 둔다.
+       소수 칸(P)은 10^자릿수를 곱해 반올림한다(12.3*10 = 122.999…라 자르면 안 된다). */
+    const d = VALVE_DECIMALS[field] ?? 0;
+    const num = Math.round(Number(value) * 10 ** d);
     if (!Number.isFinite(num)) return;
 
     setWriteError('');
-    writeTag(AT_FOLDER_ID, VALVE_TAGS[field], num)
+    // 소수 칸은 로그에 PLC 값(35) 대신 넣은 값(3.5)이 남도록 화면 값을 같이 넘긴다
+    writeTag(AT_FOLDER_ID, VALVE_TAGS[field], num, true, d > 0 ? (num / 10 ** d).toFixed(d) : undefined)
       .catch((e) => setWriteError(`${VALVE_TAGS[field]} — ${e.message}`));
   };
 

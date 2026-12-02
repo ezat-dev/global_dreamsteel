@@ -19,7 +19,7 @@ const MODES = [
 // 입력 허용 범위. 온도제어의 HH/H/L/LL처럼 실제 값을 받으면 이 표만 고치면 된다.
 const RANGE = {
   sv: { min: 0, max: 1200 },
-  p: { min: 0, max: 1200 },
+  p: { min: 0, max: 100, decimals: 1 }, // 소수 한 자리 — PLC엔 ×10 정수(AtmospherePage VALVE_DECIMALS)
   i: { min: 0, max: 2400 },
   d: { min: 0, max: 600 },
   refTemp: { min: 650, max: 1000 },

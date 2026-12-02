@@ -193,6 +193,15 @@ public class ScadaServiceImpl implements ScadaService {
                     : findAddress(scadaUser));
 
             /*
+             * 소수 칸(P 등)은 화면이 10을 곱한 정수를 보낸다 — PLC 레지스터가 정수만 담아서다.
+             * 로그에는 작업자가 넣은 값(3.5)이 남아야 하므로 화면이 준 logValue로 바꿔 적는다.
+             * PLC 쓰기는 위에서 이미 sendValue(35)로 끝났다.
+             */
+            if (scadaUser.getLogValue() != null && !scadaUser.getLogValue().isBlank()) {
+                scadaUser.setSendValue(scadaUser.getLogValue());
+            }
+
+            /*
              * 로그를 남기다 실패해도 PLC 쓰기 결과는 그대로 화면에 알려야 한다.
              * 여기서 터지면 "PLC는 거부했는데 화면에는 DB 오류가 뜨는" 상황이 된다.
              */
