@@ -242,6 +242,15 @@
 }
 
 /* 라벨·박스 층. 층 자체는 클릭을 가로채지 않고, 조작할 것만 다시 켠다. */
+/* 그림 좌우 반전(2026-12-02) — 현장은 오른쪽이 입구(1ZONE), 왼쪽이 출구(7ZONE)다.
+   폭이 무대(STAGE_W)와 같아서 가운데(861.5)를 축으로 뒤집힌다 — 원본 x는 1723 - x 자리에 온다.
+   위아래는 그대로다. 덧씌우는 층(.dr-overlay)은 글자가 뒤집히면 안 되므로 여기 넣지 않고
+   DrivePage.jsx가 자리만 거울로 옮긴다(mx 주석 참고). */
+.dr-mirror {
+  transform: scaleX(-1);
+  transform-origin: 50% 50%;
+}
+
 .dr-overlay {
   position: absolute;
   inset: 0;

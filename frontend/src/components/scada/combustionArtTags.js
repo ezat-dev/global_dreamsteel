@@ -53,24 +53,26 @@ export const fittingRedClass = (cls) => `red-${cls}`;
 /* ---------------------------------------------------------------------------
    버너 자리와 태그 번호 — 둘을 따로 둔다.
 
-   화면 배치(ZONE_TOP / ZONE_BOTTOM): 1~3·7존은 위 4, 아래 4. 4~6존은 위 4, 아래 3.
-   (2026-11-26 사용자 정정 — 그 전 그림은 4~6존이 위 3, 아래 4였다.)
+   화면 배치(ZONE_TOP / ZONE_BOTTOM): 1~3·7존은 위 4, 아래 4. 4~6존은 위 3, 아래 4.
+   (2026-11-26에 4~6존을 위 4 / 아래 3으로 바꿨다가 2026-12-02 사용자 정정으로 위 3 / 아래 4로 되돌렸다.)
 
    PLC 목록은 '존-버너'로 적는다(No.1 Zone Burner 1-5). 존 안의 버너 번호는 위 줄 왼쪽부터
    1번이고 아래 줄 왼쪽부터 이어진다 — 개별연소 창(ZoneBurnerModal)과 같은 규칙이다.
-   그래서 1존은 위 1-1~1-4, 아래 1-5~1-8이고, 4존은 위 4-1~4-4, 아래 4-5~4-7이다.
+   그래서 1존은 위 1-1~1-4, 아래 1-5~1-8이고, 4존은 위 4-1~4-3, 아래 4-4~4-7이다.
 
    태그 번호(combustion_fire38_lamp의 38 등)는 옛 배치(4~6존 위 3개)일 때 화면 왼쪽부터
-   센 1~53이다(위 줄 1~25, 아래 줄 26~53). DB의 주소·설명이 이 이름에 '존-버너'로 붙어 있어서
-   (38 = 4-4) 배치를 바꿀 때 이름은 그대로 두고, 그림 자리가 같은 버너의 태그를 가리키게 했다.
-   그래서 4~6존은 화면 순서와 태그 번호가 어긋난다(4존 위 줄 = 13, 14, 15, 38).
+   센 1~53이다(위 줄 1~25, 아래 줄 26~53). DB의 주소·설명이 이 이름에 '존-버너'로 붙어 있다(38 = 4-4).
+   지금 배치는 버너 수가 옛 배치와 같아 존 안 번호와 태그가 다시 그대로 맞는다
+   (4존 위 줄 = 13, 14, 15 / 아래 줄 = 38~41). 다만 화면 오른쪽이 1존이 되면서(2026-12-02)
+   화면 왼쪽부터의 순서와 태그 번호는 어긋난다 — 그림 자리 → '존-버너' → tagNoOf로 찾는다.
    번호를 다시 매기면 주소 UPDATE가 필요하고 로그 이력이 섞인다 — 사용자 결정으로 이름 유지.
    ------------------------------------------------------------------------- */
 
 /* 존별 위·아래 줄 버너 수 — 화면 그림 그대로다.
-   (CombustionPage의 버너 번호표, 엔지니어링 순서 그림, 개별연소 창도 이 둘을 쓴다.) */
-export const ZONE_TOP = [4, 4, 4, 4, 4, 4, 4];
-export const ZONE_BOTTOM = [4, 4, 4, 3, 3, 3, 4];
+   (CombustionPage의 버너 번호표, 엔지니어링 순서 그림도 이 둘을 쓴다. 개별연소 창은
+   ZoneBurnerModal에 같은 표를 따로 적어 두었으니 바꿀 때 같이 고친다.) */
+export const ZONE_TOP = [4, 4, 4, 3, 3, 3, 4];
+export const ZONE_BOTTOM = [4, 4, 4, 4, 4, 4, 4];
 
 /* 태그 번호를 매길 때의 옛 배치 — 태그 이름이 바뀌지 않는 한 고치지 않는다. */
 const TAG_TOP = [4, 4, 4, 3, 3, 3, 4];
@@ -103,6 +105,12 @@ const tagNoOf = (zone, no) => {
     : TAG_TOP_TOTAL + (zone - 1) * TAG_BOTTOM_EACH + (no - top);
 };
 
+/* 화면 자리 ↔ 존 번호(2026-12-02 좌우 반전) — 현장은 오른쪽이 1존, 왼쪽이 7존이다.
+   자리 p는 화면 왼쪽부터 1~7번째 칸이고, 그 칸의 존은 8-p다(거꾸로도 같은 식).
+   작화 클래스의 번호(for-N-*, zon-seg 자리, 불꽃 순서)는 자리 기준 그대로 두고, 존 번호만 이 식으로 바꾼다.
+   존 안의 버너 번호는 그대로 왼쪽부터 1번이다(사용자 지정). */
+export const zoneAtPos = (p) => 8 - p;
+
 /** 툴팁에 붙는 '1존 버너 1-5' */
 const burnerLabel = (n) => {
   const { zone, no } = burnerOf(n);
@@ -116,29 +124,40 @@ const burnerLabel = (n) => {
    빨강으로 두지 않는 이유는 번개가 '있다/없다'를 알리는 표시라서다. 꺼진 것을
    빨갛게 두면 점화 이상으로 읽힌다.
 
-   작화 클래스 번호는 그림 자리 순서다. 위쪽 줄(for-thun-1~28)은 화면 왼→오로 존마다 4개,
-   아래쪽 줄(rev-thun-1~25)은 rotate(-180deg) 탓에 작화 번호가 오→왼이다 — rev-thun-1이
-   화면 맨 오른쪽(7존 아래 끝), rev-thun-25가 맨 왼쪽(1존 아래 첫째)이다.
+   작화 클래스 번호는 그림 자리 순서다. 위쪽 줄(for-thun-1~25)은 화면 왼→오로 칸마다 4개
+   (4~6존 칸은 3개), 아래쪽 줄(rev-thun-1~28)은 칸마다 4개이고 rotate(-180deg) 탓에 작화 번호가
+   오→왼이다 — rev-thun-1이 화면 맨 오른쪽(1존 아래 끝), rev-thun-28이 맨 왼쪽(7존 아래 첫째)이다.
+   칸의 존은 zoneAtPos(자리)다 — 화면 오른쪽이 1존(2026-12-02 좌우 반전).
    태그 번호는 자리 → '존-버너' → tagNoOf로 정한다(위 '버너 자리와 태그 번호' 참고).
-   예: for-thun-16(4존 위 넷째, 4-4) → 38, rev-thun-25(1존 아래 첫째, 1-5) → 26.
+   예: for-thun-11(4존 위 첫째, 4-1) → 13, for-thun-22(1존 위 첫째, 1-1) → 1,
+       rev-thun-16(4존 아래 첫째, 4-4) → 38, rev-thun-4(1존 아래 첫째, 1-5) → 26.
 
    주소는 DB(sql/combustion_real_tags.sql)에 있다. 바뀌면 address만 UPDATE 하면 되고
    이 파일은 손대지 않는다.
    ------------------------------------------------------------------------- */
 
-const BOTTOM_TOTAL = sumFirst(ZONE_BOTTOM, ZONE_BOTTOM.length);   // 25
+const BOTTOM_TOTAL = sumFirst(ZONE_BOTTOM, ZONE_BOTTOM.length);   // 28
 
-/* 작화 클래스 → 태그 번호. 위 28개 + 아래 25개. */
+/* 자리(화면 왼쪽부터)별 버너 수 — 존별 수(ZONE_TOP/ZONE_BOTTOM)를 화면 순서로 늘어놓은 것.
+   위 줄은 [4, 3, 3, 3, 4, 4, 4]다(4~6존이 왼쪽에서 2~4번째 칸). 아래 줄은 전부 4개. */
+const POS_TOP = range(7).map((p) => ZONE_TOP[zoneAtPos(p) - 1]);
+const POS_BOTTOM = range(7).map((p) => ZONE_BOTTOM[zoneAtPos(p) - 1]);
+
+/* 작화 클래스 → 태그 번호. 위 25개 + 아래 28개.
+   p: 화면 자리(왼쪽부터), k / j: 그 칸 안의 화면 왼쪽부터 순서. */
 export const THUNDER_TAGS = Object.fromEntries([
-  ...ZONE_TOP.flatMap((cnt, z) => range(cnt).map((k) => [
-    `for-thun-${sumFirst(ZONE_TOP, z) + k}`,
-    tagNoOf(z + 1, k),
+  ...POS_TOP.flatMap((cnt, i) => range(cnt).map((k) => [
+    `for-thun-${sumFirst(POS_TOP, i) + k}`,
+    tagNoOf(zoneAtPos(i + 1), k),
   ])),
-  /* j: 그 존 아래 줄의 화면 왼쪽부터 순서. 존 번호는 위 줄 뒤에 이어진다. */
-  ...ZONE_BOTTOM.flatMap((cnt, z) => range(cnt).map((j) => [
-    `rev-thun-${BOTTOM_TOTAL + 1 - (sumFirst(ZONE_BOTTOM, z) + j)}`,
-    tagNoOf(z + 1, ZONE_TOP[z] + j),
-  ])),
+  /* 아래 줄 존 번호는 위 줄 뒤에 이어진다. */
+  ...POS_BOTTOM.flatMap((cnt, i) => range(cnt).map((j) => {
+    const zone = zoneAtPos(i + 1);
+    return [
+      `rev-thun-${BOTTOM_TOTAL + 1 - (sumFirst(POS_BOTTOM, i) + j)}`,
+      tagNoOf(zone, ZONE_TOP[zone - 1] + j),
+    ];
+  })),
 ]);
 
 /** 작화 클래스 → 태그 이름. 예: 'for-thun-1' → 'combustion_thunder1_lamp' */
@@ -160,7 +179,7 @@ export const thunderHideClass = (cls) => `hide-${cls}`;
    그래서 표를 따로 적지 않고 번개 표에서 이름만 바꿔 만든다.
    ------------------------------------------------------------------------- */
 
-/* 작화 클래스 → 태그 번호. 예: 'for-fire-1' → 1, 'rev-fire-25' → 26 */
+/* 작화 클래스 → 태그 번호. 예: 'for-fire-22' → 1(1-1), 'rev-fire-4' → 26(1-5) */
 export const FIRE_TAGS = Object.fromEntries(
   Object.entries(THUNDER_TAGS).map(([cls, n]) => [cls.replace('-thun-', '-fire-'), n]),
 );
@@ -180,20 +199,24 @@ export const fireHideClass = (cls) => `hide-${cls}`;
    흰 공기 밸브(zone-valve-air.svg). PLC의 Gas V/V Open(Y120~) / Air V/V Open(Y160~).
    값 규칙: 1이면 초록, 0이거나 못 읽으면 빨강(위 배관 부속과 같은 '못 읽으면 빨강').
 
-   작화 클래스는 존·자리 번호다(for-<존>-zone-valve-<자리>, rev-<작화 존>-zone-valve-<자리>).
-   위 줄은 그대로 왼→오지만, 아래 줄은 rotate(-180deg) 탓에 두 번 뒤집혀 있다 —
-     · 작화의 rev-1이 화면 오른쪽 끝(7존 아래)이고 rev-7이 왼쪽 끝(1존 아래)이다.
-     · 한 존 안에서도 자리 1이 오른쪽 끝이다(4개면 4, 3개면 3이 왼쪽 끝).
-   그래서 rev-R-zone-valve-K는 화면 (8-R)존 아래 줄의 왼쪽에서 (개수+1-K)번째다.
-   (불꽃 rev-fire-1이 53번인 것과 같은 사정이다 — 밸브 53번도 rev-1-zone-valve-1이다.)
+   작화 클래스는 칸·자리 번호다(for-<칸>-zone-valve-<자리>, rev-<작화 칸>-zone-valve-<자리>).
+   위 줄 for-N은 화면 왼쪽부터 N번째 칸 = zoneAtPos(N)존이고, 자리도 왼→오다.
+   아래 줄은 rotate(-180deg) 탓에 두 번 뒤집혀 있다 —
+     · 작화의 rev-1이 화면 오른쪽 끝이고 rev-7이 왼쪽 끝이다. 화면 오른쪽이 1존이라(2026-12-02)
+       rev-R은 곧 R존 아래 줄이다.
+     · 한 칸 안에서도 자리 1이 오른쪽 끝이다(4개면 4, 3개면 3이 왼쪽 끝).
+   그래서 rev-R-zone-valve-K는 R존 아래 줄의 왼쪽에서 (개수+1-K)번째다.
    태그 번호는 번개와 같이 '존-버너' → tagNoOf로 정한다.
    ------------------------------------------------------------------------- */
 
 /* 작화 클래스 → 태그 번호(1~53). 가스·공기 밸브가 같은 클래스를 나눠 쓴다(is-outer로 갈린다). */
 export const VALVE_TAGS = Object.fromEntries([
-  ...ZONE_TOP.flatMap((cnt, z) => range(cnt).map((k) => [`for-${z + 1}-zone-valve-${k}`, tagNoOf(z + 1, k)])),
+  ...range(7).flatMap((p) => {
+    const zone = zoneAtPos(p);
+    return range(ZONE_TOP[zone - 1]).map((k) => [`for-${p}-zone-valve-${k}`, tagNoOf(zone, k)]);
+  }),
   ...range(7).flatMap((r) => {
-    const zone = 8 - r;
+    const zone = r;   // rev-R은 화면 자리 8-R = R존(위 주석)
     const cnt = ZONE_BOTTOM[zone - 1];
     return range(cnt).map((k) => [
       `rev-${r}-zone-valve-${k}`,

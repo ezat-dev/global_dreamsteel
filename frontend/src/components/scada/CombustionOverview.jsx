@@ -1,5 +1,7 @@
 import { memo } from 'react';
-import { fireTitle, fittingTitle, thunderTitle, valveTitle, zoneBoxTitle } from './combustionArtTags';
+import {
+  fireTitle, fittingTitle, thunderTitle, valveTitle, zoneAtPos, zoneBoxTitle,
+} from './combustionArtTags';
 
 /* ===========================================================================
    연소화면 설비 그림 — 작화 도구가 뽑아준 index.html을 그대로 옮긴 것.
@@ -54,11 +56,14 @@ import { fireTitle, fittingTitle, thunderTitle, valveTitle, zoneBoxTitle } from 
    존 가스 밸브는 for-N-zone-valve-10/20.png 와 rev-N-zone-valve-10/20.png.
    =========================================================================== */
 
-/* 존별 칸 — zon-box-2(x 128~1148)를 존 가운데(199 + 147·(N-1)) 사이 한가운데에서 자른다.
-   양 끝 칸만 zon-box-2 끝에 맞춰 조금 좁다(1존 144.5 / 7존 140.5, 나머지 147). */
+/* 존별 칸 — zon-box-2(x 128~1148)를 칸 가운데(199 + 147·(p-1)) 사이 한가운데에서 자른다.
+   p는 화면 왼쪽부터의 자리이고, 그 칸의 존은 zoneAtPos(p)다 — 화면 오른쪽이 1존(2026-12-02).
+   양 끝 칸만 zon-box-2 끝에 맞춰 조금 좁다(왼쪽 끝 7존 144.5 / 오른쪽 끝 1존 140.5, 나머지 147).
+   클래스 번호(zon-seg-N)는 존 번호다 — hot-zone-N과 짝이다. */
 const ZONE_SEGS = [1, 2, 3, 4, 5, 6, 7].map((n) => {
-  const left = n === 1 ? 128 : 125.5 + 147 * (n - 1);
-  const right = n === 7 ? 1148 : 272.5 + 147 * (n - 1);
+  const p = zoneAtPos(n);
+  const left = p === 1 ? 128 : 125.5 + 147 * (p - 1);
+  const right = p === 7 ? 1148 : 272.5 + 147 * (p - 1);
   return { n, left, width: right - left };
 });
 
@@ -264,47 +269,39 @@ function CombustionOverview({ lang }) {
         <div className="pipe139"></div>
         <div className="pipe140"></div>
         <div className="for-2-zone-per"></div>
+        {/* 4~6존(왼쪽에서 2·3·4번째 칸)은 위 줄 버너가 3개다(아래 줄이 4개, 2026-12-02).
+            왼쪽 둘은 그대로, 오른쪽 끝(자리 3)만 is-flip이고 세로 토막은 하나다 */}
         <div className="zone-gas-drop for-2-gas-drop-2"></div>
-        <div className="zone-gas-drop for-2-gas-drop-3"></div>
         <img className="zone-valve-up for-2-zone-valve-1" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('for-2-zone-valve-1', 'air')} />
         <img className="zone-valve-up is-outer for-2-zone-valve-1" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-2-zone-valve-1', 'gas')} />
         <img className="zone-valve-up for-2-zone-valve-2" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('for-2-zone-valve-2', 'air')} />
         <img className="zone-valve-up is-outer for-2-zone-valve-2" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-2-zone-valve-2', 'gas')} />
         <img className="zone-valve-up is-flip for-2-zone-valve-3" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('for-2-zone-valve-3', 'air')} />
         <img className="zone-valve-up is-flip is-outer for-2-zone-valve-3" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-2-zone-valve-3', 'gas')} />
-        <img className="zone-valve-up is-flip for-2-zone-valve-4" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('for-2-zone-valve-4', 'air')} />
-        <img className="zone-valve-up is-flip is-outer for-2-zone-valve-4" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-2-zone-valve-4', 'gas')} />
       </div>
       <div className="for-3-zone-obj">
         <div className="pipe141"></div>
         <div className="pipe142"></div>
         <div className="for-3-zone-per"></div>
         <div className="zone-gas-drop for-3-gas-drop-2"></div>
-        <div className="zone-gas-drop for-3-gas-drop-3"></div>
         <img className="zone-valve-up for-3-zone-valve-1" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('for-3-zone-valve-1', 'air')} />
         <img className="zone-valve-up is-outer for-3-zone-valve-1" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-3-zone-valve-1', 'gas')} />
         <img className="zone-valve-up for-3-zone-valve-2" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('for-3-zone-valve-2', 'air')} />
         <img className="zone-valve-up is-outer for-3-zone-valve-2" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-3-zone-valve-2', 'gas')} />
         <img className="zone-valve-up is-flip for-3-zone-valve-3" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('for-3-zone-valve-3', 'air')} />
         <img className="zone-valve-up is-flip is-outer for-3-zone-valve-3" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-3-zone-valve-3', 'gas')} />
-        <img className="zone-valve-up is-flip for-3-zone-valve-4" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('for-3-zone-valve-4', 'air')} />
-        <img className="zone-valve-up is-flip is-outer for-3-zone-valve-4" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-3-zone-valve-4', 'gas')} />
       </div>
       <div className="for-4-zone-obj">
         <div className="pipe143"></div>
         <div className="pipe144"></div>
         <div className="for-4-zone-per"></div>
-        {/* 4~6존도 위 줄은 버너가 4개다(아래 줄이 3개) */}
         <div className="zone-gas-drop for-4-gas-drop-2"></div>
-        <div className="zone-gas-drop for-4-gas-drop-3"></div>
         <img className="zone-valve-up for-4-zone-valve-1" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('for-4-zone-valve-1', 'air')} />
         <img className="zone-valve-up is-outer for-4-zone-valve-1" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-4-zone-valve-1', 'gas')} />
         <img className="zone-valve-up for-4-zone-valve-2" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('for-4-zone-valve-2', 'air')} />
         <img className="zone-valve-up is-outer for-4-zone-valve-2" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-4-zone-valve-2', 'gas')} />
         <img className="zone-valve-up is-flip for-4-zone-valve-3" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('for-4-zone-valve-3', 'air')} />
         <img className="zone-valve-up is-flip is-outer for-4-zone-valve-3" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-4-zone-valve-3', 'gas')} />
-        <img className="zone-valve-up is-flip for-4-zone-valve-4" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('for-4-zone-valve-4', 'air')} />
-        <img className="zone-valve-up is-flip is-outer for-4-zone-valve-4" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-4-zone-valve-4', 'gas')} />
       </div>
       <div className="for-5-zone-obj">
         <div className="pipe145"></div>
@@ -352,13 +349,15 @@ function CombustionOverview({ lang }) {
         <img className="zone-valve-up is-flip is-outer for-7-zone-valve-4" src="/scada/combustion/zone-valve.svg" title={valveTitle('for-7-zone-valve-4', 'gas')} />
       </div>
       <div className="for-fire-group">
-        {/* 버너 28개 — 위 줄은 존마다 4개다(4·5·6존은 아래 줄이 3개).
+        {/* 버너 25개 — 위 줄은 4·5·6존만 3개, 나머지는 4개다(아래 줄은 모든 존 4개, 2026-12-02).
             자리는 combustionOverview.css의 for-fire-N, for-thun-N에 left로만 있고,
             크기·높이는 zone-fire-up / zone-thun-up이 한 번에 맡는다.
 
             번개는 원래 존마다 다른 PNG(for-thun-10~140.png)를 달고 있었는데 14개가
-            전부 같은 그림이라(작화 도구가 같은 파일을 복사해 내보냈다) 한 장만 쓴다. */}
-        {/* 1존 */}
+            전부 같은 그림이라(작화 도구가 같은 파일을 복사해 내보냈다) 한 장만 쓴다.
+
+            번호는 화면 왼쪽부터다. 화면 오른쪽이 1존이라(2026-12-02) 왼쪽 첫 칸이 7존이다. */}
+        {/* 7존(왼쪽 끝 칸) */}
         <img className="zone-thun-up for-thun-1" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-1')} />
         <img className="zone-fire-up for-fire-1" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-1')} />
         <img className="zone-thun-up for-thun-2" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-2')} />
@@ -367,60 +366,54 @@ function CombustionOverview({ lang }) {
         <img className="zone-fire-up for-fire-3" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-3')} />
         <img className="zone-thun-up for-thun-4" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-4')} />
         <img className="zone-fire-up for-fire-4" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-4')} />
-        {/* 2존 */}
+        {/* 6존 — 3개 */}
         <img className="zone-thun-up for-thun-5" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-5')} />
         <img className="zone-fire-up for-fire-5" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-5')} />
         <img className="zone-thun-up for-thun-6" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-6')} />
         <img className="zone-fire-up for-fire-6" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-6')} />
         <img className="zone-thun-up for-thun-7" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-7')} />
         <img className="zone-fire-up for-fire-7" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-7')} />
+        {/* 5존 — 3개 */}
         <img className="zone-thun-up for-thun-8" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-8')} />
         <img className="zone-fire-up for-fire-8" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-8')} />
-        {/* 3존 */}
         <img className="zone-thun-up for-thun-9" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-9')} />
         <img className="zone-fire-up for-fire-9" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-9')} />
         <img className="zone-thun-up for-thun-10" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-10')} />
         <img className="zone-fire-up for-fire-10" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-10')} />
+        {/* 4존 — 3개 */}
         <img className="zone-thun-up for-thun-11" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-11')} />
         <img className="zone-fire-up for-fire-11" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-11')} />
         <img className="zone-thun-up for-thun-12" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-12')} />
         <img className="zone-fire-up for-fire-12" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-12')} />
-        {/* 4존 */}
         <img className="zone-thun-up for-thun-13" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-13')} />
         <img className="zone-fire-up for-fire-13" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-13')} />
+        {/* 3존 */}
         <img className="zone-thun-up for-thun-14" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-14')} />
         <img className="zone-fire-up for-fire-14" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-14')} />
         <img className="zone-thun-up for-thun-15" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-15')} />
         <img className="zone-fire-up for-fire-15" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-15')} />
         <img className="zone-thun-up for-thun-16" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-16')} />
         <img className="zone-fire-up for-fire-16" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-16')} />
-        {/* 5존 */}
         <img className="zone-thun-up for-thun-17" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-17')} />
         <img className="zone-fire-up for-fire-17" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-17')} />
+        {/* 2존 */}
         <img className="zone-thun-up for-thun-18" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-18')} />
         <img className="zone-fire-up for-fire-18" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-18')} />
         <img className="zone-thun-up for-thun-19" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-19')} />
         <img className="zone-fire-up for-fire-19" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-19')} />
         <img className="zone-thun-up for-thun-20" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-20')} />
         <img className="zone-fire-up for-fire-20" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-20')} />
-        {/* 6존 */}
         <img className="zone-thun-up for-thun-21" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-21')} />
         <img className="zone-fire-up for-fire-21" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-21')} />
+        {/* 1존(오른쪽 끝 칸) */}
         <img className="zone-thun-up for-thun-22" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-22')} />
         <img className="zone-fire-up for-fire-22" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-22')} />
         <img className="zone-thun-up for-thun-23" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-23')} />
         <img className="zone-fire-up for-fire-23" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-23')} />
         <img className="zone-thun-up for-thun-24" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-24')} />
         <img className="zone-fire-up for-fire-24" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-24')} />
-        {/* 7존 */}
         <img className="zone-thun-up for-thun-25" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-25')} />
         <img className="zone-fire-up for-fire-25" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-25')} />
-        <img className="zone-thun-up for-thun-26" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-26')} />
-        <img className="zone-fire-up for-fire-26" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-26')} />
-        <img className="zone-thun-up for-thun-27" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-27')} />
-        <img className="zone-fire-up for-fire-27" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-27')} />
-        <img className="zone-thun-up for-thun-28" src="/scada/combustion/for-thun-10.png" title={thunderTitle('for-thun-28')} />
-        <img className="zone-fire-up for-fire-28" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('for-fire-28')} />
       </div>
       <div className="rev-1-zone-obj">
         <div className="pipe151"></div>
@@ -442,39 +435,47 @@ function CombustionOverview({ lang }) {
         <div className="pipe153"></div>
         <div className="pipe154"></div>
         <div className="rev-2-zone-per"></div>
-        {/* 아래 줄 4~6존(작화 rev-4·3·2)은 버너가 3개다. 오른쪽 끝(자리 1)만 is-flip —
-            위 줄 3개 배치(옛 4~6존)를 좌우만 그대로 옮긴 모양이다 */}
         <div className="zone-gas-drop is-down rev-2-gas-drop-2"></div>
+        <div className="zone-gas-drop is-down rev-2-gas-drop-3"></div>
         <img className="zone-valve-down is-flip rev-2-zone-valve-1" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('rev-2-zone-valve-1', 'air')} />
         <img className="zone-valve-down is-flip is-outer rev-2-zone-valve-1" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-2-zone-valve-1', 'gas')} />
-        <img className="zone-valve-down rev-2-zone-valve-2" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('rev-2-zone-valve-2', 'air')} />
-        <img className="zone-valve-down is-outer rev-2-zone-valve-2" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-2-zone-valve-2', 'gas')} />
+        <img className="zone-valve-down is-flip rev-2-zone-valve-2" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('rev-2-zone-valve-2', 'air')} />
+        <img className="zone-valve-down is-flip is-outer rev-2-zone-valve-2" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-2-zone-valve-2', 'gas')} />
         <img className="zone-valve-down rev-2-zone-valve-3" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('rev-2-zone-valve-3', 'air')} />
         <img className="zone-valve-down is-outer rev-2-zone-valve-3" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-2-zone-valve-3', 'gas')} />
+        <img className="zone-valve-down rev-2-zone-valve-4" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('rev-2-zone-valve-4', 'air')} />
+        <img className="zone-valve-down is-outer rev-2-zone-valve-4" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-2-zone-valve-4', 'gas')} />
       </div>
       <div className="rev-3-zone-obj">
         <div className="pipe155"></div>
         <div className="pipe156"></div>
         <div className="rev-3-zone-per"></div>
         <div className="zone-gas-drop is-down rev-3-gas-drop-2"></div>
+        <div className="zone-gas-drop is-down rev-3-gas-drop-3"></div>
         <img className="zone-valve-down is-flip rev-3-zone-valve-1" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('rev-3-zone-valve-1', 'air')} />
         <img className="zone-valve-down is-flip is-outer rev-3-zone-valve-1" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-3-zone-valve-1', 'gas')} />
-        <img className="zone-valve-down rev-3-zone-valve-2" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('rev-3-zone-valve-2', 'air')} />
-        <img className="zone-valve-down is-outer rev-3-zone-valve-2" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-3-zone-valve-2', 'gas')} />
+        <img className="zone-valve-down is-flip rev-3-zone-valve-2" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('rev-3-zone-valve-2', 'air')} />
+        <img className="zone-valve-down is-flip is-outer rev-3-zone-valve-2" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-3-zone-valve-2', 'gas')} />
         <img className="zone-valve-down rev-3-zone-valve-3" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('rev-3-zone-valve-3', 'air')} />
         <img className="zone-valve-down is-outer rev-3-zone-valve-3" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-3-zone-valve-3', 'gas')} />
+        <img className="zone-valve-down rev-3-zone-valve-4" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('rev-3-zone-valve-4', 'air')} />
+        <img className="zone-valve-down is-outer rev-3-zone-valve-4" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-3-zone-valve-4', 'gas')} />
       </div>
       <div className="rev-4-zone-obj">
         <div className="pipe157"></div>
         <div className="pipe158"></div>
         <div className="rev-4-zone-per"></div>
+        {/* 아래 줄은 모든 존이 버너 4개다(2026-12-02 — 4~6존은 위 줄이 3개) */}
         <div className="zone-gas-drop is-down rev-4-gas-drop-2"></div>
+        <div className="zone-gas-drop is-down rev-4-gas-drop-3"></div>
         <img className="zone-valve-down is-flip rev-4-zone-valve-1" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('rev-4-zone-valve-1', 'air')} />
         <img className="zone-valve-down is-flip is-outer rev-4-zone-valve-1" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-4-zone-valve-1', 'gas')} />
-        <img className="zone-valve-down rev-4-zone-valve-2" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('rev-4-zone-valve-2', 'air')} />
-        <img className="zone-valve-down is-outer rev-4-zone-valve-2" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-4-zone-valve-2', 'gas')} />
+        <img className="zone-valve-down is-flip rev-4-zone-valve-2" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('rev-4-zone-valve-2', 'air')} />
+        <img className="zone-valve-down is-flip is-outer rev-4-zone-valve-2" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-4-zone-valve-2', 'gas')} />
         <img className="zone-valve-down rev-4-zone-valve-3" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('rev-4-zone-valve-3', 'air')} />
         <img className="zone-valve-down is-outer rev-4-zone-valve-3" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-4-zone-valve-3', 'gas')} />
+        <img className="zone-valve-down rev-4-zone-valve-4" src="/scada/combustion/zone-valve-air.svg" title={valveTitle('rev-4-zone-valve-4', 'air')} />
+        <img className="zone-valve-down is-outer rev-4-zone-valve-4" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-4-zone-valve-4', 'gas')} />
       </div>
       <div className="rev-5-zone-obj">
         <div className="pipe159"></div>
@@ -522,10 +523,11 @@ function CombustionOverview({ lang }) {
         <img className="zone-valve-down is-outer rev-7-zone-valve-4" src="/scada/combustion/zone-valve.svg" title={valveTitle('rev-7-zone-valve-4', 'gas')} />
       </div>
       <div className="rev-fire-group">
-        {/* 버너 25개 — 아래쪽은 화면 4·5·6존만 3개, 나머지는 4개다.
-            위쪽과 달리 작화 존1이 오른쪽 끝(화면 7존)이다(CSS의 rotate(-180deg) 때문에 left가
-            그림의 오른쪽 끝을 가리킨다 — combustionOverview.css 주석 참고). */}
-        {/* 작화 1존 = 화면 7존 아래 — 4개 */}
+        {/* 버너 28개 — 아래쪽은 모든 존이 4개다(4·5·6존은 위 줄이 3개, 2026-12-02).
+            작화 번호가 오른쪽 끝부터다(CSS의 rotate(-180deg) 때문에 left가 그림의 오른쪽 끝을
+            가리킨다 — combustionOverview.css 주석 참고). 화면 오른쪽이 1존이라(2026-12-02)
+            작화 존 번호와 화면 존 번호가 같다. */}
+        {/* 1존 아래(오른쪽 끝 칸) — 4개 */}
         <img className="zone-thun-down rev-thun-1" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-1')} />
         <img className="zone-fire-down rev-fire-1" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-1')} />
         <img className="zone-thun-down rev-thun-2" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-2')} />
@@ -534,54 +536,60 @@ function CombustionOverview({ lang }) {
         <img className="zone-fire-down rev-fire-3" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-3')} />
         <img className="zone-thun-down rev-thun-4" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-4')} />
         <img className="zone-fire-down rev-fire-4" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-4')} />
-        {/* 작화 2존 = 화면 6존 아래 — 3개 */}
+        {/* 2존 아래 — 4개 */}
         <img className="zone-thun-down rev-thun-5" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-5')} />
         <img className="zone-fire-down rev-fire-5" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-5')} />
         <img className="zone-thun-down rev-thun-6" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-6')} />
         <img className="zone-fire-down rev-fire-6" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-6')} />
         <img className="zone-thun-down rev-thun-7" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-7')} />
         <img className="zone-fire-down rev-fire-7" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-7')} />
-        {/* 작화 3존 = 화면 5존 아래 — 3개 */}
         <img className="zone-thun-down rev-thun-8" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-8')} />
         <img className="zone-fire-down rev-fire-8" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-8')} />
+        {/* 3존 아래 — 4개 */}
         <img className="zone-thun-down rev-thun-9" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-9')} />
         <img className="zone-fire-down rev-fire-9" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-9')} />
         <img className="zone-thun-down rev-thun-10" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-10')} />
         <img className="zone-fire-down rev-fire-10" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-10')} />
-        {/* 작화 4존 = 화면 4존 아래 — 3개 */}
         <img className="zone-thun-down rev-thun-11" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-11')} />
         <img className="zone-fire-down rev-fire-11" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-11')} />
         <img className="zone-thun-down rev-thun-12" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-12')} />
         <img className="zone-fire-down rev-fire-12" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-12')} />
+        {/* 4존 아래 — 4개 */}
         <img className="zone-thun-down rev-thun-13" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-13')} />
         <img className="zone-fire-down rev-fire-13" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-13')} />
-        {/* 작화 5존 = 화면 3존 아래 — 4개 */}
         <img className="zone-thun-down rev-thun-14" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-14')} />
         <img className="zone-fire-down rev-fire-14" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-14')} />
         <img className="zone-thun-down rev-thun-15" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-15')} />
         <img className="zone-fire-down rev-fire-15" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-15')} />
         <img className="zone-thun-down rev-thun-16" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-16')} />
         <img className="zone-fire-down rev-fire-16" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-16')} />
+        {/* 5존 아래 — 4개 */}
         <img className="zone-thun-down rev-thun-17" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-17')} />
         <img className="zone-fire-down rev-fire-17" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-17')} />
-        {/* 작화 6존 = 화면 2존 아래 — 4개 */}
         <img className="zone-thun-down rev-thun-18" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-18')} />
         <img className="zone-fire-down rev-fire-18" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-18')} />
         <img className="zone-thun-down rev-thun-19" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-19')} />
         <img className="zone-fire-down rev-fire-19" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-19')} />
         <img className="zone-thun-down rev-thun-20" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-20')} />
         <img className="zone-fire-down rev-fire-20" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-20')} />
+        {/* 6존 아래 — 4개 */}
         <img className="zone-thun-down rev-thun-21" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-21')} />
         <img className="zone-fire-down rev-fire-21" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-21')} />
-        {/* 작화 7존 = 화면 1존 아래 — 4개 */}
         <img className="zone-thun-down rev-thun-22" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-22')} />
         <img className="zone-fire-down rev-fire-22" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-22')} />
         <img className="zone-thun-down rev-thun-23" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-23')} />
         <img className="zone-fire-down rev-fire-23" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-23')} />
         <img className="zone-thun-down rev-thun-24" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-24')} />
         <img className="zone-fire-down rev-fire-24" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-24')} />
+        {/* 7존 아래(왼쪽 끝 칸) — 4개 */}
         <img className="zone-thun-down rev-thun-25" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-25')} />
         <img className="zone-fire-down rev-fire-25" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-25')} />
+        <img className="zone-thun-down rev-thun-26" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-26')} />
+        <img className="zone-fire-down rev-fire-26" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-26')} />
+        <img className="zone-thun-down rev-thun-27" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-27')} />
+        <img className="zone-fire-down rev-fire-27" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-27')} />
+        <img className="zone-thun-down rev-thun-28" src="/scada/combustion/rev-thun-10.png" title={thunderTitle('rev-thun-28')} />
+        <img className="zone-fire-down rev-fire-28" src="/scada/combustion/zone-fire.svg?v=5" title={fireTitle('rev-fire-28')} />
       </div>
     </div>
   );

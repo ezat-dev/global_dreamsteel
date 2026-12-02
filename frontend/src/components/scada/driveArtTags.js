@@ -138,8 +138,10 @@ export const motorYellowClass = (cls) => `yellow-${cls}`;
    입구 DOOR OPEN/CLOSE P/X로 본다.
    ------------------------------------------------------------------------- */
 
-/* 키는 작화 클래스 이름 그대로다(main-1-zone ~ main-7-zone). 왼쪽부터 1~7존이고,
-   x는 494부터 90px 칸이 나란히 붙는다(원본은 609부터 75px — DrivePage.css가 덮는다). */
+/* 키는 작화 클래스 이름 그대로다(main-1-zone ~ main-7-zone). 작화 원본에서는 왼쪽부터 1~7존이고,
+   x는 494부터 90px 칸이 나란히 붙는다(원본은 609부터 75px — DrivePage.css가 덮는다).
+   화면에서는 그림 전체가 좌우로 뒤집혀(2026-12-02, DrivePage의 .dr-mirror) 오른쪽부터 1~7존이다.
+   칸이 번호째 같이 옮겨지므로 이 짝은 그대로 맞다. */
 export const ZONE_TAGS = {
   'main-1-zone': { tag: 'main_zone1_lamp' },
   'main-2-zone': { tag: 'main_zone2_lamp' },

@@ -16,7 +16,7 @@ import { ALL_PURGE_TAGS, purgeState } from '../../components/scada/purgeLamp';
 import {
   ZONE_BOTTOM, ZONE_TOP,
   FIRE_TAGS, FITTING_TAGS, THUNDER_TAGS, VALVE_TAGS, fireHideClass, fireTag, fittingRedClass,
-  thunderHideClass, thunderTag, valveOnClass, valveTag, ZONE_HOT_TAGS, zoneHotClass,
+  thunderHideClass, thunderTag, valveOnClass, valveTag, ZONE_HOT_TAGS, zoneAtPos, zoneHotClass,
 } from '../../components/scada/combustionArtTags';
 // 작화 도구가 뽑아준 설비 그림 스타일. 우리 CSS보다 먼저 깐다.
 import './combustionOverview.css';
@@ -82,10 +82,10 @@ const STAGE_TOTAL_H = DRAW_SHIFT + STAGE_H;
      솔밸브    gas-sol        : x 317~ 348, y   8~ 39
      오른쪽 배관 끝           : x 2101 (여기에 연소 BLOWER 패널이 붙는다)
 
-   ※ 하단 개도는 작화 이름이 역순이다(rev-1이 맨 오른쪽). 화면에는 사진대로
-     왼쪽부터 1존으로 표시한다. 개도는 위아래가 같은 값(tic_zN_mv)이라 이 역순이
-     문제되지 않는다 — 어느 쪽에 어느 존을 넣든 보이는 값이 같기 때문이다.
-     나중에 위아래가 다른 값을 쓰는 것이 생기면 그때는 순서를 확인해야 한다.
+   ※ 존 순서(2026-12-02 좌우 반전) — 현장은 오른쪽이 1존, 왼쪽이 7존이다.
+     위 좌표의 N은 화면 왼쪽부터의 자리(칸)이고, 그 칸의 존은 zoneAtPos(N) = 8-N이다.
+     그래서 존 n을 그릴 때는 자리 zoneAtPos(n)의 x(topCx/botCx)를 쓴다.
+     하단 개도는 작화 이름이 역순(rev-1이 맨 오른쪽)이라 지금은 작화 rev-N이 곧 N존이다.
    ------------------------------------------------------------------------- */
 const ZONES = [1, 2, 3, 4, 5, 6, 7];
 
@@ -102,8 +102,9 @@ const TOP_CX0 = 199;   // 상단 1존 중심
 const BOT_CX0 = TOP_CX0;
 const ZONE_STEP = 147;
 
-const topCx = (n) => TOP_CX0 + (n - 1) * ZONE_STEP;
-const botCx = (n) => BOT_CX0 + (n - 1) * ZONE_STEP;
+/* n은 존 번호다 — 칸 자리는 zoneAtPos(n)(화면 오른쪽이 1존, 위 '존 순서' 참고) */
+const topCx = (n) => TOP_CX0 + (zoneAtPos(n) - 1) * ZONE_STEP;
+const botCx = (n) => BOT_CX0 + (zoneAtPos(n) - 1) * ZONE_STEP;
 
 /* 2026-12-01 개도 칸을 밸브(obj, 지움) 자리로 옮겼다 — 위 줄은 30 내리고 아래 줄은 30 올렸다
    (combustionOverview.css의 for/rev-N-zone-per). 원래 96 / 442. */
@@ -137,10 +138,11 @@ const NEXT_BOT = 440;
    burnerOf와 같다: 위 줄 왼쪽부터 1번, 아래 줄 왼쪽부터 이어서(1존이면 위 1~4, 아래 5~8).
 
    자리는 작화 CSS의 불꽃 left에서 잰 버너 가운데 x다.
-     위 줄  for-fire-N : 가운데 = left + 8.5   → 1존 157.5, 184.5, 212.5, 239.5
-     아래 줄 rev-fire-N : 가운데 = left - 8.5   → 1존 158.5, 185.5, 213.5, 240.5
+     위 줄  for-fire-N : 가운데 = left + 8.5   → 왼쪽 첫 칸 157.5, 184.5, 212.5, 239.5
+     아래 줄 rev-fire-N : 가운데 = left - 8.5   → 왼쪽 첫 칸 158.5, 185.5, 213.5, 240.5
      (아래 줄은 rotate(-180deg) + transform-origin: 0 0 이라 left가 오른쪽 끝이다)
-   존 간격은 147로 일정하고, 존 안 간격은 4개짜리가 27·28·27, 3개짜리(4~6존 아래 줄)가 41·41이다.
+   칸 간격은 147로 일정하고, 칸 안 간격은 4개짜리가 27·28·27, 3개짜리(4~6존 위 줄)가 41·41이다(4존이면 위 1~3, 아래 4~7).
+   왼쪽 첫 칸이 7존이다(2026-12-02 좌우 반전) — 존 z의 칸은 zoneAtPos(z). 번호는 그래도 칸 안 왼쪽부터 1번.
 
    번개가 위 줄은 불꽃 오른쪽 위, 아래 줄은 왼쪽 아래에 있어서 번호표는 그 반대편에 둔다 —
    위 줄은 불꽃 왼쪽 뿌리 옆, 아래 줄은 불꽃 오른쪽 뿌리 옆. 뿌리 높이라 존 이름표(217~)와
@@ -151,7 +153,7 @@ const BURNER_BOT_CX0 = 158.5;
 const BURNER_TOP_Y = 197;   // 위 줄 번호표 top (불꽃 뿌리 195 바로 아래)
 const BURNER_BOT_Y = 350;   // 아래 줄 번호표 top (불꽃 뿌리 363 바로 위)
 const BURNER_NOS = ZONES.flatMap((z) => {
-  const x0 = (z - 1) * ZONE_STEP;
+  const x0 = (zoneAtPos(z) - 1) * ZONE_STEP;
   const top = BURNER_DX[ZONE_TOP[z - 1]].map((dx, k) => (
     { zone: z, no: k + 1, cx: BURNER_TOP_CX0 + x0 + dx, row: 'top' }
   ));

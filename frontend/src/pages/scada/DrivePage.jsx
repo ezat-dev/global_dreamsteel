@@ -43,6 +43,17 @@ import './DrivePage.css';
 const STAGE_W = 1723;
 const STAGE_H = 406;
 
+/* 좌우 반전(2026-12-02) — 현장은 오른쪽이 입구(1ZONE), 왼쪽이 출구(7ZONE)다.
+   작화 원본은 그대로 두고, 그림을 감싼 .dr-mirror에 scaleX(-1)만 걸어 좌우로 뒤집는다
+   (위아래는 그대로). 그래서 main-1-zone 칸도 오른쪽으로 가고 태그 짝은 그대로다.
+
+   이 파일의 좌표 표(LABELS, DRIVE_PANELS, FANS …)와 주석의 x 범위는 전부 작화 원본(뒤집기 전)
+   기준이다. 그릴 때만 뒤집는다 —
+     cx(가운데)   → left: mx(cx)
+     left(왼쪽 끝) → right: left   (.dr-overlay 폭이 STAGE_W라 오른쪽 끝이 원본 왼쪽 끝의 거울 자리다)
+   원본 화면과 견줄 때는 1723 - x로 바꿔 보면 된다. */
+const mx = (x) => STAGE_W - x;
+
 /* 그림 아래에 붙이는 회전감지 램프 자리. 모터가 y 406까지 내려와 있어서 그림 높이
    그대로면 램프를 놓을 곳이 없다. 무대를 이만큼 더 잡아 램프도 그림과 같은 좌표계에서
    같은 배율로 움직이게 한다. */
@@ -1126,16 +1137,23 @@ export default function DrivePage() {
       </svg>
 
       {/* ===== 상단 조작·상태 패널 ===== */}
+      {/* 그림처럼 왼쪽이 출구, 오른쪽이 입구다(2026-12-02 좌우 반전) — 예전 순서를 통째로 뒤집었다:
+          출구 OP / 출구 조건 / 입구 조건 / ALARM SWITCH / 입구 OP.
+          설명서(guideSteps)는 OP PANEL을 맨 앞·맨 뒤 판으로 짚으므로 순서가 바뀌어도 그대로 맞다. */}
       <div className="dr-top">
         {/* 입구 = charge, 출구 = discharge. 폴더 9의 기존 태그(charge_on_cmd 등)와 같은 말이다. */}
         <OpPanel
-          title={t('op.entTitle')}
+          title={t('op.exitTitle')}
           values={tagValues}
-          autoTag="charge_op_auto_lamp"
-          manualTag="charge_op_manual_lamp"
-          autoDriveTag="charge_op_auto_drive_lamp"
-          stopTag="charge_op_emergency_stop_lamp"
+          autoTag="discharge_op_auto_lamp"
+          manualTag="discharge_op_manual_lamp"
+          autoDriveTag="discharge_op_auto_drive_lamp"
+          stopTag="discharge_op_emergency_stop_lamp"
         />
+
+        {/* dr-cond — 윗줄에서 글자가 접힐 수 있는 판이라 좁게 시작해 남는 폭을 받는다(DrivePage.css) */}
+        <LampList title={t('group.exitCond')} lamps={EXIT_CONDITIONS} values={tagValues} className="dr-cond" />
+        <LampList title={t('group.entCond')} lamps={ENT_CONDITIONS} values={tagValues} className="dr-cond" />
 
         <div className="hmi-group dr-panel dr-alarm-sw">
           <span className="hmi-group-title">ALARM SWITCH</span>
@@ -1158,17 +1176,13 @@ export default function DrivePage() {
           ))}
         </div>
 
-        {/* dr-cond — 윗줄에서 글자가 접힐 수 있는 판이라 좁게 시작해 남는 폭을 받는다(DrivePage.css) */}
-        <LampList title={t('group.entCond')} lamps={ENT_CONDITIONS} values={tagValues} className="dr-cond" />
-        <LampList title={t('group.exitCond')} lamps={EXIT_CONDITIONS} values={tagValues} className="dr-cond" />
-
         <OpPanel
-          title={t('op.exitTitle')}
+          title={t('op.entTitle')}
           values={tagValues}
-          autoTag="discharge_op_auto_lamp"
-          manualTag="discharge_op_manual_lamp"
-          autoDriveTag="discharge_op_auto_drive_lamp"
-          stopTag="discharge_op_emergency_stop_lamp"
+          autoTag="charge_op_auto_lamp"
+          manualTag="charge_op_manual_lamp"
+          autoDriveTag="charge_op_auto_drive_lamp"
+          stopTag="charge_op_emergency_stop_lamp"
         />
       </div>
 
@@ -1194,14 +1208,18 @@ export default function DrivePage() {
           }}
         >
           {/* lang — 언어가 바뀌면 그림 위 툴팁을 새 언어로 다시 그리게 한다(DriveOverview 참고) */}
-          <DriveOverview entRolling={entRolling} exitRolling={exitRolling} lang={i18n.language} />
+          {/* .dr-mirror — 그림만 좌우로 뒤집는다(맨 위 mx 주석 참고). 덧씌우는 층은 글자가
+              뒤집히면 안 되므로 밖에 두고 자리만 거울로 옮긴다. */}
+          <div className="dr-mirror">
+            <DriveOverview entRolling={entRolling} exitRolling={exitRolling} lang={i18n.language} />
+          </div>
 
           <div className="dr-overlay">
             {LABELS.map((l) => (
               <span
                 className="dr-tag"
                 key={l.key}
-                style={{ left: l.cx, top: l.top, transform: 'translateX(-50%)' }}
+                style={{ left: mx(l.cx), top: l.top, transform: 'translateX(-50%)' }}
               >
                 {t(`label.${l.key}`)}
               </span>
@@ -1212,7 +1230,7 @@ export default function DrivePage() {
                 key={p.key}
                 title={t(`label.${p.key}`)}
                 unit={p.unit}
-                style={{ left: p.left, top: p.top }}
+                style={{ right: p.left, top: p.top }}
                 values={tagValues}
                 pvTag={p.pvTag}
                 svTag={p.svTag}
@@ -1232,7 +1250,7 @@ export default function DrivePage() {
               <div
                 className="dr-zone"
                 key={n}
-                style={{ left: ZONE_LEFT + (n - 1) * ZONE_STEP, width: ZONE_W, top: 225, gap: 15 }}
+                style={{ right: ZONE_LEFT + (n - 1) * ZONE_STEP, width: ZONE_W, top: 225, gap: 15 }}
               >
                 {/* 사진의 표기는 ZONE1이 아니라 1ZONE이다. */}
                 <div className="dr-zone-title">{`${n}ZONE`}</div>
@@ -1264,7 +1282,7 @@ export default function DrivePage() {
                 src={tagState(tagValues?.[FAN_TAGS[f.key].tag]) === TAG_ON ? FAN_SPIN_SRC : FAN_STILL_SRC}
                 alt=""
                 title={artTitle(FAN_TAGS[f.key])}
-                style={{ left: f.left, top: FAN_TOP, width: FAN_SIZE, height: FAN_SIZE }}
+                style={{ right: f.left, top: FAN_TOP, width: FAN_SIZE, height: FAN_SIZE }}
               />
             ))}
 
@@ -1273,7 +1291,7 @@ export default function DrivePage() {
               <div
                 className="dr-fan-btns"
                 key={f.unit}
-                style={{ left: f.left + FAN_SIZE / 2 - FAN_BTN_W / 2, top: FAN_BTN_TOP, width: FAN_BTN_W }}
+                style={{ right: f.left + FAN_SIZE / 2 - FAN_BTN_W / 2, top: FAN_BTN_TOP, width: FAN_BTN_W }}
               >
                 {['on', 'off'].map((action) => (
                   <OnOffButton
@@ -1304,14 +1322,14 @@ export default function DrivePage() {
               alt=""
               data-tag={END_ROLLER.tag}
               title={t('note.endRollerTip', { tag: END_ROLLER.tag })}
-              style={{ left: END_ROLLER.left, top: END_ROLLER.top, width: END_ROLLER.width, height: END_ROLLER.height }}
+              style={{ right: END_ROLLER.left, top: END_ROLLER.top, width: END_ROLLER.width, height: END_ROLLER.height }}
             />
             <img
               className={`dr-end-roller dr-end-roller-body${endRollerClass}`}
               src="/scada/drive/roller-mesh.svg"
               alt=""
               aria-hidden="true"
-              style={{ left: END_ROLLER.left, top: END_ROLLER.top, width: END_ROLLER.width, height: END_ROLLER.height }}
+              style={{ right: END_ROLLER.left, top: END_ROLLER.top, width: END_ROLLER.width, height: END_ROLLER.height }}
             />
 
             {/* 제품감지 — 롤러 사이 빈 자리에 표시등을 세우고 글씨를 그 아래 붙인다. */}
@@ -1319,7 +1337,7 @@ export default function DrivePage() {
               <span
                 className={`hmi-lamp dr-product-lamp${statusLampClass(p.tag)}`}
                 key={p.tag}
-                style={{ left: p.cx, top: p.top }}
+                style={{ left: mx(p.cx), top: p.top }}
                 data-tag={p.tag}
                 title={t('common:hmi.greenAt1', { what: t(`note.${p.key}`).replace('\n', ' '), tag: p.tag })}
               >
@@ -1334,7 +1352,7 @@ export default function DrivePage() {
               <span
                 className={`hmi-lamp dr-trip-lamp${tripLampClass(l.tag)}`}
                 key={l.key}
-                style={{ left: l.cx, top: TRIP_TOP, transform: 'translateX(-50%)' }}
+                style={{ left: mx(l.cx), top: TRIP_TOP, transform: 'translateX(-50%)' }}
                 data-tag={l.tag}
                 title={t('rule.tripTip', { what: t(`lamp.${l.tag}`).replace('\n', ' '), tag: l.tag })}
               >
@@ -1343,14 +1361,15 @@ export default function DrivePage() {
               </span>
             ))}
 
-            {/* cx가 있으면 그 지점을 가운데로 맞추고(-50% 이동), left면 그대로 왼쪽 끝. */}
+            {/* cx가 있으면 그 지점을 가운데로 맞추고(-50% 이동), left면 원본의 왼쪽 끝 —
+                좌우 반전이라 오른쪽 끝(right)으로 붙인다. STOPPER 글씨는 모터 왼쪽 옆에 온다. */}
             {NOTES.map((n) => (
               <span
                 className="dr-note"
                 key={n.key}
                 style={n.cx != null
-                  ? { left: n.cx, top: n.top, transform: 'translateX(-50%)' }
-                  : { left: n.left, top: n.top }}
+                  ? { left: mx(n.cx), top: n.top, transform: 'translateX(-50%)' }
+                  : { right: n.left, top: n.top }}
                 title={n.valueTag ? t('common:hmi.readOnly', { what: t(`note.${n.key}Value`), tag: n.valueTag }) : undefined}
               >
                 {n.valueTag && <span className="dr-note-val">{noteValue(n.valueTag)}</span>}
@@ -1378,20 +1397,20 @@ export default function DrivePage() {
         </div>
       </div>
 
-      {/* ===== 하단: 입구 램프판 | 경보 목록 | 출구 램프판 =====
-          그림처럼 왼쪽이 입구, 오른쪽이 출구가 되게 경보 표를 가운데 끼운다.
+      {/* ===== 하단: 출구(추출) 램프판 | 경보 목록 | 입구(장입) 램프판 =====
+          그림처럼 왼쪽이 출구, 오른쪽이 입구가 되게 경보 표를 가운데 끼운다(2026-12-02 좌우 반전).
           DOM 순서만 바꾼 것이라 CSS는 그대로다 — 넓은 화면은 경보 표 600px 고정에
           램프판이 남는 폭을 나눠 갖고, 1700px 이하는 경보 표가 order: 1로 맨 아래
           한 줄로 내려간다(DrivePage.css). 입구/출구는 key 앞부분(ent/exit)으로 가른다. */}
       <div className="dr-bottom">
-        <LampBoardGroup side="ent" values={tagValues} />
+        <LampBoardGroup side="exit" values={tagValues} />
 
         <div className="dr-alarm">
           {alarmError && <div className="dr-alarm-error">{alarmError}</div>}
           <HmiTable data={alarms} columns={alarmCols} options={ALARM_OPTIONS} height="100%" />
         </div>
 
-        <LampBoardGroup side="exit" values={tagValues} />
+        <LampBoardGroup side="ent" values={tagValues} />
       </div>
 
       {/* 쓰기 실패·값 수신 실패 안내. SV를 넣었는데 아무 반응이 없을 때 이유가 보여야 한다. */}

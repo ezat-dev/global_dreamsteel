@@ -99,7 +99,7 @@ export default function BurnerZonePanel({ zone, values, onWrite }) {
     </div>
   );
 
-  // 위 줄 버너 수는 연소화면 작화와 같은 표(모든 존 4개). 아래 줄은 나머지(4·5·6존 3개).
+  // 위 줄 버너 수는 연소화면 작화와 같은 표(4·5·6존 3개, 나머지 4개). 아래 줄은 나머지(모든 존 4개).
   const topCount = ZONE_TOP[zone - 1];
 
   return (

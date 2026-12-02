@@ -76,7 +76,7 @@
         "The drawing changes with the equipment state.",
         "Motors: green when running, grey when stopped (charge motor 1 and discharge motor 4 can also be yellow [[warn]]) · Rollers and rails: roll while running · Circulation fans: spin while running",
         "SIDE CONVEYOR arrows: shown only while rising or lowering · MAIN zones: orange while active · Mesh roller at the end of the charge roller row: green [[on]] / red [[alarm]]",
-        "The rotation detect lamps under the motors light red [[alarm]] when detected and stay off [[off]] otherwise. The three product detect lamps (charge, at the end of the charge roller row; discharge, right after the cooling chamber and at the far right of the discharge rollers) light green [[on]] when detected."
+        "The rotation detect lamps under the motors light red [[alarm]] when detected and stay off [[off]] otherwise. The three product detect lamps (charge, at the end of the charge roller row; discharge, just left of the cooling chamber and at the far left of the discharge rollers) light green [[on]] when detected."
       ]
     },
     "alarms": {
@@ -90,7 +90,7 @@
     "boards": {
       "title": "Charge/discharge output and detect lamps",
       "body": [
-        "Left board is charge, right board is discharge. On the charge board the left column shows the hydraulic unit, pocket lift motor and side conveyor outputs, and the right column shows limit switch (L/S) detection.",
+        "Left board is discharge, right board is charge. On the charge board the left column shows the hydraulic unit, pocket lift motor and side conveyor outputs, and the right column shows limit switch (L/S) detection.",
         "The discharge board has three columns — hydraulic unit and pocket lift motor outputs / side conveyor outputs with the product detect and product arrival L/S / the remaining L/S detection.",
         "[[alarm]] Red: on / detected   [[off]] Grey: off",
         "Hover a cell to see its full name."
