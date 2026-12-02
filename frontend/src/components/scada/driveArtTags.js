@@ -95,8 +95,8 @@ export const ROLLER_TAGS = {
    화면과 함께 뺐다. 이름은 fan2·fan3 그대로 둔다 — DB 태그 이름이라 여기서 바꿀 것이
    아니고, 되살릴 일이 생기면 fan1_lamp를 다시 넣으면 된다. */
 export const FAN_TAGS = {
-  cc1: { tag: 'fan2_lamp' },   // 로 순환 팬 2 (쿨링챔버 왼쪽)
-  cc2: { tag: 'fan3_lamp' },   // 로 순환 팬 3 (쿨링챔버 오른쪽)
+  cc1: { tag: 'fan2_lamp' },   // 로 순환 팬 2 (화면에서 쿨링챔버 오른쪽 — 2026-12-02 좌우 반전)
+  cc2: { tag: 'fan3_lamp' },   // 로 순환 팬 3 (화면에서 쿨링챔버 왼쪽)
 };
 
 /* SIDE CONVEYOR 오르내림 화살표. 한 구역의 같은 방향 넷이 한 태그를 본다.
