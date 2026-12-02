@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { lampClassOf, lampOf } from '../../api/scada/foldertagApi';
 import { purgeState, zonePurgeTags } from './purgeLamp';
+import { ZONE_BOTTOM, ZONE_TOP } from './combustionArtTags';
 
 /* ===========================================================================
    존 개별연소 모달 — 연소화면에서 "N ZONE 개별연소" 이름표를 누르면 열린다.
@@ -9,8 +10,9 @@ import { purgeState, zonePurgeTags } from './purgeLamp';
 
    버너 수는 연소화면 그림의 그 존 불꽃 개수와 같다 — 위 줄 4·4·4·3·3·3·4개,
    아래 줄은 존마다 4개라 존별로 8/8/8/7/7/7/8개다(엑셀·알람 태그와도 일치).
-   번호는 위 줄 왼쪽부터 1번이고, 아래 줄 왼쪽부터 그다음 번호로 이어진다
-   (예: 1존은 위 1~4, 아래 5~8 / 4존은 위 1~3, 아래 4~7).
+   번호는 아래 줄 오른쪽부터 1번이고, 위 줄 오른쪽부터 그다음 번호로 이어진다
+   (2026-12-02 사용자 지정. 예: 1존은 아래 1~4, 위 5~8 / 4존은 아래 1~4, 위 5~7).
+   그림 번호표와 같은 규칙이다(combustionArtTags의 topNoAt / botNoAt). 창 안에서는 줄마다 번호순이다.
    창도 그림처럼 위 줄 / 아래 줄 두 칸으로 나눠 그린다 — 한 줄로 8개를 쌓으면
    태블릿 높이를 넘고, 그림과 같은 배치라 어느 불꽃인지 바로 맞춰 볼 수 있다.
 
@@ -40,20 +42,17 @@ const NATURAL_W = 760;
 const MIN_W = 420;
 const COMPACT_BELOW = 600;
 
-/* 존 번호 → [위 줄 버너 수, 아래 줄 버너 수]. 연소화면 그림의 불꽃 개수 그대로다
-   (combustionArtTags의 ZONE_TOP / ZONE_BOTTOM과 같아야 한다 — 2026-12-02 4~6존 위 3 / 아래 4). */
-const ZONE_BURNERS = {
-  1: [4, 4], 2: [4, 4], 3: [4, 4], 4: [3, 4], 5: [3, 4], 6: [3, 4], 7: [4, 4],
-};
-
-/* 존 번호 → 줄별 버너 번호. 예: 4존 → [{ row: 'top', nos: [1,2,3] }, { row: 'bottom', nos: [4,5,6,7] }]
+/* 존 번호 → 줄별 버너 번호. 예: 4존 → [{ row: 'top', nos: [5,6,7] }, { row: 'bottom', nos: [1,2,3,4] }]
+   버너 수는 연소화면 그림의 표(ZONE_TOP / ZONE_BOTTOM)를 그대로 쓴다 — 따로 적어 두면 어긋난다.
+   아래 줄이 1번부터이고 위 줄이 그 뒤를 잇는다. 칸은 그림처럼 위 줄 / 아래 줄 순서로 둔다.
    row는 사전 키다(combustion.json의 modal.top = 위 줄 / modal.bottom = 아래 줄). */
 const burnerRows = (zone) => {
-  const [top, bottom] = ZONE_BURNERS[zone];
+  const top = ZONE_TOP[zone - 1];
+  const bottom = ZONE_BOTTOM[zone - 1];
   const range = (from, n) => Array.from({ length: n }, (_, i) => from + i);
   return [
-    { row: 'top', nos: range(1, top) },
-    { row: 'bottom', nos: range(top + 1, bottom) },
+    { row: 'top', nos: range(bottom + 1, top) },
+    { row: 'bottom', nos: range(1, bottom) },
   ];
 };
 

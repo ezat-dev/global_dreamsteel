@@ -169,7 +169,7 @@
       "title": "Burner window — BURN ON/OFF",
       "body": [
         "Each row is one burner, and the zone has as many burners as it has flames.",
-        "Like the drawing, they are split into a top row and a bottom row. Numbering starts at the left of the top row and continues from the left of the bottom row.",
+        "Like the drawing, they are split into a top row and a bottom row. Numbering starts at the right of the bottom row and continues from the right of the top row.",
         "Hold BURN ON/OFF for the hold delay to turn just that burner on or off.",
         "While burning, BURN ON lights green [[on]]; when stopped, BURN OFF lights red [[alarm]]."
       ]

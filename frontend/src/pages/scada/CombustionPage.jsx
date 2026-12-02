@@ -17,6 +17,7 @@ import {
   ZONE_BOTTOM, ZONE_TOP,
   FIRE_TAGS, FITTING_TAGS, THUNDER_TAGS, VALVE_TAGS, fireHideClass, fireTag, fittingRedClass,
   thunderHideClass, thunderTag, valveOnClass, valveTag, ZONE_HOT_TAGS, zoneAtPos, zoneHotClass,
+  botNoAt, topNoAt,
 } from '../../components/scada/combustionArtTags';
 // 작화 도구가 뽑아준 설비 그림 스타일. 우리 CSS보다 먼저 깐다.
 import './combustionOverview.css';
@@ -135,14 +136,15 @@ const NEXT_BOT = 440;
    글자는 불꽃 위로 읽히지만 값 칸은 불투명 박스라 가린다.
    값을 고칠 때는 이 셋과 padding을 같이 봐야 한다. */
 /* 버너 번호표 — 존 안에서 1번부터(8·8·8·7·7·7·8개). 번호 규칙은 combustionArtTags의
-   burnerOf와 같다: 위 줄 왼쪽부터 1번, 아래 줄 왼쪽부터 이어서(1존이면 위 1~4, 아래 5~8).
+   topNoAt / botNoAt이 정한다: 아래 줄 오른쪽부터 1번, 위 줄 오른쪽부터 이어서
+   (2026-12-02 사용자 지정 — 1존이면 아래 1~4, 위 5~8 / 4존이면 아래 1~4, 위 5~7).
 
    자리는 작화 CSS의 불꽃 left에서 잰 버너 가운데 x다.
      위 줄  for-fire-N : 가운데 = left + 8.5   → 왼쪽 첫 칸 157.5, 184.5, 212.5, 239.5
      아래 줄 rev-fire-N : 가운데 = left - 8.5   → 왼쪽 첫 칸 158.5, 185.5, 213.5, 240.5
      (아래 줄은 rotate(-180deg) + transform-origin: 0 0 이라 left가 오른쪽 끝이다)
-   칸 간격은 147로 일정하고, 칸 안 간격은 4개짜리가 27·28·27, 3개짜리(4~6존 위 줄)가 41·41이다(4존이면 위 1~3, 아래 4~7).
-   왼쪽 첫 칸이 7존이다(2026-12-02 좌우 반전) — 존 z의 칸은 zoneAtPos(z). 번호는 그래도 칸 안 왼쪽부터 1번.
+   칸 간격은 147로 일정하고, 칸 안 간격은 4개짜리가 27·28·27, 3개짜리(4~6존 위 줄)가 41·41이다.
+   왼쪽 첫 칸이 7존이다(2026-12-02 좌우 반전) — 존 z의 칸은 zoneAtPos(z).
 
    번개가 위 줄은 불꽃 오른쪽 위, 아래 줄은 왼쪽 아래에 있어서 번호표는 그 반대편에 둔다 —
    위 줄은 불꽃 왼쪽 뿌리 옆, 아래 줄은 불꽃 오른쪽 뿌리 옆. 뿌리 높이라 존 이름표(217~)와
@@ -154,11 +156,12 @@ const BURNER_TOP_Y = 197;   // 위 줄 번호표 top (불꽃 뿌리 195 바로 �
 const BURNER_BOT_Y = 350;   // 아래 줄 번호표 top (불꽃 뿌리 363 바로 위)
 const BURNER_NOS = ZONES.flatMap((z) => {
   const x0 = (zoneAtPos(z) - 1) * ZONE_STEP;
+  // k는 0부터(왼쪽 끝) — topNoAt / botNoAt은 1부터 센다
   const top = BURNER_DX[ZONE_TOP[z - 1]].map((dx, k) => (
-    { zone: z, no: k + 1, cx: BURNER_TOP_CX0 + x0 + dx, row: 'top' }
+    { zone: z, no: topNoAt(z, k + 1), cx: BURNER_TOP_CX0 + x0 + dx, row: 'top' }
   ));
   const bot = BURNER_DX[ZONE_BOTTOM[z - 1]].map((dx, k) => (
-    { zone: z, no: ZONE_TOP[z - 1] + k + 1, cx: BURNER_BOT_CX0 + x0 + dx, row: 'bot' }
+    { zone: z, no: botNoAt(z, k + 1), cx: BURNER_BOT_CX0 + x0 + dx, row: 'bot' }
   ));
   return [...top, ...bot];
 });
