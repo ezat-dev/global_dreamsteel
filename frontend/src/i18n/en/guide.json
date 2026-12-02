@@ -384,7 +384,7 @@
     "n2gen": {
       "title": "N2 GENERATOR",
       "body": [
-        "Hold OPEN/CLOSE for the hold delay (2 s by default) to operate it; it stays that way after you let go.",
+        "Hold OPEN/CLOSE for the hold delay (2 s by default) to operate it. A bar fills under the button while you hold.",
         "When open, OPEN lights green [[on]]; when closed, CLOSE lights red [[alarm]].",
         "The pressure switch and solenoid valve on the left turn green [[on]] while operating and red [[alarm]] when stopped."
       ]

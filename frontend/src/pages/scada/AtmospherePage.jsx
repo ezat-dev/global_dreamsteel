@@ -81,7 +81,7 @@ const DEVICE_PANELS = [
     offCmd: 'add_air_close_cmd',  // M325 / 램프 M625 — 0이면 빨강
     /* 2026-12-01 사용자 지정 — 블로워의 두 쌍(ON/OFF, OPEN/CLOSE)은 모멘터리다.
        누름 시간을 채우면 누른 태그에만 1, 떼면 그 태그에 0. 반대쪽 태그는 건드리지 않는다.
-       아래 GAS OPEN/CLOSE도 같다. 질소발생기는 그대로 래치(한 쌍을 반대로 맞춤)다. */
+       아래 GAS OPEN/CLOSE와 질소발생기 OPEN/CLOSE(12/02 사용자 지정)도 같다. */
     momentary: true,
   },
   {
@@ -118,6 +118,7 @@ const DEVICE_PANELS = [
     state: { left: 1540, top: 158 + 240, width: 182 },
     onCmd: 'n2_gen_open_cmd',    // M328 / 램프 M628 — 1이면 초록
     offCmd: 'n2_gen_close_cmd',  // M329 / 램프 M629 — 0이면 빨강
+    momentary: true,   // 2026-12-02 사용자 지정 — 래치였던 것을 위 블로워·가스와 같이 모멘터리로
   },
 ];
 
@@ -284,9 +285,10 @@ export default function AtmospherePage() {
 
   /* ── ADDITION 블로워·가스 OPEN/CLOSE ───────────────────────────────────
      두 방식이 섞여 있다.
-     · 래치(질소발생기 OPEN/CLOSE, 밸브 자동/수동): holdMs를 채우면 누른 쪽 태그에 1,
+     · 래치(밸브 자동/수동): holdMs를 채우면 누른 쪽 태그에 1,
        반대쪽 태그에 0을 주고 그대로 남는다. 떼는 것은 아무 값도 보내지 않는다.
-     · 모멘터리(블로워 ON/OFF·OPEN/CLOSE, 가스 OPEN/CLOSE, 2026-12-01 사용자 지정): holdMs를 채우면 누른
+     · 모멘터리(블로워 ON/OFF·OPEN/CLOSE, 가스 OPEN/CLOSE — 12/01, 질소발생기 OPEN/CLOSE — 12/02
+       사용자 지정): holdMs를 채우면 누른
        태그에만 1, 떼면 그 태그에 0. 반대쪽 태그는 건드리지 않는다 — 연소화면 버튼과 같다. */
 
   const [writeError, setWriteError] = useState('');
