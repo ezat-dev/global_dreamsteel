@@ -22,6 +22,12 @@ const RANGE = {
   manual_mv: { min: 0, max: 100 },
 };
 
+/* 소수를 받는 칸과 자릿수. 여기 없는 칸은 정수만 받는다(숫자패드가 소수점을 막는다).
+   P는 12/02 요청으로 소수 한 자리를 연다 — 배율 없이 실수 그대로 보낸다(사용자 지정). */
+const DECIMALS = {
+  pid_p: 1,
+};
+
 /**
  * ZONE 1개짜리 온도제어 패널. 값은 전부 PLC 태그에서 온다(자동/수동 버튼만 아직 더미).
  *
@@ -73,10 +79,12 @@ export default function TempZonePanel({
     return v == null || v === '' ? '---' : String(v);
   };
 
-  /* 숫자패드가 문자열을 준다. C#은 int로 받으므로 정수로 맞춘다 —
-     소수점이 섞이면 바인딩에서 400이 떨어져서 원인 찾기가 어렵다. */
+  /* 숫자패드가 문자열을 준다. 정수 칸은 정수로 맞춘다 — C#이 int로 받는 칸에
+     소수점이 섞이면 바인딩에서 400이 떨어져서 원인 찾기가 어렵다.
+     DECIMALS에 있는 칸만 그 자릿수까지 남겨 실수로 보낸다(부동소수 찌꺼기 12.500000001 방지). */
   const writeNumber = (suffix, value) => {
-    const n = Math.round(Number(value));
+    const d = DECIMALS[suffix] ?? 0;
+    const n = Number(Number(value).toFixed(d));
     if (!Number.isFinite(n)) return;
     onWrite(tag(suffix), n);
   };
@@ -90,6 +98,7 @@ export default function TempZonePanel({
       onChange: (v) => writeNumber(suffix, v),
       title: `${label} / ${tag(suffix)}`,
       label: `${zoneNo}ZONE ${label}`,
+      decimals: DECIMALS[suffix] ?? 0,
       ...RANGE[suffix],
     };
   };

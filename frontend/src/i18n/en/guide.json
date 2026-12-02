@@ -277,7 +277,7 @@
       "title": "PID P · I · D",
       "body": [
         "P is the proportional band, I the integral time and D the derivative time. They set the output (MV) in AUTO mode.",
-        "Tap a box to open the number pad. Input ranges — P 0–1200, I 0–2400, D 0–600"
+        "Tap a box to open the number pad. Input ranges — P 0–1200 (up to 1 decimal place), I 0–2400, D 0–600"
       ]
     },
     "limit": {
