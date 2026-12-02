@@ -39,7 +39,8 @@
     "tempOffValue": "Facility OFF temperature",
     "offBtnTip": "Facility OFF / {{tag}} — hold {{sec}}s to toggle 0↔1",
     "stopper": "STOPPER DOWN DETECT",
-    "product": "PRODUCT",
+    "product": "CHARGE\nPRODUCT",
+    "productExit": "DISCHARGE\nPRODUCT",
     "endRollerTip": "Product detect mesh roller — read only / {{tag}} — green at 1 / red at 0"
   },
   "board": {

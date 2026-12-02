@@ -39,7 +39,8 @@
     "tempOffValue": "설비 OFF 기준 온도",
     "offBtnTip": "설비 OFF / {{tag}} — {{sec}}초 누르면 0↔1 뒤집힘",
     "stopper": "STOPPER 하강 감지",
-    "product": "제품감지",
+    "product": "입구\n제품감지",
+    "productExit": "출구\n제품감지",
     "endRollerTip": "제품 감지 매쉬 롤러 — 읽기 전용 / {{tag}} — 1이면 초록 / 0이면 빨강"
   },
   "board": {

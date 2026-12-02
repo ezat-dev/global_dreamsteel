@@ -501,8 +501,16 @@
   font-size: 10px;
   font-weight: 700;
   font-style: normal;
-  white-space: nowrap;
+  /* "입구\n제품감지"처럼 두 줄 — 줄 안에서는 접지 않는다. */
+  white-space: pre;
+  text-align: center;
+  line-height: 1.15;
   color: var(--hmi-text);
+  /* 출구 쪽은 흰 롤러 바탕 위라 글씨가 묻힌다 — 라벨(.dr-tag)과 같은 불투명 판을 깐다. */
+  padding: 1px 4px;
+  background: var(--hmi-panel);
+  border: 1px solid var(--hmi-shadow);
+  border-radius: 5px;
 }
 
 /* 그림 위에 얹는 짧은 문구. 위치는 DrivePage.jsx의 NOTES가 인라인으로 넣는다. */

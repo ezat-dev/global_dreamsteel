@@ -364,7 +364,18 @@ const TRIP_LAMPS = [
 /* 이 롤러만 값에 따라 색이 바뀐다 — 0이면 빨강, 1이면 초록, 못 읽으면 회색.
    그림이 은회색 쇠라 빨강·초록 둘 다 색 행렬이 필요하다(아래 #dr-red / #dr-green). */
 const END_ROLLER = { left: 455, top: 215, width: 18, height: 138, tag: 'charge_side_mesh_roller' };
-const PRODUCT_LAMP = { cx: 483, top: 265, tag: 'product_detect_lamp' };
+/* 제품감지 표시등 셋 — 글자는 drive.json의 note.<key>. 앞에 입구/출구를 붙여 두 줄로
+   쓴다(\n은 .dr-product-lamp em의 pre-line이 살린다). 한 줄이면 입구 쪽 글씨가 1ZONE 판까지
+   넘어간다.
+   출구 둘은 2026-12-02 추가 — 태그는 새 이름에 임시 M300(sql/drive_product_detect_lamps_261202.sql).
+     1365 : 쿨링챔버 오른쪽 끝과 첫 출구 롤러 사이의 좁은 틈
+     1655 : 출구 맨 오른쪽 롤러와 롤러 틀 끝 사이(체인 위에 얹힌다)
+   좌표는 1920 화면에서 찍어 맞춘 값이다. */
+const PRODUCT_LAMPS = [
+  { key: 'product', cx: 483, top: 265, tag: 'product_detect_lamp' },
+  { key: 'productExit', cx: 1365, top: 265, tag: 'discharge_cc_product_detect_lamp' },
+  { key: 'productExit', cx: 1655, top: 265, tag: 'discharge_end_product_detect_lamp' },
+];
 
 /* 그림 위에 얹는 짧은 문구들.
    cx를 주면 그 x가 글자의 가운데가 되고, left를 주면 그 x가 왼쪽 끝이 된다.
@@ -1303,16 +1314,19 @@ export default function DrivePage() {
               style={{ left: END_ROLLER.left, top: END_ROLLER.top, width: END_ROLLER.width, height: END_ROLLER.height }}
             />
 
-            {/* 제품감지 — 위 롤러와 DOOR 사이에 표시등을 세우고 글씨를 그 아래 붙인다. */}
-            <span
-              className={`hmi-lamp dr-product-lamp${statusLampClass(PRODUCT_LAMP.tag)}`}
-              style={{ left: PRODUCT_LAMP.cx, top: PRODUCT_LAMP.top }}
-              data-tag={PRODUCT_LAMP.tag}
-              title={t('common:hmi.greenAt1', { what: t('note.product'), tag: PRODUCT_LAMP.tag })}
-            >
-              <span className="hmi-lamp-dot" />
-              <em>{t('note.product')}</em>
-            </span>
+            {/* 제품감지 — 롤러 사이 빈 자리에 표시등을 세우고 글씨를 그 아래 붙인다. */}
+            {PRODUCT_LAMPS.map((p) => (
+              <span
+                className={`hmi-lamp dr-product-lamp${statusLampClass(p.tag)}`}
+                key={p.tag}
+                style={{ left: p.cx, top: p.top }}
+                data-tag={p.tag}
+                title={t('common:hmi.greenAt1', { what: t(`note.${p.key}`).replace('\n', ' '), tag: p.tag })}
+              >
+                <span className="hmi-lamp-dot" />
+                <em>{t(`note.${p.key}`)}</em>
+              </span>
+            ))}
 
             {/* 회전감지 램프 — 짝이 되는 모터 바로 아래. 그림과 같은 좌표계라
                 배율이 바뀌어도 모터와 어긋나지 않는다. */}

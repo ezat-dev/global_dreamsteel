@@ -76,7 +76,7 @@
         "The drawing changes with the equipment state.",
         "Motors: green when running, grey when stopped (charge motor 1 and discharge motor 4 can also be yellow [[warn]]) · Rollers and rails: roll while running · Circulation fans: spin while running",
         "SIDE CONVEYOR arrows: shown only while rising or lowering · MAIN zones: orange while active · Mesh roller at the end of the charge roller row: green [[on]] / red [[alarm]]",
-        "The rotation detect lamps under the motors light red [[alarm]] when detected and stay off [[off]] otherwise. The product detect lamp lights green [[on]] when detected."
+        "The rotation detect lamps under the motors light red [[alarm]] when detected and stay off [[off]] otherwise. The three product detect lamps (charge, at the end of the charge roller row; discharge, right after the cooling chamber and at the far right of the discharge rollers) light green [[on]] when detected."
       ]
     },
     "alarms": {
