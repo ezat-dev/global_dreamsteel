@@ -189,12 +189,16 @@ export default function NumPad({
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 
-  const rangeText = min != null && max != null ? t('numpad.range', { min, max }) : null;
+  /* 소수 칸은 범위도 그 자릿수로 찍는다(P: 0 ~ 100 → 0.0 ~ 100.0) — 칸에 보이는 값과
+     같은 꼴이어야 소수를 넣을 수 있는 칸인지 범위만 보고도 안다. 정수 칸은 그대로다. */
+  const fmt = (v) => (decimals > 0 ? Number(v).toFixed(decimals) : v);
+  const rangeText = min != null && max != null
+    ? t('numpad.range', { min: fmt(min), max: fmt(max) }) : null;
 
   let hint = rangeText ?? '';
   if (blockMsg) hint = blockMsg;
-  else if (underMin) hint = t('numpad.underMin', { min });
-  else if (overMax) hint = t('numpad.overMax', { max });
+  else if (underMin) hint = t('numpad.underMin', { min: fmt(min) });
+  else if (overMax) hint = t('numpad.overMax', { max: fmt(max) });
   else if (isBlank) hint = rangeText ?? t('numpad.enterValue');
 
   return createPortal((
