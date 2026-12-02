@@ -15,7 +15,7 @@
       "title": "Drive screen at a glance",
       "body": [
         "Monitor and operate the conveyor drives, from the CHARGE POCKET to the DISCHARGE TABLE DRIVE.",
-        "Top: operation status, auto-run conditions / Middle: equipment drawing / Bottom: recent alarms and sensor lamps (auto-run TIME settings are on the Engineering screen)",
+        "Top: operation status, ALARM SWITCH, auto-run conditions / Middle: equipment drawing / Bottom: recent alarms and sensor lamps (auto-run TIME settings are on the Engineering screen)",
         "Without control permission, 'View only' appears next to the title and buttons and inputs are locked."
       ]
     },
@@ -48,7 +48,7 @@
     "drivePanel": {
       "title": "Drive control boxes",
       "body": [
-        "The CHARGE TABLE DRIVE, MAIN/CC DRIVE and DISCHARGE TABLE DRIVE boxes all work the same way.",
+        "The CHARGE TABLE DRIVE, MAIN/CC DRIVE and DISCHARGE TABLE DRIVE boxes all work the same way, and so do the ON/OFF buttons under the cooling chamber circulation fans.",
         "ON/OFF: hold for the hold delay (2 s by default) to start or stop. A bar fills under the button while you hold.",
         "While running, ON lights green [[on]]; when stopped, OFF lights red [[alarm]].",
         "PV is the current speed; SV is the speed setting. Tap SV to open the number pad (charge and MAIN/CC 0–2610, discharge 0–4110 mm/Min).",
@@ -74,8 +74,8 @@
       "title": "Equipment drawing",
       "body": [
         "The drawing changes with the equipment state.",
-        "Motors: green when running, grey when stopped · Rollers and rails: roll while running · Circulation fans: spin while running",
-        "SIDE CONVEYOR arrows: shown only while rising or lowering · MAIN zones: orange while active",
+        "Motors: green when running, grey when stopped (charge motor 1 and discharge motor 4 can also be yellow [[warn]]) · Rollers and rails: roll while running · Circulation fans: spin while running",
+        "SIDE CONVEYOR arrows: shown only while rising or lowering · MAIN zones: orange while active · Mesh roller at the end of the charge roller row: green [[on]] / red [[alarm]]",
         "The rotation detect lamps under the motors light red [[alarm]] when detected and stay off [[off]] otherwise. The product detect lamp lights green [[on]] when detected."
       ]
     },
@@ -90,7 +90,8 @@
     "boards": {
       "title": "Charge/discharge output and detect lamps",
       "body": [
-        "Left board is charge, right board is discharge. In each board the left side shows the hydraulic unit, pocket lift motor and side conveyor outputs, and the right side shows limit switch (L/S) detection.",
+        "Left board is charge, right board is discharge. On the charge board the left column shows the hydraulic unit, pocket lift motor and side conveyor outputs, and the right column shows limit switch (L/S) detection.",
+        "The discharge board has three columns — hydraulic unit and pocket lift motor outputs / side conveyor outputs with the product detect and product arrival L/S / the remaining L/S detection.",
         "[[alarm]] Red: on / detected   [[off]] Grey: off",
         "Hover a cell to see its full name."
       ]
@@ -108,7 +109,7 @@
       "title": "Combustion screen at a glance",
       "body": [
         "Operate the gas, combustion blower and burners, and watch zone 1–7 temperatures and burner state.",
-        "Top: equipment drawing (MAIN GAS, COMBUSTION BLOWER, zone temperatures and openings) / Middle: per-zone burn controls / Bottom: recent alarms and alarm/PURGE panels",
+        "Top: equipment drawing (MAIN GAS, COMBUSTION BLOWER, zone temperatures and openings) / Middle: per-zone burn controls / Bottom: recent alarms and RESET / ALL ZONE PURGE panels",
         "Without control permission, 'View only' appears next to the title and buttons and inputs are locked."
       ]
     },
@@ -147,14 +148,14 @@
       "body": [
         "The % boxes above and below each zone show its burner opening (output). Both boxes show the same value.",
         "It is the same value as the output (MV) on the Temp Control screen.",
-        "BURN ORDER on the outer side of each % box (above the top row, below the bottom row) is the number of the burner that lights next in that row."
+        "BURN ORDER on the outer side of each % box (above the top row, below the bottom row) is the number of the burner that lights next in that zone. Both boxes show the same value."
       ]
     },
     "zoneBurn": {
       "title": "Zone AUTO / MANUAL BURN",
       "body": [
         "Switches the zone between AUTO BURN and MANUAL BURN. Hold the button for the hold delay to operate it.",
-        "The current mode lights up — AUTO BURN green [[on]], MANUAL BURN red [[alarm]]."
+        "When AUTO BURN is set, AUTO BURN lights green [[on]]; when MANUAL BURN is set, MANUAL BURN lights red [[alarm]]."
       ]
     },
     "zoneModal": {
@@ -176,7 +177,7 @@
     "zmPurge": {
       "title": "Burner window — zone PURGE · close",
       "body": [
-        "Hold START PURGE for the hold delay to purge just this zone. While you hold it, it lights green [[on]] once the command is accepted, and goes dark when you let go.",
+        "Hold START PURGE for the hold delay to purge just this zone. Once the hold delay is reached it lights green [[on]] while you keep holding, and goes dark when you let go.",
         "Hold STOP PURGE for the hold delay to stop this zone's purge. While you hold it, it lights red [[alarm]] once the stop is active, and goes dark when you let go.",
         "The state lamp on the far right changes: READY (red [[alarm]]) → PURGING (yellow [[warn]], blinking) → DONE (green [[on]]).",
         "The window opens beside its zone so the zone stays visible. You can also drag the title bar to move it.",
@@ -191,7 +192,8 @@
         "The pressure switches (three on MAIN GAS, one on the combustion blower) turn green [[on]] when normal and red [[alarm]] when abnormal.",
         "The lightning marks behind the flames appear only while igniting.",
         "A flame appears only while a flame is detected at that burner.",
-        "Each burner's gas valve (yellow) and air valve (white) turn green [[on]] when open and red [[alarm]] when closed."
+        "Each burner's gas valve (outer) and air valve (inner) turn green [[on]] when open and red [[alarm]] when closed.",
+        "Zone background: orange while active"
       ]
     },
     "alarms": {
@@ -239,7 +241,7 @@
       "body": [
         "Top left: PV, SV and MV bar gauges with their values",
         "Bottom left: AUTO/MANUAL mode button and Manual output (MV)",
-        "Right: alarm settings (HH, H, L, LL) and OUTPUT LIMIT"
+        "Right: alarm settings (HH, H, L, LL), PID (P, I, D) and OUTPUT LIMIT"
       ]
     },
     "gauges": {
@@ -300,8 +302,8 @@
     "intro": {
       "title": "Atmosphere screen at a glance",
       "body": [
-        "Monitor and operate the ADDITION BLOWER and GAS lines and the ADDITION CONTROL MOTOR VALVE.",
-        "Top left: ADDITION BLOWER/GAS / Center: control valve panel / Bottom left: auto-mode conditions / Right: generator, N2 generator, to furnace, O2 SENSOR",
+        "Monitor and operate the ADDITION BLOWER and GAS lines, the ADDITION CONTROL MOTOR VALVE and the N2 generator.",
+        "Top left: ADDITION BLOWER/GAS / Center: control valve panel / Bottom left: auto-mode conditions / Right: generator, N2 generator, to furnace / Bottom center: O2 SENSOR",
         "Without control permission, 'View only' appears next to the title and buttons and inputs are locked."
       ]
     },
@@ -311,14 +313,14 @@
         "ON/OFF inside the BLOWER box runs the blower motor; OPEN/CLOSE under the solenoid valve operates the valve.",
         "Hold a button for the hold delay (2 s by default) to operate it. A bar fills under the button while you hold.",
         "When on or open, ON/OPEN lights green [[on]]; when off or closed, OFF/CLOSE lights red [[alarm]].",
-        "The buttons send the command only while held; it stops when you let go."
+        "The buttons act only while held and stop when you let go."
       ]
     },
     "pipeLamps": {
       "title": "Pressure status",
       "body": [
         "Status lamps under the pressure control valves.",
-        "Normal shows green [[on]]; abnormal shows red [[alarm]]. The text changes with it."
+        "PRESS NORMAL shows green [[on]]; PRESS ABNORMAL shows red [[alarm]]. The text changes with it."
       ]
     },
     "motorPct": {
@@ -361,7 +363,7 @@
       "title": "AUTO · MANUAL",
       "body": [
         "The current mode lights green [[on]].",
-        "Hold the mode you want for the hold delay to switch to it; it stays after you let go.",
+        "Hold the mode you want for the hold delay (2 s by default) to switch to it; it stays after you let go. A bar fills under the button while you hold.",
         "In AUTO, the output (MV) is set automatically to reach the set value (SV)."
       ]
     },
@@ -392,6 +394,7 @@
       "title": "N2 GENERATOR",
       "body": [
         "Hold OPEN/CLOSE for the hold delay (2 s by default) to operate it. A bar fills under the button while you hold.",
+        "The buttons act only while held and stop when you let go.",
         "When open, OPEN lights green [[on]]; when closed, CLOSE lights red [[alarm]].",
         "The pressure switch and solenoid valve on the left turn green [[on]] while operating and red [[alarm]] when stopped."
       ]
@@ -451,7 +454,7 @@
       "title": "COOLING ALARM DELAY",
       "body": [
         "The alarm delay (minutes) for HIGH and LOW.",
-        "Tap a box to open the number pad. Enter 0 or more."
+        "Tap a box to open the number pad. Enter a whole number, 0 or more."
       ]
     },
     "end": {
@@ -489,7 +492,7 @@
       "title": "Auto Refresh",
       "body": [
         "While on ('Refreshing'), the last 24 hours are redrawn every 30 seconds so the chart keeps up with now.",
-        "Setting a period yourself turns it off. Press it again to turn it back on and return to the last 24 hours."
+        "Pressing 'Refreshing' or setting a period yourself turns it off. Press it again to turn it back on and return to the last 24 hours."
       ]
     },
     "memo": {
@@ -524,7 +527,7 @@
     "toggle": {
       "title": "Line on/off",
       "body": [
-        "Tap a switch to hide or show that line on the chart.",
+        "Tap a switch to hide or show that line on the chart. Tapping a name in the legend under the chart does the same.",
         "Only lines that are on go into Export Excel."
       ]
     },
@@ -539,7 +542,7 @@
       "title": "Line ranges",
       "body": [
         "The min–max used by 'view by this line's range'. Saved ranges look bright; default ranges look dim.",
-        "With control permission, tap one to change the min and max, or press [Use Default]. Changes reach the other PCs too."
+        "With control permission, tap one to change the min and max (whole numbers), or press [Use Default]. Changes reach the other PCs too."
       ]
     },
     "end": {
@@ -556,7 +559,7 @@
       "body": [
         "Lays out the equipment alarms as tiles and shows active alarms in red.",
         "Top: page buttons, active count / Below: alarm tiles (100 per page) / Right of the title: ALARM RESET, HORN STOP",
-        "Without control permission the buttons are locked. You can still tap a tile to view its description and files."
+        "Without control permission, ALARM RESET, HORN STOP and editing descriptions and files are locked. You can still change pages and tap a tile to view its description and files."
       ]
     },
     "pager": {
@@ -615,7 +618,6 @@
       "title": "Good to know",
       "body": [
         "To see only the alarms active right now, use the Active Alarms screen; to search past alarms by period, use the Alarm History screen.",
-        "The hold delay can be changed on the Engineering screen and applies to every hold button.",
         "You can reopen this guide any time with the ? button at the top right."
       ]
     }
@@ -763,7 +765,7 @@
       "body": [
         "Description says what the tag is; it is kept as it was when the value was sent. Records from before descriptions existed, and tags without one, show '—'.",
         "Result shows OK in green [[on]] and Failed in red [[alarm]]. Old records from before results were kept show '—'.",
-        "Failed records also show a Failure Reason (Connection failed, Timed out, Server error, Write rejected, No response).",
+        "Failed records also show a Failure Reason.",
         "Tap a column title to sort by it. Each page has 20 rows; use the buttons under the table to change page."
       ]
     },
@@ -777,7 +779,8 @@
     "end": {
       "title": "Good to know",
       "body": [
-        "A button released before the hold delay is up sends no value, so it is not logged.",
+        "A button released before the hold delay is up did not act, so it is not logged.",
+        "For buttons that are on only while held (ALARM RESET etc.), only the press is logged, not the release.",
         "Changes to Operation Settings on the Engineering screen (hold delay, login time limit) are not logged here.",
         "You can reopen this guide any time with the ? button at the top right."
       ]
@@ -795,7 +798,7 @@
     "autoTime": {
       "title": "Drive Auto-Run TIME Settings",
       "body": [
-        "Rows 1–4 are the charge side and rows 5–8 the discharge side auto-run times. Tap a box to open the number pad; the value (seconds) is applied right away.",
+        "Rows 1–3 are the charge side and rows 5–7 the discharge side auto-run times (rows 4 and 8 are empty). Tap a box to open the number pad; the value (seconds) is applied right away.",
         "Input ranges — align (delay) TIME 0–600, product detect clear TIME 0–600, SIDE CONVEYOR forward TIME 15–50. Values outside the range cannot be entered."
       ]
     },

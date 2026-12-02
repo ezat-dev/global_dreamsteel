@@ -18,7 +18,7 @@
 // 권한 편집 UI도 이 표시를 보고 2단계/3단계를 그린다.
 //
 // lockScreen: false면 제어 권한이 없어도 화면 전체를 잠그지 않는다(ScadaLayout의 fieldset).
-// 화면 대부분이 조회이고 일부만 "제어"인 화면에 쓴다 — 트렌드가 그렇다. 조회·자동갱신·
+// 화면 대부분이 조회이고 일부만 "제어"인 화면에 쓴다 — 트렌드·알람화면이 그렇다. 조회·자동갱신·
 // 선 토글·메모·내려받기는 조회 권한으로 되고, y축 범위 수정만 제어 권한이 있어야 한다.
 // 그 일부는 화면이 canControl로 직접 막는다. 적지 않으면 지금처럼 화면 전체를 잠근다.
 //
@@ -47,7 +47,14 @@ const SCADA_MENU = [
     key: 'trend', label: '트렌드', title: '트렌드', path: '/trend',
     authField: 'authTrend', control: true, defaultAuth: AUTH_VIEW, lockScreen: false,
   },
-  { key: 'alarm', label: '알람화면', title: '알람화면', path: '/alarm', authField: 'authAlarm', control: true },
+  /* lockScreen: false — 2026-12-02 사용자 지정. 화면을 잠그면 장 넘김(‹ 1 2 ›)까지 막혀 조회 권한은
+     첫 장(알람 100개)만 보였다. 이 화면의 "제어"는 둘뿐이고 둘 다 따로 막혀 있다:
+       ALARM RESET / HORN STOP — 머리줄(잠금 밖)에서 canControl('alarm')로
+       설명·파일 고치기       — AlarmDetailModal의 canEdit으로 */
+  {
+    key: 'alarm', label: '알람화면', title: '알람화면', path: '/alarm',
+    authField: 'authAlarm', control: true, lockScreen: false,
+  },
   /* 지금 떠 있는 경보만 — 왼쪽 경보이력(발생), 오른쪽 알람화면(램프 켜짐). 보기 전용이라
      control이 없다(없음/조회 두 단계). 기본은 조회 — DB의 auth_alarm_now DEFAULT 1과 맞춘다. */
   {

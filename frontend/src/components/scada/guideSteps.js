@@ -55,12 +55,15 @@ const GUIDE_STEPS = {
     { id: 'opPanel', target: '.dr-top > .dr-panel:first-child, .dr-top > .dr-panel:last-child', split: true },
     { id: 'alarmSw', target: '.dr-alarm-sw' },
     { id: 'cond', target: '.dr-top > .dr-cond' },
-    { id: 'drivePanel', target: '.dr-drive' },
+    // 구동 박스 셋 + 쿨링챔버 순환 팬 아래 ON/OFF(같은 방식, 12/02 설명 추가) — 떨어져 있어 따로 짚는다
+    { id: 'drivePanel', target: '.dr-drive, .dr-fan-btns', split: true },
     { id: 'zones', target: '.dr-zone' },
     { id: 'facilityOff', target: '.dr-note:has(.dr-note-lamp)' },
     { id: 'stage', target: '.dr-stage' },
     { id: 'alarms', target: '.dr-alarm' },
-    { id: 'boards', target: '.dr-board' },
+    /* 넓은 화면(1700px 넘음)에선 입구 판 | 최근 경보 | 출구 판 순서라, 한 상자로 묶으면 가운데
+       경보 표까지 들어간다 — 따로 짚는다 */
+    { id: 'boards', target: '.dr-board', split: true },
     { id: 'end' },
   ],
   combustion: [
@@ -70,7 +73,9 @@ const GUIDE_STEPS = {
     { id: 'pipeLamps', target: '.cb-pipe-label' },
     { id: 'blower', target: '.cb-dev--blower > *' },
     { id: 'zones', target: '.cb-zone-title, .cb-val-row' },
-    { id: 'per', target: '.cb-per--top' },
+    /* 위·아래 % 줄과 그 바깥 '버너 제어 순서' 칸 — 설명이 넷 다 말해서 넷 다 짚는다.
+       위 줄과 아래 줄 사이에 존 그림이 있어 한 상자로 묶으면 그림 전체가 들어간다 — 따로 짚는다 */
+    { id: 'per', target: '.cb-per, .cb-next', split: true },
     { id: 'zoneBurn', target: '.cb-zonebar .cb-onoff' },
     { id: 'zoneModal', target: '.cb-zonebar .cb-plate--btn' },
     // 개별연소 창 안 — 1ZONE 창을 열어 짚는다(버너 위 줄·아래 줄 / 존 PURGE 시작·정지 줄)
