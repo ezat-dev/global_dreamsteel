@@ -283,6 +283,14 @@
   touch-action: none;
 }
 
+/* ADDITION 블로워·가스는 칸 폭을 170 → 150으로 줄였다(2026-12-02, 오른쪽 컨트롤 모터 % 칸 자리).
+   80 두 개 + 간격 8 = 168이라 들어가지 않아 70으로 줄인다. CLOSE(5자)가 17px 글씨(1400px 이하)에서
+   약 65px이라 70에 들어간다. 발생기·상자 안 ON/OFF는 그대로 80이다. */
+.at-openclose.at-dev--blower button,
+.at-openclose.at-dev--gas button {
+  min-width: 70px;
+}
+
 .at-openclose button:hover {
   filter: brightness(.97);
 }
@@ -354,6 +362,25 @@
   font-weight: 700;
   font-style: normal;
   color: #101010;
+}
+
+/* ===== 컨트롤 모터 % ===================================================
+   검은 표시칸은 위 .at-val을 같이 붙여 쓴다. 모터 그림(x583~633) 아래 좁은 자리라 글씨를 줄이고,
+   왼쪽 OPEN/CLOSE 오른끝(570)에 닿지 않게 폭을 고정한다 — "100%"가 들어가는 폭 58 → x579~637.
+   JSX의 left는 모터 가운데 x라 여기서 가운데 맞춤을 한다. */
+.at-motor-pct {
+  transform: translateX(-50%);
+  width: 58px;
+  padding: 3px 4px;
+  font-size: 16px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.at-motor-pct em {
+  margin-left: 1px;
+  font-size: 13px;
+  font-style: normal;
 }
 
 /* ===== ADDITION CONTROL MOTOR VALVE ====================================== */
@@ -879,6 +906,17 @@
      (아래는 비어 있다: 블로워는 가스 이름판 y168까지, 가스는 조건판 y460까지). */
   .at-overlay > .at-plate--gen + .at-openclose {
     margin-top: -14px;
+  }
+
+  /* 컨트롤 모터 % — 옆 OPEN/CLOSE가 커진 만큼 같이 키운다(그대로면 버튼 키의 2/3라 줄이 안 맞고
+     글씨가 화면에서 10px 남짓이 된다). 폭 58은 그대로 두어 왼쪽 CLOSE와의 틈을 지킨다 — "100%"가 약 50px. */
+  .at-motor-pct {
+    padding: 8px 3px;
+    font-size: 20px;
+  }
+
+  .at-motor-pct em {
+    font-size: 15px;
   }
 
   /* 블로워 상자 안 ON/OFF(y70) — 예전 OPEN/CLOSE 자리라 그때처럼 위로 당겨 상자 안 가운데에 둔다 */

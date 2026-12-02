@@ -106,6 +106,8 @@ const GUIDE_STEPS = {
     },
     /* 압력 램프 둘(위·아래)은 한 상자로 묶으면 그 사이의 가스 OPEN 버튼까지 덮는다 — 따로 짚는다 */
     { id: 'pipeLamps', target: '.at-pipe-label', split: true },
+    // 컨트롤 모터 % — 위(공기)·아래(가스) 사이에 다른 부품이 있어 모터 그림과 % 칸을 줄마다 따로 짚는다
+    { id: 'motorPct', target: '.blowe-motor, .gas-motor, .at-motor-pct', split: true },
     // 그림 속 부속 — 블로워·압력 조절밸브·솔레노이드 밸브·컨트롤 밸브·경광등. 흩어져 있어 따로 짚는다
     {
       id: 'fittings',

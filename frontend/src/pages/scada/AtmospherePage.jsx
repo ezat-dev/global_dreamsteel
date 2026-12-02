@@ -71,7 +71,9 @@ const DEVICE_PANELS = [
     plate: { left: 4, top: 8, width: 220 },
     /* OPEN/CLOSE는 솔밸브(blowe-sol, 가운데 x 495) 바로 아래 — 2026-11-18 사용자 지정.
        예전엔 제목판 아래(left 16)였고, 이 자리에 있던 SOL 열림/닫힘 램프는 뺐다. */
-    state: { left: 495 - 85, top: 82, width: 170 },
+    /* 폭 170 → 150(2026-12-02 사용자 허락) — 오른쪽 컨트롤 모터 아래 % 칸(MOTOR_PCT, x608 가운데)
+       자리를 내느라 줄였다. 가운데 495는 그대로라 오른끝이 580 → 570. 버튼 폭은 CSS의 .at-dev--blower */
+    state: { left: 495 - 75, top: 82, width: 150 },
     /* 상자 안 ON/OFF — 오른쪽 모터(블로워)용, 2026-11-18 사용자 지정. 동작은 OPEN/CLOSE와 같다.
        자리는 예전 OPEN/CLOSE가 있던 곳이다(상자 x1~260 / y18~111, 모터 그림 왼쪽). */
     boxState: { left: 16, top: 70, width: 170 },
@@ -88,7 +90,8 @@ const DEVICE_PANELS = [
     key: 'gas', tone: 'gas',   // ADDITION GAS
     plate: { left: 4, top: 168, width: 178 },
     // OPEN/CLOSE는 솔밸브(gas-sol, 가운데 x 407) 바로 아래 — 위 블로워와 같은 사정
-    state: { left: 407 - 85, top: 244, width: 170 },
+    // 폭은 위 블로워와 같이 150 — 자리는 남지만 위아래 버튼 모양을 맞춘다
+    state: { left: 407 - 75, top: 244, width: 150 },
     onCmd: 'add_gas_open_cmd',    // M322 / 램프 M622 — 1이면 초록
     offCmd: 'add_gas_close_cmd',  // M323 / 램프 M623 — 0이면 빨강
     momentary: true,   // 2026-12-01 사용자 지정 — 위 블로워와 같이 모멘터리
@@ -139,6 +142,16 @@ const DEVICE_PANELS = [
 const PIPE_LABELS = [
   { key: 'bPre', cx: 368, top: 82, tag: 'add_blowe_pressure_abnormal_lamp', kind: 'press' },
   { key: 'gPre', cx: 266, top: 244, tag: 'add_gas_pressure_abnormal_lamp', kind: 'press' },
+];
+
+/* 컨트롤 모터 두 대(blowe-motor / gas-motor) 아래의 % 표시칸 — 2026-12-02 사용자 요청. 표시 전용.
+     모터 그림 x 583~633 → 가운데 608. top은 같은 줄의 OPEN/CLOSE(82 / 244)와 맞췄다
+     (모터 아래끝 68.4 / 237.4 바로 밑).
+   태그는 모터마다 따로 두고 주소는 임시로 M300이다 — 현장에서 DB address만 바꾼다
+   (sql/atmos_control_motor_pct_tags_261202.sql). */
+const MOTOR_PCT = [
+  { key: 'air', cx: 608, top: 82, tag: 'add_air_control_motor_pct' },
+  { key: 'gas', cx: 608, top: 244, tag: 'add_gas_control_motor_pct' },
 ];
 
 /* 로(obj-4, y 600~742)로 내려가는 관 끝에 붙는 이름판.
@@ -624,6 +637,19 @@ export default function AtmospherePage() {
                 </span>
               );
             })}
+
+            {/* 컨트롤 모터 % — 표시 전용. 가운데 맞춤은 CSS(.at-motor-pct)가 한다(위 배관 라벨과 같은 이유) */}
+            {MOTOR_PCT.map((m) => (
+              <span
+                key={m.key}
+                className="at-val at-motor-pct"
+                data-tag={m.tag}
+                title={t('motorPctTip', { name: t(`motorPct.${m.key}`), tag: m.tag })}
+                style={{ left: m.cx, top: m.top }}
+              >
+                {o2Text(m.tag)}<em>%</em>
+              </span>
+            ))}
 
             <span className="at-plate at-plate--furnace" style={FURNACE_PLATE}>
               {t('furnace')}

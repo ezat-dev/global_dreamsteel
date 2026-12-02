@@ -321,6 +321,13 @@
         "Normal shows green [[on]]; abnormal shows red [[alarm]]. The text changes with it."
       ]
     },
+    "motorPct": {
+      "title": "Control motor %",
+      "body": [
+        "Shows a value in % under each of the two control motors to the right of the solenoid valves (top: BLOWER, bottom: GAS).",
+        "Display only — tapping it changes nothing."
+      ]
+    },
     "fittings": {
       "title": "Equipment drawing",
       "body": [
