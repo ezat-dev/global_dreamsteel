@@ -122,7 +122,8 @@ const GUIDE_STEPS = {
     { id: 'valveValues', target: '.at-valve-boxes > .at-box:first-child' },
     { id: 'pid', target: '.at-valve-boxes > .at-box:last-child' },
     { id: 'refTemp', target: '.at-reftemp' },
-    { id: 'mode', target: '.at-mode' },
+    // 자동/수동 버튼과 MANUAL MV는 한 상자(.at-foot)의 왼쪽·오른쪽이다(2026-12-07) — 단계는 따로 짚는다
+    { id: 'mode', target: '.at-mode-btn' },
     { id: 'manualMv', target: '.at-manual' },
     { id: 'cond', target: '.at-cond' },
     /* 발생기와 질소발생기는 이름판 모양(.at-plate--gen)이 같아서 at-dev--<key>로 가른다 */

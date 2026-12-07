@@ -78,9 +78,9 @@ const DEVICE_PANELS = [
        자리는 예전 OPEN/CLOSE가 있던 곳이다(상자 x1~260 / y18~111, 모터 그림 왼쪽). */
     boxState: { left: 16, top: 70, width: 170 },
     boxOnCmd: 'add_air_blower_on_cmd',    // M312 / 램프 M612 — 1이면 초록
-    boxOffCmd: 'add_air_blower_off_cmd',  // M313 / 램프 M613 — 0이면 빨강
+    boxOffCmd: 'add_air_blower_off_cmd',  // M313 / 램프 M613 — 1이면 빨강
     onCmd: 'add_air_open_cmd',    // M324 / 램프 M624 — 1이면 초록
-    offCmd: 'add_air_close_cmd',  // M325 / 램프 M625 — 0이면 빨강
+    offCmd: 'add_air_close_cmd',  // M325 / 램프 M625 — 1이면 빨강
     /* 2026-12-01 사용자 지정 — 블로워의 두 쌍(ON/OFF, OPEN/CLOSE)은 모멘터리다.
        누름 시간을 채우면 누른 태그에만 1, 떼면 그 태그에 0. 반대쪽 태그는 건드리지 않는다.
        아래 GAS OPEN/CLOSE와 질소발생기 OPEN/CLOSE(12/02 사용자 지정)도 같다. */
@@ -93,21 +93,15 @@ const DEVICE_PANELS = [
     // 폭은 위 블로워와 같이 150 — 자리는 남지만 위아래 버튼 모양을 맞춘다
     state: { left: 407 - 75, top: 244, width: 150 },
     onCmd: 'add_gas_open_cmd',    // M322 / 램프 M622 — 1이면 초록
-    offCmd: 'add_gas_close_cmd',  // M323 / 램프 M623 — 0이면 빨강
+    offCmd: 'add_gas_close_cmd',  // M323 / 램프 M623 — 1이면 빨강
     momentary: true,   // 2026-12-01 사용자 지정 — 위 블로워와 같이 모멘터리
   },
   {
-    /* 발생기는 램프 태그만 있고 명령 태그가 없어서 누를 수 없는 표시 전용이다.
-       누르는 버튼으로 만들려면 gen_gas_open_cmd / gen_gas_close_cmd가 필요하고,
-       그러면 위 둘처럼 onCmd/offCmd로 옮기면 된다.
-
-       두 칸의 규칙이 서로 다르다 — OPEN은 0일 때 초록, CLOSE는 1일 때 빨강이다. */
+    /* 발생기 — 이름판만 있다. OPEN/CLOSE 표시 램프(generator_open_lamp / generator_close_lamp)는
+       2026-12-07 사용자 요청으로 뺐다(DB 행도 삭제). state가 없으면 그 칸을 그리지 않는다. */
     key: 'gen', tone: 'gen',   // 발 생 기
     /* x는 2026-11-26 상자와 같이 +45 옮긴 값이다(원래 1500 / 1495, atmosphereOverview.css 질소발생기 주석) */
     plate: { left: 1545, top: 100, width: 172 },
-    state: { left: 1540, top: 158, width: 182 },
-    openTag: 'generator_open_lamp',
-    closeTag: 'generator_close_lamp',
   },
   {
     /* 질소발생기 — 2026-11-18 사용자 요청. 위 발생기를 그대로 240px 내린 자리다
@@ -120,7 +114,7 @@ const DEVICE_PANELS = [
     plate: { left: 1545, top: 100 + 240, width: 172, letterSpacing: 2 },
     state: { left: 1540, top: 158 + 240, width: 182 },
     onCmd: 'n2_gen_open_cmd',    // M328 / 램프 M628 — 1이면 초록
-    offCmd: 'n2_gen_close_cmd',  // M329 / 램프 M629 — 0이면 빨강
+    offCmd: 'n2_gen_close_cmd',  // M329 / 램프 M629 — 1이면 빨강
     momentary: true,   // 2026-12-02 사용자 지정 — 래치였던 것을 위 블로워·가스와 같이 모멘터리로
   },
 ];
@@ -131,27 +125,28 @@ const DEVICE_PANELS = [
    두 그림은 원본 작화와 맞바꿔 그렸다(atmosphereOverview.css의 .blowe-pre 주석) —
    가운데를 그대로 두었으므로 이 값은 그때 바꾸지 않았다. */
 /* 넷 다 켜지고 꺼지는 램프가 아니라 늘 빨강 아니면 초록이고, 글씨도 값에 따라 바뀐다.
-   연소화면 배관 램프와 같은 규칙이다(11/03 사용자 지정):
-     1 → 초록  압력 정상 / SOL열림
-     0 → 빨강  압력 이상 / SOL닫힘
+   초록이 되는 값은 greenWhen이다(없으면 1). 압력 램프 둘은 2026-12-07 사용자 지정으로 뒤집었다:
+     0 → 초록  압력 정상
+     1 → 빨강  압력 이상
+   (그 전에는 연소화면 배관 램프처럼 1이 초록이었다 — 11/03.)
    값을 못 읽으면 점선(모름)에 '압력' / 'SOL'만 쓴다. 글씨는 atmosphere.json의 pipe.<kind>.
-   태그 이름(…_abnormal / …_close)은 뜻과 반대다(1이 정상·열림) — 이름이 아니라 위 규칙을 따른다.
+   그림 속 압력 스위치(atmosphereArtTags의 blowe-pre / gas-pre)도 같은 날 같이 뒤집었다.
 
    SOL 열림/닫힘 둘(add_blowe_sol_close_lamp, add_gas_sol_close_lamp)은 2026-11-18 사용자
    지정으로 뺐다 — 그 자리(솔밸브 아래)에 ADDITION BLOWER·GAS의 OPEN/CLOSE가 들어갔다. */
 const PIPE_LABELS = [
-  { key: 'bPre', cx: 368, top: 82, tag: 'add_blowe_pressure_abnormal_lamp', kind: 'press' },
-  { key: 'gPre', cx: 266, top: 244, tag: 'add_gas_pressure_abnormal_lamp', kind: 'press' },
+  { key: 'bPre', cx: 368, top: 82, tag: 'add_blowe_pressure_abnormal_lamp', kind: 'press', greenWhen: TAG_OFF },
+  { key: 'gPre', cx: 266, top: 244, tag: 'add_gas_pressure_abnormal_lamp', kind: 'press', greenWhen: TAG_OFF },
 ];
 
 /* 컨트롤 모터 두 대(blowe-motor / gas-motor) 아래의 % 표시칸 — 2026-12-02 사용자 요청. 표시 전용.
      모터 그림 x 583~633 → 가운데 608. top은 같은 줄의 OPEN/CLOSE(82 / 244)와 맞췄다
      (모터 아래끝 68.4 / 237.4 바로 밑).
-   태그는 모터마다 따로 두고 주소는 임시로 M300이다 — 현장에서 DB address만 바꾼다
-   (sql/atmos_control_motor_pct_tags_261202.sql). */
+   태그는 모터마다 따로 둔다. 처음엔 임시 M300이었고(sql/atmos_control_motor_pct_tags_261202.sql)
+   2026-12-07 사용자가 실주소를 주었다 — DB address만 바꿨다. */
 const MOTOR_PCT = [
-  { key: 'air', cx: 608, top: 82, tag: 'add_air_control_motor_pct' },
-  { key: 'gas', cx: 608, top: 244, tag: 'add_gas_control_motor_pct' },
+  { key: 'air', cx: 608, top: 82, tag: 'add_air_control_motor_pct' },   // R809
+  { key: 'gas', cx: 608, top: 244, tag: 'add_gas_control_motor_pct' },  // R801
 ];
 
 /* 로(obj-4, y 600~742)로 내려가는 관 끝에 붙는 이름판.
@@ -175,6 +170,14 @@ const O2_ROWS = [
    DB에 만든 행의 id와 반드시 같아야 한다. 틀리면 오류가 아니라 태그 0개 응답으로
    조용히 실패하니, 값이 '---'로 나오면 여기를 먼저 본다. */
 const AT_FOLDER_ID = 10;
+
+/* ADDITION CONTROL MOTOR VALVE 자동/수동 모드 — 2026-12-07 사용자 지정.
+   예전엔 자동모드·수동모드 두 칸(add_valve_auto_cmd / add_valve_manual_cmd)이었는데
+   토글 버튼 하나로 합쳤다.
+     add_valve_mode_cmd       M337  누름 시간을 채우면 지금 값의 반대(0→1, 1→0)를 쓴다
+     add_valve_mode_cmd_lamp  M637  1 → 수동모드(빨강), 0 → 자동모드(초록)
+   램프 이름은 lampOf 규칙(명령 + '_lamp')을 따른다. */
+const VALVE_MODE_CMD = 'add_valve_mode_cmd';
 
 /* 자동모드 전환 조건 — 순서와 문구는 현장 HMI 화면 그대로.
 
@@ -229,11 +232,12 @@ export default function AtmospherePage() {
 
   /** 압력계·솔밸브 아래 램프 — 이름 자체가 상태값이라(_cmd가 없다) 값을 바로 읽는다.
       늘 초록 아니면 빨강이고, 못 읽을 때만 점선이다. */
-  /** 배관 상태 램프 — 1이면 초록·on 글씨, 0이면 빨강·off 글씨, 못 읽으면 점선·unknown 글씨 */
+  /** 배관 상태 램프 — greenWhen(기본 1)이면 초록·on 글씨, 반대 값이면 빨강·off 글씨,
+      못 읽으면 점선·unknown 글씨 */
   const pipeState = (l) => {
     const st = tagState(tagValues?.[l.tag]);
     if (st === TAG_UNKNOWN) return { cls: ' is-unknown', text: t(`pipe.${l.kind}.unknown`) };
-    return st === TAG_ON
+    return st === (l.greenWhen ?? TAG_ON)
       ? { cls: ' is-on', text: t(`pipe.${l.kind}.on`) }
       : { cls: ' is-alarm', text: t(`pipe.${l.kind}.off`) };
   };
@@ -248,11 +252,13 @@ export default function AtmospherePage() {
      tagValues 아래에 두어야 한다 — 위에 두면 선언 전에 읽어서(TDZ) 렌더가 통째로 죽는다. */
   /* 질소발생기 압력 스위치·솔밸브(zeroRed)는 0일 때 빨강, 못 읽으면 회색.
      왼쪽 위 압력·솔 넷과 블로워(offRed)는 0이거나 못 읽으면 빨강(연소화면과 같은 규칙). */
+  /* 초록이 되는 값은 greenWhen(없으면 1). 압력 스위치 셋은 0이 초록이다(2026-12-07 사용자 지정) —
+     그때 zeroRed·offRed의 '0'은 '초록이 아닌 값'(1)으로 읽는다. */
   const fittingClasses = Object.entries(FITTING_TAGS)
     .map(([cls, fitting]) => {
       const st = tagState(tagValues?.[fitting.tag]);
-      if (st === TAG_ON) return ` ${fittingOnClass(cls)}`;
-      if (fitting.offRed || (st === TAG_OFF && fitting.zeroRed)) return ` ${fittingAlarmClass(cls)}`;
+      if (st === (fitting.greenWhen ?? TAG_ON)) return ` ${fittingOnClass(cls)}`;
+      if (fitting.offRed || (st !== TAG_UNKNOWN && fitting.zeroRed)) return ` ${fittingAlarmClass(cls)}`;
       return ` ${fittingOffClass(cls)}`;
     })
     .join('')
@@ -274,14 +280,6 @@ export default function AtmospherePage() {
     return { ...c, lamp };
   });
 
-  /** 발생기 OPEN/CLOSE — 명령 태그가 없는 표시 램프라 값을 바로 읽는다.
-      켜지는 값이 두 칸에서 다르다(OPEN은 0, CLOSE는 1). 못 읽으면 점선. */
-  const genLampClass = (tag, litWhen, onClassName) => {
-    const st = tagState(tagValues?.[tag]);
-    if (st === TAG_UNKNOWN) return ' is-unknown';
-    return st === litWhen ? onClassName : '';
-  };
-
   /* 발생기 위 경광등 — 0이면 초록(정상), 1이면 그림 그대로 빨강, 못 읽으면 회색.
      밸브·모터와 달리 1일 때 아무것도 안 건다 — 원래 빨간 경광등이라 그게 맞다. */
   /* 주배관 위 컨트롤 밸브 — 1일 때만 돈다. 0이거나 못 읽으면 선다(롤러·팬과 같은 규칙).
@@ -297,9 +295,10 @@ export default function AtmospherePage() {
   }).join('');
 
   /* ── ADDITION 블로워·가스 OPEN/CLOSE ───────────────────────────────────
-     두 방식이 섞여 있다.
-     · 래치(밸브 자동/수동): holdMs를 채우면 누른 쪽 태그에 1,
-       반대쪽 태그에 0을 주고 그대로 남는다. 떼는 것은 아무 값도 보내지 않는다.
+     세 방식이 있다.
+     · 래치(지금은 쓰는 버튼 없음 — 밸브 자동/수동이 쓰다가 12/07 토글로 바뀜): holdMs를 채우면
+       누른 쪽 태그에 1, 반대쪽 태그에 0을 주고 그대로 남는다. 떼는 것은 아무 값도 보내지 않는다.
+     · 토글(밸브 자동/수동, handleTogglePress): holdMs를 채우면 지금 값의 반대를 보내고 그대로 남는다.
      · 모멘터리(블로워 ON/OFF·OPEN/CLOSE, 가스 OPEN/CLOSE — 12/01, 질소발생기 OPEN/CLOSE — 12/02
        사용자 지정): holdMs를 채우면 누른
        태그에만 1, 떼면 그 태그에 0. 반대쪽 태그는 건드리지 않는다 — 연소화면 버튼과 같다. */
@@ -363,6 +362,33 @@ export default function AtmospherePage() {
     }, holdMs);
   };
 
+  /* 토글 누름 — 밸브 자동/수동 모드 버튼(VALVE_MODE_CMD, 2026-12-07 사용자 지정).
+     holdMs를 채우면 그 태그의 지금 값의 반대(0이면 1, 1이면 0)를 보내고 그대로 남는다.
+     떼는 것은 아무 값도 보내지 않는다(handleRelease가 타이머만 거둔다 — momentaryArmedRef가 false).
+
+     보낼 값은 누르는 순간의 값으로 정한다 — 타이머 안에서 다시 읽으면 손이 떠난 뒤
+     폴링으로 바뀐 값을 뒤집게 된다(구동화면 설비 OFF 버튼과 같은 처리).
+     지금 값을 못 읽으면 무엇을 보낼지 정할 수 없으므로 누름 자체를 시작하지 않는다. */
+  const handleTogglePress = (tag) => {
+    if (heldRef.current) return;
+    const st = tagState(tagValues?.[tag]);
+    if (st === TAG_UNKNOWN) return;
+    const next = st === TAG_ON ? 0 : 1;
+
+    heldRef.current = tag;
+    momentaryArmedRef.current = false;
+    setHeldTag(tag);
+    setArmedTag('');
+    setWriteError('');
+
+    holdTimerRef.current = setTimeout(() => {
+      holdTimerRef.current = null;
+      setArmedTag(tag);
+      writeTag(AT_FOLDER_ID, tag, next)
+        .catch((e) => setWriteError(`${tag} — ${e.message}`));
+    }, holdMs);
+  };
+
   /* 시간을 채우기 전에 떼면 예약된 쓰기를 취소하는 것이 전부다.
      래치는 채운 뒤에 떼도 할 일이 없고, 모멘터리는 채운 뒤에 떼면 그 태그에 0을 보낸다. */
   const handleRelease = () => {
@@ -413,12 +439,10 @@ export default function AtmospherePage() {
        momentary면 other는 쓰지 않는다(이쪽만 1 → 떼면 0). */
     [
       { cmd: onCmd, other: offCmd, text: onText, onClassName: ' is-on' },
-      /* 끄는 쪽만 켜지는 값이 반대다 — 램프가 0일 때 빨강이고 1이면 회색이다.
-         PLC가 그렇게 주는 것이라 화면에서 맞춘다(연소화면 MAIN GAS CLOSE와 같다). */
-      {
-        cmd: offCmd, other: onCmd, text: offText,
-        onClassName: ' is-alarm', litWhen: TAG_OFF,
-      },
+      /* 끄는 쪽 — 램프가 1일 때 빨강, 0이면 회색. 예전엔 0일 때 빨강이었는데(연소화면 MAIN GAS
+         CLOSE와 같은 규칙) 2026-12-07 사용자 지정으로 켜는 쪽처럼 1에서 켜지게 바꿨다.
+         블로워 ON/OFF·OPEN/CLOSE, 가스 OPEN/CLOSE, 질소발생기 OPEN/CLOSE 여덟 버튼이 이 줄을 같이 쓴다. */
+      { cmd: offCmd, other: onCmd, text: offText, onClassName: ' is-alarm' },
     ].map((b) => {
       const pressId = `${b.cmd}:${b.text}`;
       return (
@@ -427,7 +451,7 @@ export default function AtmospherePage() {
         <button
           type="button"
           key={b.cmd}
-          /* litWhen이 없으면(켜는 쪽) lampClassOf의 기본값인 TAG_ON이 쓰인다. */
+          /* 켜는 쪽·끄는 쪽 둘 다 lampClassOf의 기본값(TAG_ON) — 램프가 1일 때 켜진다. */
           className={`hmi-lampbox${lampClassOf(tagValues, b.cmd, b.onClassName, b.litWhen)}`
             + (heldTag === pressId ? ' is-held' : '')
             + (armedTag === pressId ? ' is-armed' : '')}
@@ -449,7 +473,7 @@ export default function AtmospherePage() {
     })
   );
 
-  /* ADDITION CONTROL MOTOR VALVE — 자동/수동 두 칸만 명령 태그(add_valve_*_cmd)이고
+  /* ADDITION CONTROL MOTOR VALVE — 자동/수동 모드 버튼만 명령 태그(VALVE_MODE_CMD)이고
      나머지는 여기 있는 값 태그다. 쓰는 칸도 읽는 태그와 같은 이름을 쓴다
      (온도제어의 SV처럼 표시용·입력용이 갈리지 않는다). */
   const VALVE_TAGS = {
@@ -588,28 +612,11 @@ export default function AtmospherePage() {
                 <span className={`at-plate at-plate--${d.tone} at-dev--${d.key}`} style={d.plate}>
                   {t(`device.${d.label ?? d.key}`)}
                 </span>
-                <span className={`at-openclose at-dev--${d.key}`} style={d.state}>
-                  {d.onCmd ? (
-                    cmdButtons(d.onCmd, d.offCmd, 'OPEN', 'CLOSE', d.momentary)
-                  ) : (
-                    <>
-                      <em
-                        className={`hmi-lampbox${genLampClass(d.openTag, TAG_OFF, ' is-on')}`}
-                        data-tag={d.openTag}
-                        title={t('genOpenTip', { tag: d.openTag })}
-                      >
-                        OPEN
-                      </em>
-                      <em
-                        className={`hmi-lampbox${genLampClass(d.closeTag, TAG_ON, ' is-alarm')}`}
-                        data-tag={d.closeTag}
-                        title={t('genCloseTip', { tag: d.closeTag })}
-                      >
-                        CLOSE
-                      </em>
-                    </>
-                  )}
-                </span>
+                {d.state && (
+                  <span className={`at-openclose at-dev--${d.key}`} style={d.state}>
+                    {cmdButtons(d.onCmd, d.offCmd, 'OPEN', 'CLOSE', d.momentary)}
+                  </span>
+                )}
                 {/* 상자 안 ON/OFF — 위 OPEN/CLOSE와 같은 동작, 태그만 다르다(블로워만, DEVICE_PANELS의 boxState) */}
                 {d.boxState && (
                   <span className="at-openclose at-openclose--box" style={d.boxState}>
@@ -627,7 +634,13 @@ export default function AtmospherePage() {
                   className={`at-pipe-label hmi-lampbox${ps.cls}`}
                   key={l.key}
                   data-tag={l.tag}
-                  title={t('pipeTip', { tag: l.tag, on: t(`pipe.${l.kind}.on`), off: t(`pipe.${l.kind}.off`) })}
+                  title={t('pipeTip', {
+                    tag: l.tag,
+                    on: t(`pipe.${l.kind}.on`),
+                    off: t(`pipe.${l.kind}.off`),
+                    g: l.greenWhen === TAG_OFF ? 0 : 1,
+                    r: l.greenWhen === TAG_OFF ? 1 : 0,
+                  })}
                   /* 가운데 맞춤(translateX(-50%))은 CSS(.at-pipe-label)가 한다 —
                      인라인 transform으로 두면 좁은 화면에서 판을 키우는 규칙이 먹지 않는다
                      (인라인이 스타일시트를 이긴다). */
@@ -678,15 +691,16 @@ export default function AtmospherePage() {
             ))}
 
             <div className="at-slot at-slot--valve" style={SLOTS.valve}>
-              {/* 자동/수동 모드는 위 OPEN/CLOSE와 같은 래치 버튼이라 누름 처리를
-                  그대로 넘긴다(handlePress). 나머지 칸은 VALVE_TAGS의 값 태그를 읽고 쓴다. */}
+              {/* 자동/수동 모드는 토글 버튼 하나다(handleTogglePress — 지금 값의 반대를 보낸다).
+                  나머지 칸은 VALVE_TAGS의 값 태그를 읽고 쓴다. */}
               <AtmosValvePanel
                 data={valve}
                 tags={VALVE_TAGS}
                 lampTag={VALVE_LAMP}
+                modeCmd={VALVE_MODE_CMD}
                 onChange={handleValveChange}
                 values={tagValues}
-                onPress={handlePress}
+                onPress={handleTogglePress}
                 heldTag={heldTag}
                 armedTag={armedTag}
                 holdMs={holdMs}

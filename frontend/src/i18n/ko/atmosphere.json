@@ -24,13 +24,11 @@
   },
   "openCloseTip": "{{sec}}초 누르면 {{other}}=0, {{cmd}}=1 / 램프 {{lamp}}",
   "momentaryTip": "{{sec}}초 누르면 {{cmd}}=1, 떼면 0 / 램프 {{lamp}}",
-  "genOpenTip": "발생기 OPEN — 읽기 전용 / {{tag}} — 0이면 초록",
-  "genCloseTip": "발생기 CLOSE — 읽기 전용 / {{tag}} — 1이면 빨강",
   "pipe": {
     "press": { "on": "압력 정상", "off": "압력 이상", "unknown": "압력" },
     "sol": { "on": "SOL열림", "off": "SOL닫힘", "unknown": "SOL" }
   },
-  "pipeTip": "{{tag}} — 읽기 전용 / 1이면 초록 {{on}}, 0이면 빨강 {{off}}",
+  "pipeTip": "{{tag}} — 읽기 전용 / {{g}}이면 초록 {{on}}, {{r}}이면 빨강 {{off}}",
   "o2Tip": "O2 SENSOR — 읽기 전용 / o2_pv (R805)",
   "motorPct": { "air": "ADDITION BLOWER 컨트롤 모터", "gas": "ADDITION GAS 컨트롤 모터" },
   "motorPctTip": "{{name}} (%) — 읽기 전용 / {{tag}}",
@@ -54,7 +52,7 @@
     "refTempLabel": "분위기제어 허용 기준온도",
     "manualLabel": "ADDITION VALVE 수동 출력량 (MANUAL MV)",
     "refLampTip": "허용 기준온도 도달 / {{tag}} — 1이면 초록, 못 읽으면 점선",
-    "modeTip": "{{sec}}초 누르면 {{other}}=0, {{cmd}}=1 / 램프 {{lamp}} — {{v}}일 때 켜짐"
+    "modeTip": "{{sec}}초 누르면 {{cmd}}의 지금 값을 뒤집어 씀(0→1, 1→0) / 램프 {{lamp}} — 0이면 자동(초록), 1이면 수동(빨강)"
   },
   "art": {
     "add_blowe_motor_lamp": "ADDITION BLOWER 블로워",
@@ -73,6 +71,8 @@
     "fitting": "값이 1이면 초록 / 0이거나 못 읽으면 회색",
     "fittingRed": "값이 1이면 초록 / 0이면 빨강 / 못 읽으면 회색",
     "fittingOffRed": "값이 1이면 초록 / 0이거나 못 읽으면 빨강",
+    "fittingRedInv": "값이 0이면 초록 / 1이면 빨강 / 못 읽으면 회색",
+    "fittingOffRedInv": "값이 0이면 초록 / 1이거나 못 읽으면 빨강",
     "n2Valve": "값이 1이면 초록 / 0이거나 못 읽으면 원래 색",
     "beacon": "값이 0이면 초록 / 1이면 빨강 / 못 읽으면 회색",
     "valve": "값이 1이면 돌고 0이거나 못 읽으면 선다"

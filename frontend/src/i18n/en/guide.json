@@ -362,8 +362,8 @@
     "mode": {
       "title": "AUTO · MANUAL",
       "body": [
-        "The current mode lights green [[on]].",
-        "Hold the mode you want for the hold delay (2 s by default) to switch to it; it stays after you let go. A bar fills under the button while you hold.",
+        "The button shows the current mode — AUTO in green [[on]], MANUAL in red [[alarm]].",
+        "Hold the button for the hold delay (2 s by default) to switch to the other mode; it stays after you let go. A bar fills under the button while you hold.",
         "In AUTO, the output (MV) is set automatically to reach the set value (SV)."
       ]
     },
@@ -385,8 +385,6 @@
     "gen": {
       "title": "GENERATOR",
       "body": [
-        "When the generator GAS is open, OPEN lights green [[on]]; when closed, CLOSE lights red [[alarm]].",
-        "It cannot be opened or closed from this screen.",
         "The valve on the left turns green [[on]] while operating."
       ]
     },

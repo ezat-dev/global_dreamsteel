@@ -499,62 +499,84 @@
   background: var(--hmi-panel-dark);
 }
 
-/* ===== 자동 / 수동 표시 =====
-   이 화면에서는 조작하지 않는다. PLC가 주는 모드에 따라 걸린 쪽만 검게 두고
-   나머지에 .off를 붙여 회색으로 죽일 예정이라, 지금은 둘 다 검은 글씨다. */
+/* ===== 자동/수동 버튼 + MANUAL MV — 한 상자 =====
+   2026-12-07 사용자 지정. 예전엔 자동모드·수동모드 두 칸 줄과 MANUAL MV 줄이 따로였는데
+   한 상자에 왼쪽 버튼 / 오른쪽 MANUAL MV로 합쳤다. 모양은 온도제어 존 패널 아래쪽
+   (TempPage.css의 .tz-foot / .tz-mode-btn / .tz-manual-mv)과 같다. */
 
-.at-mode {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+.at-foot {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
   margin-top: 8px;
-  padding: 3px;
+  padding: 6px;
   border: 1px solid var(--hmi-light);
   border-radius: 8px;
   background: var(--hmi-bg);
 }
 
-/* 글자 칸 자체가 램프이면서 버튼이다(.hmi-lampbox를 같이 붙인다) — 걸린 모드만
-   초록으로 켜진다. 그리드 칸을 꽉 채우면 사진보다 넓어지므로, 가운데 세우고 최소폭만 준다.
-
+/* 버튼이 지금 모드를 보여준다 — 자동 초록, 수동 빨강, 못 읽으면 점선(.tz-mode-btn과 같은 색).
    position/overflow는 안에 들어가는 누름 진행 바 때문에 필요하다.
    touch-action: none — 현장 터치 패널에서 손가락을 누른 채 조금이라도 움직이면
    브라우저가 스크롤로 가로채고 pointercancel이 떠서 누름이 끊긴다. */
-.at-mode-item {
+.at-mode-btn {
   position: relative;
   overflow: hidden;
-  justify-self: center;
-  min-width: 145px;
-  padding: 7px 0;
-  font-size: 14px;
-  /* font-family·font-weight는 .hmi-lampbox가 정한다(글꼴 상속, 800).
-     여기서 inherit로 덮으면 버튼이 그 두 값을 잃어 글씨가 얇아진다. */
+  width: 145px;
+  flex-shrink: 0;
+  padding: 8px 0;
+  border-radius: 8px;
   cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
   user-select: none;
   touch-action: none;
+  transition: background .12s, border-color .12s;
 }
 
-.at-mode-item:hover {
+.at-mode-btn:hover {
   filter: brightness(.97);
 }
 
-/* 누르고 있는 동안 — 램프 색(PLC 상태)과 별개로 "지금 누르고 있다"만 알린다 */
-.at-mode-item.is-held {
+.at-mode-btn.manual {
+  border: 1px solid #d97873;
+  color: #a3271b;
+  background: #fdeae8;
+}
+
+.at-mode-btn.auto {
+  border: 1px solid #6cb37f;
+  color: #14622b;
+  background: #e4f6e9;
+}
+
+.at-mode-btn.is-unknown {
+  border: 1px dashed var(--hmi-shadow-dark);
+  color: var(--hmi-text-faint);
+  background: var(--hmi-panel-dark);
+}
+
+/* 명령 태그 값을 못 읽어 누름을 받지 않는 동안(AtmospherePage의 handleTogglePress) */
+.at-mode-btn.is-blocked {
+  cursor: not-allowed;
+}
+
+/* 누르고 있는 동안 — 모드 색(PLC 상태)과 별개로 "지금 누르고 있다"만 알린다 */
+.at-mode-btn.is-held {
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, .4);
 }
 
-/* ===== MANUAL MV ===== */
+/* ===== MANUAL MV — 위 상자의 오른쪽. 글씨 위 / 입력칸 아래 ===== */
 
 .at-manual {
+  flex: 1;
+  min-width: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  /* 입력칸 폭을 못박은 뒤로 오른쪽에 여백이 남는다 — 한 덩어리로 가운데 세운다 */
   justify-content: center;
-  gap: 10px;
-  margin-top: 8px;
-  padding: 7px 9px;
-  border: 1px solid var(--hmi-light);
-  border-radius: 8px;
-  background: var(--hmi-bg);
+  gap: 3px;
 }
 
 /* 위 .at-reftemp와 같은 이유로 폭을 못박는다. 값은 허용 기준온도 칸과 같게 맞춘다 —
@@ -565,7 +587,7 @@
 }
 
 .at-manual-label {
-  font-size: 17px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: .5px;
   white-space: nowrap;

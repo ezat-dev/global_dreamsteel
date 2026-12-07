@@ -1,20 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { LedInput } from './HmiParts';
-import { TAG_OFF, TAG_ON, TAG_UNKNOWN, lampClassOf, lampOf, tagState } from '../../api/scada/foldertagApi';
+import { TAG_ON, TAG_UNKNOWN, lampOf, tagState } from '../../api/scada/foldertagApi';
 
-/* 자동/수동 모드 — 누르면 자기 태그에 1, 반대쪽에 0이 나가고 그대로 남는다(래치).
-   위쪽 OPEN/CLOSE와 같은 방식이다.
-
-   램프 극성이 두 칸에서 다르다:
-     자동모드 add_valve_auto_cmd_lamp   (M626)  1일 때 초록
-     수동모드 add_valve_manual_cmd_lamp (M627)  0일 때 초록  ← 반대다
-   PLC가 그렇게 주는 것이라 여기서 맞춰 읽는다. 둘을 같은 규칙으로 바꾸면 수동모드
-   칸이 거꾸로 켜진다 — 한쪽만 보고 "통일"하지 말 것.
-   글자는 사전 atmosphere.json의 valve.<text>(자동모드 / 수동모드). */
-const MODES = [
-  { cmd: 'add_valve_auto_cmd', other: 'add_valve_manual_cmd', text: 'autoMode', litWhen: TAG_ON },
-  { cmd: 'add_valve_manual_cmd', other: 'add_valve_auto_cmd', text: 'manualMode', litWhen: TAG_OFF },
-];
+/* 자동/수동 모드 — 2026-12-07 사용자 지정으로 두 칸(자동모드·수동모드)을 버튼 하나로 합치고
+   오른쪽에 MANUAL MV를 붙였다. 모양은 온도제어 존 패널 아래쪽(.tz-foot)과 같다.
+     명령 modeCmd(add_valve_mode_cmd, M337) — 누름 시간을 채우면 지금 값의 반대를 쓴다(토글, 화면이 처리)
+     램프 lampOf(modeCmd)(M637)            — 1 → 수동모드(빨강), 0 → 자동모드(초록)
+   글자는 사전 atmosphere.json의 valve.autoMode / valve.manualMode. */
 
 // 입력 허용 범위. 온도제어의 HH/H/L/LL처럼 실제 값을 받으면 이 표만 고치면 된다.
 const RANGE = {
@@ -40,13 +32,15 @@ const RANGE = {
  * @param tags     칸 이름 → 태그 이름. 툴팁에 어느 태그인지 적는 데 쓴다
  * @param onChange (field, value) => void — 숫자패드로 넣은 값을 그 태그에 쓴다
  * @param values   폴링으로 받은 { 태그이름: 값 }
- * @param onPress  (자기태그, 반대태그) => void — 모드 칸 누름
+ * @param modeCmd  자동/수동 토글 명령 태그. 램프는 lampOf(modeCmd)
+ * @param onPress  (modeCmd) => void — 모드 버튼 누름. 뗌은 화면이 window에서 받는다
  * @param heldTag  지금 누르고 있는 태그. 진행 바를 그리는 데 쓴다
  * @param armedTag 누름 시간을 채워 값이 나간 태그. 테두리를 그리는 데 쓴다
  * @param holdMs   눌러야 하는 시간(ms)
  */
 export default function AtmosValvePanel({
-  data, tags = {}, lampTag = '', onChange, values, onPress, heldTag = '', armedTag = '', holdMs = 2000,
+  data, tags = {}, lampTag = '', modeCmd = '', onChange, values, onPress, heldTag = '', armedTag = '',
+  holdMs = 2000,
 }) {
   const { t } = useTranslation('atmosphere');
   const set = (field) => (value) => onChange(field, value);
@@ -58,10 +52,16 @@ export default function AtmosValvePanel({
     tag: tags[field] ?? t('common:hmi.noTag'),
   });
 
-  /* 자동모드인지. 자동 램프(M626)가 1이면 자동이다.
-     못 읽었으면 null — 어느 모드인지 모르는 상태와 자동을 구분해야 한다. */
-  const autoLamp = tagState(values?.[lampOf('add_valve_auto_cmd')]);
-  const isAuto = autoLamp === TAG_UNKNOWN ? null : autoLamp === TAG_ON;
+  /* 수동모드인지. 램프(M637)가 1이면 수동, 0이면 자동이다.
+     못 읽었으면 null — 어느 모드인지 모르는 상태와 자동을 구분해야 한다(버튼은 '---'). */
+  const modeLamp = tagState(values?.[lampOf(modeCmd)]);
+  const isManual = modeLamp === TAG_UNKNOWN ? null : modeLamp === TAG_ON;
+  const isAuto = isManual === null ? null : !isManual;
+  const modeText = isManual === null ? '---' : t(isManual ? 'valve.manualMode' : 'valve.autoMode');
+  const modeClass = isManual === null ? 'is-unknown' : (isManual ? 'manual' : 'auto');
+  /* 명령 태그 값을 못 읽으면 무엇을 보낼지 몰라 누름을 받지 않는다(화면의 handleTogglePress) —
+     손이 안 먹는 이유가 보이게 커서를 바꾼다. */
+  const cmdUnknown = tagState(values?.[modeCmd]) === TAG_UNKNOWN;
 
   return (
     <div className="at-valve">
@@ -121,43 +121,40 @@ export default function AtmosValvePanel({
           />
         </div>
 
-        {/* 자동/수동 — 글자 칸 자체가 램프이면서 버튼이다. 누르면 그 모드로 바뀐다.
+        {/* 한 상자 — 왼쪽 자동/수동 버튼, 오른쪽 MANUAL MV(온도제어 .tz-foot 모양).
+            버튼은 지금 어느 모드인지를 보여준다(초록=자동, 빨강=수동, 못 읽으면 점선 '---').
             disabled를 걸지 않는다 — 비활성 요소는 뗌 이벤트를 못 받아서 시간을
             채우기 전에 떼도 취소가 안 된다. */}
-        <div className="at-mode">
-          {MODES.map((m) => (
-            <button
-              type="button"
-              key={m.cmd}
-              className={`at-mode-item hmi-lampbox${lampClassOf(values, m.cmd, ' is-on', m.litWhen)}`
-                + (heldTag === m.cmd ? ' is-held' : '')
-                + (armedTag === m.cmd ? ' is-armed' : '')}
-              onPointerDown={() => onPress(m.cmd, m.other)}
-              data-tag={m.cmd}
-              title={t('valve.modeTip', {
-                sec: holdMs / 1000, other: m.other, cmd: m.cmd, lamp: lampOf(m.cmd), v: m.litWhen === TAG_ON ? '1' : '0',
-              })}
-            >
-              {t(`valve.${m.text}`)}
-              {heldTag === m.cmd && (
-                <span className="at-hold-bar" style={{ animationDuration: `${holdMs}ms` }} />
-              )}
-            </button>
-          ))}
-        </div>
+        <div className="at-foot">
+          <button
+            type="button"
+            className={`at-mode-btn ${modeClass}`
+              + (cmdUnknown ? ' is-blocked' : '')
+              + (heldTag === modeCmd ? ' is-held' : '')
+              + (armedTag === modeCmd ? ' is-armed' : '')}
+            onPointerDown={() => onPress(modeCmd)}
+            data-tag={modeCmd}
+            title={t('valve.modeTip', { sec: holdMs / 1000, cmd: modeCmd, lamp: lampOf(modeCmd) })}
+          >
+            {modeText}
+            {heldTag === modeCmd && (
+              <span className="at-hold-bar" style={{ animationDuration: `${holdMs}ms` }} />
+            )}
+          </button>
 
-        {/* 자동모드에서는 PID가 출력을 정하므로 수동 출력량을 손대지 못하게 잠근다
-            (온도제어 화면과 같은 규칙). 모드를 못 읽었으면 열어 둔다 — 실제로 수동인데
-            잠가 버리면 정작 필요할 때 손을 못 댄다. */}
-        <div className={`at-manual${isAuto === true ? ' is-off' : ''}`}>
-          <span className="at-manual-label">MANUAL MV</span>
-          <LedInput
-            value={data.manualMv} onChange={set('manualMv')} color="green" unit="%"
-            title={title('manualMv')}
-            label={t('valve.manualLabel')}
-            disabled={isAuto === true}
-            {...RANGE.manualMv}
-          />
+          {/* 자동모드에서는 PID가 출력을 정하므로 수동 출력량을 손대지 못하게 잠근다
+              (온도제어 화면과 같은 규칙). 모드를 못 읽었으면 열어 둔다 — 실제로 수동인데
+              잠가 버리면 정작 필요할 때 손을 못 댄다. */}
+          <div className={`at-manual${isAuto === true ? ' is-off' : ''}`}>
+            <span className="at-manual-label">MANUAL MV</span>
+            <LedInput
+              value={data.manualMv} onChange={set('manualMv')} color="green" unit="%"
+              title={title('manualMv')}
+              label={t('valve.manualLabel')}
+              disabled={isAuto === true}
+              {...RANGE.manualMv}
+            />
+          </div>
         </div>
       </div>
     </div>

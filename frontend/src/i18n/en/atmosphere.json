@@ -24,13 +24,11 @@
   },
   "openCloseTip": "Hold {{sec}}s to send {{other}}=0, {{cmd}}=1 / lamp {{lamp}}",
   "momentaryTip": "Hold {{sec}}s to send {{cmd}}=1, release for 0 / lamp {{lamp}}",
-  "genOpenTip": "Generator OPEN — read only / {{tag}} — green at 0",
-  "genCloseTip": "Generator CLOSE — read only / {{tag}} — red at 1",
   "pipe": {
     "press": { "on": "PRESS NORMAL", "off": "PRESS ABNORMAL", "unknown": "PRESS" },
     "sol": { "on": "SOL OPEN", "off": "SOL SHUT", "unknown": "SOL" }
   },
-  "pipeTip": "{{tag}} — read only / green {{on}} at 1, red {{off}} at 0",
+  "pipeTip": "{{tag}} — read only / green {{on}} at {{g}}, red {{off}} at {{r}}",
   "o2Tip": "O2 SENSOR — read only / o2_pv (R805)",
   "motorPct": { "air": "ADDITION BLOWER control motor", "gas": "ADDITION GAS control motor" },
   "motorPctTip": "{{name}} (%) — read only / {{tag}}",
@@ -54,7 +52,7 @@
     "refTempLabel": "Atmosphere allowed reference temp",
     "manualLabel": "ADDITION VALVE manual output (MANUAL MV)",
     "refLampTip": "Allowed ref. temp reached / {{tag}} — green at 1, dotted if unreadable",
-    "modeTip": "Hold {{sec}}s to send {{other}}=0, {{cmd}}=1 / lamp {{lamp}} — lit at {{v}}"
+    "modeTip": "Hold {{sec}}s to flip {{cmd}} (0→1, 1→0) / lamp {{lamp}} — 0 AUTO (green), 1 MANUAL (red)"
   },
   "art": {
     "add_blowe_motor_lamp": "ADDITION BLOWER blower",
@@ -73,6 +71,8 @@
     "fitting": "green at 1 / gray at 0 or if unreadable",
     "fittingRed": "green at 1 / red at 0 / gray if unreadable",
     "fittingOffRed": "green at 1 / red at 0 or if unreadable",
+    "fittingRedInv": "green at 0 / red at 1 / gray if unreadable",
+    "fittingOffRedInv": "green at 0 / red at 1 or if unreadable",
     "n2Valve": "green at 1 / original color at 0 or if unreadable",
     "beacon": "green at 0 / red at 1 / gray if unreadable",
     "valve": "spins at 1 / stops at 0 or if unreadable"

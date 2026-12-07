@@ -18,6 +18,7 @@
    =========================================================================== */
 
 import i18n from '../../i18n';
+import { TAG_OFF } from '../../api/scada/foldertagApi';
 
 const nameOf = (tag) => i18n.t(`atmosphere:art.${tag}`);
 
@@ -36,21 +37,29 @@ const nameOf = (tag) => i18n.t(`atmosphere:art.${tag}`);
    (2026-11-26 사용자 지정).
 
    offRed — 0이거나 못 읽으면 빨강이다(연소화면 위 부속과 같은 규칙, 2026-11-27 사용자 지정).
-   왼쪽 위 압력·솔 넷과 블로워(motor-1, 2026-11-30 사용자 지정)가 그렇다. */
+   왼쪽 위 압력·솔 넷과 블로워(motor-1, 2026-11-30 사용자 지정)가 그렇다.
+
+   greenWhen: TAG_OFF — 초록이 되는 값이 0이다(없으면 1). 압력 스위치 셋(blowe-pre, gas-pre,
+   n2-pre)이 그렇다(2026-12-07 사용자 지정, 로직 반전). 이때 위 두 규칙의 '0'은 '1'로 바뀐다:
+     blowe-pre / gas-pre  0 → 초록, 1이거나 못 읽으면 빨강
+     n2-pre               0 → 초록, 1 → 빨강, 못 읽으면 회색
+   솔레노이드 밸브 쪽 압력 램프(AtmospherePage의 PIPE_LABELS)도 같은 날 같이 뒤집었다. */
 export const FITTING_TAGS = {
   'motor-1': { tag: 'add_blowe_motor_lamp', offRed: true },
-  'blowe-pre': { tag: 'add_blowe_valve_lamp', offRed: true },
+  'blowe-pre': { tag: 'add_blowe_valve_lamp', offRed: true, greenWhen: TAG_OFF },
   'blowe-sol': { tag: 'add_blowe_sol_valve_lamp', offRed: true },
-  'gas-pre': { tag: 'add_gas_valve_lamp', offRed: true },
+  'gas-pre': { tag: 'add_gas_valve_lamp', offRed: true, greenWhen: TAG_OFF },
   'gas-sol': { tag: 'add_gas_sol_valve_lamp', offRed: true },
-  'n2-pre': { tag: 'n2_gen_pressure_switch_lamp', zeroRed: true },
+  'n2-pre': { tag: 'n2_gen_pressure_switch_lamp', zeroRed: true, greenWhen: TAG_OFF },
   'n2-sol': { tag: 'n2_gen_sol_valve_lamp', zeroRed: true },
 };
 
-/* 그림 위에 마우스를 올렸을 때 뜨는 글. 화면의 다른 title들과 같은 꼴이다. */
+/* 그림 위에 마우스를 올렸을 때 뜨는 글. 화면의 다른 title들과 같은 꼴이다.
+   0이 초록인 부속은 규칙 이름 끝에 Inv가 붙은 문구를 쓴다. */
 export const fittingTitle = (cls) => {
-  const { tag, zeroRed, offRed } = FITTING_TAGS[cls];
-  const rule = offRed ? 'fittingOffRed' : (zeroRed ? 'fittingRed' : 'fitting');
+  const { tag, zeroRed, offRed, greenWhen } = FITTING_TAGS[cls];
+  const rule = (offRed ? 'fittingOffRed' : (zeroRed ? 'fittingRed' : 'fitting'))
+    + (greenWhen === TAG_OFF ? 'Inv' : '');
   return `${nameOf(tag)} / ${tag} — ${i18n.t(`atmosphere:rule.${rule}`)}`;
 };
 

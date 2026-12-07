@@ -2636,7 +2636,8 @@ html[lang="en"] .hmi-authgrid-row {
 .hmi-dark.hmi-dark .ah-error,
 .hmi-dark.hmi-dark .al-banner.is-error,
 .hmi-dark.hmi-dark .al-action,
-.hmi-dark.hmi-dark .tz-mode-btn.manual {
+.hmi-dark.hmi-dark .tz-mode-btn.manual,
+.hmi-dark.hmi-dark .at-mode-btn.manual {
   border-color: rgba(255, 120, 110, .5);
   background: rgba(200, 55, 45, .18);
   color: #ffb4ad;
@@ -2677,7 +2678,8 @@ html[lang="en"] .hmi-authgrid-row {
   color: var(--g-muted);
 }
 
-.hmi-dark.hmi-dark .tz-mode-btn.auto {
+.hmi-dark.hmi-dark .tz-mode-btn.auto,
+.hmi-dark.hmi-dark .at-mode-btn.auto {
   border-color: rgba(110, 220, 140, .5);
   background: rgba(30, 140, 70, .2);
   color: #8ff0ae;
