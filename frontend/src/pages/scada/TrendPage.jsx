@@ -156,11 +156,11 @@ const AXIS_BY_UNIT = { mmV: 0, '℃': 1 };
    못하면 축 끝이 다음 눈금까지 늘어난다(endOnTick — 600~1200이 600~1250이 되는 식).
    눈금 위치를 박아 두고 끝을 늘리지 않게 해서 어느 화면에서나 같은 축이 되게 한다. */
 const AXIS_RANGE = {
-  mmV: { min: 600, max: 1200, step: 100 },   // O2 (왼쪽)
+  mmV: { min: 0, max: 2000, step: 400 },     // O2 (왼쪽)
   '℃': { min: 0, max: 1000, step: 200 },     // 1~7존 온도 (오른쪽)
 };
 
-/** min~max를 step 간격으로 — [600, 700, …, 1200] */
+/** min~max를 step 간격으로 — [0, 400, …, 2000] */
 const axisTicks = ({ min, max, step }) =>
   Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => min + i * step);
 
@@ -827,7 +827,7 @@ export default function TrendPage() {
        다시 그려진다(scaleAxis 참고). */
     yAxis: [
       {
-        // 0번 = 왼쪽 — 평소 O2(mmV) 600~1200, 100 간격. O2를 고르면 O2 범위
+        // 0번 = 왼쪽 — 평소 O2(mmV) 0~2000, 400 간격. O2를 고르면 O2 범위
         ...scaleAxis('mmV'),
         gridLineColor: GRID_LINE,
         gridLineDashStyle: 'Dash',
