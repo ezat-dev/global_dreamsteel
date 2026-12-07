@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import DatePicker from 'react-datepicker';
-import { format } from 'date-fns';
+import { format, subHours } from 'date-fns';
 import { IconFileSpreadsheet } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import HmiTable from '../../components/scada/HmiTable';
@@ -25,6 +25,9 @@ import './AlarmHistPage.css';
    칸에 직접 적으면 된다. */
 const TIME_FORMAT = 'yyyy-MM-dd HH:mm:ss';
 
+// 화면을 열 때 시작 칸에 넣는 기간 — 지금부터 이만큼 전(아래 startTime 초기값 참고)
+const DEFAULT_HOURS = 24;
+
 /* 한 페이지에 뿌릴 행 수. HmiTable 기본값(20)을 덮어쓴다.
    화면에서 20/50/100/200 중에 다시 고를 수 있고, 여기 값은 처음 열었을 때의 선택이다.
    모듈 상수로 두는 이유는 매 렌더 새 객체를 넘기지 않기 위해서다. */
@@ -48,8 +51,13 @@ export default function AlarmHistPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // 발생시각 조회 범위. DatePicker가 다루는 값이라 Date 객체이고, 비어 있으면 null이다.
-  const [startTime, setStartTime] = useState(null);
+  /* 발생시각 조회 범위. DatePicker가 다루는 값이라 Date 객체이고, 비어 있으면 null이다.
+     시작은 열 때 기준 24시간 전으로 채우고 종료는 비워 둔다(2026-12-07 사용자 지정) —
+     예전엔 둘 다 비워서 열 때마다 이력 전체를 받아, 쌓일수록 무거워졌다.
+     종료를 비워 두는 것이 요점이다: 빈 쪽은 경계를 걸지 않으므로(ScadaAlarmMapper) [조회]를
+     누를 때마다 그 순간까지의 새 경보가 들어온다. 종료도 열 때 시각으로 채우면 다시 조회해도
+     그 뒤에 난 경보가 안 보인다. */
+  const [startTime, setStartTime] = useState(() => subHours(new Date(), DEFAULT_HOURS));
   const [endTime, setEndTime] = useState(null);
 
   /* 마지막으로 보낸 요청 번호. 늦게 도착한 이전 응답이 최신 결과를 덮어쓰지 않게 하고,
@@ -97,9 +105,9 @@ export default function AlarmHistPage() {
       });
   };
 
-  // 처음 열 때는 범위 없이 전체를 부르고, 이후에는 조회 버튼(또는 Enter)으로만 다시 부른다.
+  // 처음 열 때는 최근 24시간(위 startTime 초기값)을 부르고, 이후에는 조회 버튼(또는 Enter)으로만 다시 부른다.
   useEffect(() => {
-    search(null, null);
+    search(startTime, null);
     // 마운트 시 1회만 — search는 인자로만 조건을 받으므로 의존성이 없다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

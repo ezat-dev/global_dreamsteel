@@ -675,7 +675,7 @@
       "title": "Alarm History screen at a glance",
       "body": [
         "Find past alarms by the time they occurred and download them to Excel. Cleared alarms are kept too.",
-        "When opened it shows the whole history with no period set.",
+        "When opened, the start box is set to 24 hours ago and the end box is left empty, so it shows the last 24 hours.",
         "It does not refresh by itself. Press [Search] again to see new alarms."
       ]
     },
