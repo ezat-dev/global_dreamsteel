@@ -512,7 +512,9 @@
       "title": "Chart",
       "body": [
         "Zone 1–7 temperatures use the right axis (℃); O2 uses the left axis (mmV).",
-        "Hover over the chart to see every value at that time."
+        "Hover over the chart, or drag one finger across it, to see every value at that time.",
+        "Drag across the part you want with the mouse, or spread two fingers, to search just that range (ignored if under 1 minute). Pinch two fingers together to widen the range (up to 7 days). Auto Refresh turns off.",
+        "[Previous Range] goes back one step to the range before you dragged. If you dragged while Auto Refresh was on, it turns back on when you go all the way back."
       ]
     },
     "values": {

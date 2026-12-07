@@ -5,6 +5,8 @@
   "following": "자동갱신 중",
   "followOnTip": "30초마다 지금까지의 구간을 다시 받고 있습니다. 누르면 멈춥니다.",
   "followOffTip": "누르면 30초마다 지금까지의 구간을 다시 받습니다.",
+  "prevRange": "이전 범위",
+  "prevRangeTip": "그래프를 끌어 좁히기 전 구간으로 한 단계 돌아갑니다",
   "memoAdd": "메모 추가",
   "memoAddTip": "이 시각에 메모를 남깁니다",
   "memoCount": "메모 {{n}}건 · 카드를 누르면 수정",

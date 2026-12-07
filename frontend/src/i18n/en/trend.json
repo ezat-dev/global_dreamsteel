@@ -5,6 +5,8 @@
   "following": "Refreshing",
   "followOnTip": "Reloading up to now every 30 seconds. Click to stop.",
   "followOffTip": "Click to reload up to now every 30 seconds.",
+  "prevRange": "Previous Range",
+  "prevRangeTip": "Go back one step to the range before you dragged on the chart",
   "memoAdd": "Add Memo",
   "memoAddTip": "Leave a memo at a point in time",
   "memoCount": "{{n}} memo(s) · click a card to edit",

@@ -116,6 +116,32 @@ const DEFAULT_HOURS = 24;
    그보다 자주 물어도 새 데이터가 없다. */
 const FOLLOW_MS = 30000;
 
+/* 그래프를 끌어서(마우스 드래그·두 손가락 핀치) 고른 구간이 이보다 좁으면 조회하지 않는다 —
+   클릭하다 손이 살짝 밀린 것까지 조회로 받으면 화면이 엉뚱하게 바뀐다(2026-12-07 사용자 지정). */
+const MIN_SELECT_MS = 60 * 1000;
+
+/* 오므리기(축소)로 넓힐 수 있는 가장 긴 구간. 30초 스냅샷이라 7일이면 2만 행쯤이다 —
+   24시간 응답이 600KB를 넘으므로 이보다 길면 태블릿에서 받고 그리는 데 오래 걸린다. */
+const MAX_ZOOM_OUT_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * 오므리기로 넓힌 구간. 손가락 가운데 시각(tc)을 제자리에 두고 양쪽을 k배로 늘린다.
+ * 지금(now) 뒤로는 자료가 없으므로 끝이 now를 넘으면 그만큼 앞으로 민다.
+ * @returns [min, max] (ms)
+ */
+
+function widenRange(min, max, tc, k, now) {
+  const span = Math.min((max - min) * k, MAX_ZOOM_OUT_MS);
+  const ratio = (max - min) > 0 ? (tc - min) / (max - min) : 0.5;
+  let nMin = tc - span * ratio;
+  let nMax = nMin + span;
+  if (nMax > now) {
+    nMax = Math.max(now, max);   // 이미 now를 넘긴 구간을 보고 있었다면 그 끝은 지킨다
+    nMin = nMax - span;
+  }
+  return [nMin, nMax];
+}
+
 /* mmV 값은 ℃와 자릿수가 달라서 한 축에 같이 그리면 한쪽이 납작해진다.
    그래서 축을 단위별로 둘 둔다 — 0번이 왼쪽(mmV = O2), 1번이 오른쪽(℃ = 1~7존).
    1~7존 선은 모두 오른쪽 축 하나를 같이 쓰고, O2는 왼쪽 축을 쓴다. */
@@ -400,7 +426,66 @@ export default function TrendPage() {
     setFollowing(false);
   };
 
+  /* ── 그래프에서 끌어 고른 구간 조회 + 한 단계씩 되돌리기 (2026-12-07 사용자 지정) ──
+     마우스 드래그(PC)나 두 손가락 핀치(태블릿)로 고른 구간을 서버에 다시 조회한다.
+     화면 안에서 늘리기만 하지 않는 이유: 입력칸·엑셀·트렌드 저장·메모가 모두
+     '지금 보이는 구간'과 맞아야 해서 조회 버튼과 같은 길(range)을 탄다.
+     손가락 하나는 예전처럼 그 시각의 값(툴팁)을 본다 — Highcharts의 followTouchMove.
+
+     zoomHistory는 끌기 직전의 상태를 쌓은 것이다. [이전 범위]를 누르면 하나씩 꺼내
+     그 구간으로 돌아가고, 그때 자동갱신이 켜져 있었으면 다시 켠다.
+     조회·빠른 버튼·자동갱신 버튼으로 구간을 직접 정하면 비운다 — 그 뒤에 되돌리면
+     사람이 정한 구간을 건너뛰어 엉뚱한 곳으로 간다. */
+  const [zoomHistory, setZoomHistory] = useState([]);
+
+  /* 끌어 고른 min~max(ms)로 조회한다. 좁으면(MIN_SELECT_MS) 무시하고 false.
+     차트 옵션(useMemo) 안의 이벤트가 부르므로 ref로 늘 최신 함수를 가리키게 한다 —
+     옵션에 직접 넣으면 처음 만들 때의 range·quick에 갇힌다. */
+  const zoomToRef = useRef(null);
+  zoomToRef.current = (min, max) => {
+    if (!(max - min >= MIN_SELECT_MS)) return false;
+    // 초 단위로 맞춘다 — 조회는 초까지만 보낸다(QUERY_FORMAT)
+    const s = new Date(Math.floor(min / 1000) * 1000);
+    const e = new Date(Math.ceil(max / 1000) * 1000);
+    /* 끌기 직전 상태를 여기서 잡는다. setZoomHistory의 함수 안에서 읽으면 그 함수는 다음 렌더에
+       돌아서, 바로 아래 stopFollow가 내린 followingRef(false)를 읽게 된다 — 그러면 끝까지
+       되돌려도 자동갱신이 다시 켜지지 않는다(시험에서 실제로 그랬다). */
+    const before = {
+      start: range.start, end: range.end, quick, following: followingRef.current,
+    };
+    setZoomHistory((h) => [...h, before]);
+    stopFollow();
+    autoQueryRef.current = false;   // 사람이 한 조회라 '조회 중'을 띄운다
+    setStart(s);
+    setEnd(e);
+    setQuick(null);
+    setError('');
+    setRange({ start: s, end: e });
+    return true;
+  };
+
+  const goBackRange = () => {
+    const prev = zoomHistory[zoomHistory.length - 1];
+    if (!prev) return;
+    setZoomHistory((h) => h.slice(0, -1));
+    setError('');
+    if (prev.following) {
+      // 자동갱신 중에 끌었던 것 — 다시 켜고 최근 24시간으로(자동갱신 버튼을 켠 것과 같다)
+      followingRef.current = true;
+      setFollowing(true);
+      followNow();
+      return;
+    }
+    stopFollow();
+    autoQueryRef.current = false;
+    setStart(prev.start);
+    setEnd(prev.end);
+    setQuick(prev.quick);
+    setRange({ start: prev.start, end: prev.end });
+  };
+
   const toggleFollow = () => {
+    setZoomHistory([]);
     if (following) {
       stopFollow();
       return;
@@ -514,6 +599,7 @@ export default function TrendPage() {
       return;
     }
     stopFollow();
+    setZoomHistory([]);
     autoQueryRef.current = false;   // 사람이 누른 조회라 '조회 중'을 띄운다
     setError('');
     setRange({ start: s, end: e });
@@ -523,6 +609,7 @@ export default function TrendPage() {
     const now = new Date();
     const from = subHours(now, hours);
     stopFollow();
+    setZoomHistory([]);
     autoQueryRef.current = false;   // 사람이 누른 조회라 '조회 중'을 띄운다
     setStart(from);
     setEnd(now);
@@ -658,6 +745,21 @@ export default function TrendPage() {
          [위, 오른쪽, 아래, 왼쪽] */
       spacing: [6, 16, 2, 2],
       animation: false,
+      /* 가로로 끌어 구간 고르기(마우스) / 두 손가락 벌리기(터치) — 2026-12-07 사용자 지정.
+         손가락 하나는 그대로 툴팁(그 시각의 값)이다: pinchType이 있어도 손가락 하나는
+         followTouchMove(기본 켜짐)가 먼저라 고르기가 되지 않는다(Highcharts Pointer.pinch).
+         고른 구간은 화면에서 늘리지 않고 zoomToRef로 다시 조회한다 — 아래 selection이
+         false를 돌려 Highcharts 자체 확대를 막는다. 핀치는 selection을 내지 않아서
+         손을 뗄 때(HighchartsReact callback의 touchend) 따로 받는다. */
+      zooming: { type: 'x', pinchType: 'x' },
+      selectionMarkerFill: 'rgba(94, 183, 255, .22)',
+      events: {
+        selection(e) {
+          const ax = e.xAxis?.[0];
+          if (ax) zoomToRef.current?.(ax.min, ax.max);
+          return false;
+        },
+      },
     },
     title: { text: null },
     // 우측 하단 highcharts.com 표시 제거
@@ -900,6 +1002,16 @@ export default function TrendPage() {
           >
             {following ? t('following') : t('follow')}
           </button>
+          {/* 그래프를 끌어 좁힌 구간을 한 단계씩 되돌린다(zoomHistory). 되돌릴 게 없으면 흐리다 */}
+          <button
+            type="button"
+            className="tr-btn tr-prev-btn"
+            onClick={goBackRange}
+            disabled={zoomHistory.length === 0}
+            title={t('prevRangeTip')}
+          >
+            {t('prevRange')}
+          </button>
         </div>
 
         {/* 메모 — 추가는 여기서, 수정·삭제는 차트의 깃발을 눌러서 한다 */}
@@ -981,8 +1093,100 @@ export default function TrendPage() {
               highcharts={Highcharts}
               options={chartOptions}
               containerProps={{ style: { width: '100%' } }}
-              callback={(chart) => { chartRef.current = chart; }}
+              callback={(chart) => {
+                chartRef.current = chart;
+                /* 두 손가락 핀치가 끝났을 때 — Highcharts는 핀치 동안 축을 직접 늘려 두고
+                   selection을 내지 않는다. 두 손가락으로 시작한 핀치(pinch)만, 손가락이 다
+                   떨어진 순간에 다시 조회한다. 손가락 하나로 끈 것(툴팁)은 건드리지 않는다.
+                   조회하든(새 구간은 옵션으로 들어온다) 너무 좁아 무시하든(MIN_SELECT_MS),
+                   핀치가 남긴 축 범위(userMin/userMax)는 지운다 — 남겨 두면 축이 옵션의
+                   조회 구간을 따르지 않는다.
+                   컨테이너 요소에 거는 것이라 차트가 새로 만들어지면 같이 사라진다. */
+                /* 오므리기(축소)는 Highcharts가 해 주지 않는다 — 받아 둔 데이터(조회 구간) 밖으로는
+                   축을 넓히지 않기 때문이다(2026-12-07 태블릿에서 확인). 그래서 손가락 사이가
+                   처음보다 좁아졌으면 그 비율만큼 구간을 직접 넓혀 조회한다. 두 손가락 가운데
+                   시각은 제자리에 둔다. 벌리기(확대)는 Highcharts가 늘린 축 범위를 그대로 쓴다.
+                   변화가 10% 안쪽이면 손이 떨린 것으로 보고 아무것도 하지 않는다. */
+                let pinch = null;   // { d0, d1, tc } — 처음·마지막 손가락 간격(px), 처음 가운데 시각
+                const fingers = (ev) => {
+                  const [a, b] = [...ev.touches].map((tch) => chart.pointer.normalize(tch).chartX);
+                  return { d: Math.abs(a - b), c: (a + b) / 2 };
+                };
+
+                /* 오므리기 미리보기(2026-12-07 사용자 요청) — Highcharts가 축소를 그려 주지 않으므로
+                   선 묶음(seriesGroup)을 가로로 줄여, 손을 떼면 조회될 넓은 구간 안에서 지금 구간이
+                   놓일 자리에 둔다. 양옆 빈 곳이 새로 받아 올 시간이다. 각 선의 clip도 같이 줄어
+                   그림판 밖으로 나가지 않는다. seriesGroup에는 원래 transform이 없어서(Chart.js)
+                   지워도 된다. 벌리기는 Highcharts가 그린다.
+                   (구간 길이 글씨도 띄웠다가 같은 날 사용자 요청으로 뺐다.)
+                   여기서 React 상태를 바꾸지 말 것 — 손가락이 움직일 때마다 화면을 다시 그리면
+                   터치 처리 사이에 끼어들어 손 뗀 것을 놓쳤다(시험에서 실제로 그랬다). */
+                const clearPreview = () => {
+                  chart.seriesGroup?.element.removeAttribute('transform');
+                };
+                const showPreview = () => {
+                  const ax = chart.xAxis?.[0];
+                  if (!ax || !pinch?.d1) return;
+                  const { d0, d1, tc } = pinch;
+                  if (!(d1 < d0 * 0.9)) {
+                    clearPreview();
+                    return;
+                  }
+                  const { min: optMin, max: optMax } = ax.options;
+                  const [nMin, nMax] = widenRange(optMin, optMax, tc, d0 / d1, Date.now());
+                  const nSpan = nMax - nMin;
+                  const s = (optMax - optMin) / nSpan;
+                  const W = chart.plotWidth;
+                  const L = chart.plotLeft;
+                  const tx = L + ((optMin - nMin) / nSpan) * W - L * s;
+                  chart.seriesGroup?.element.setAttribute('transform', `translate(${tx},0) scale(${s},1)`);
+                };
+
+                Highcharts.addEvent(chart.container, 'touchstart', (ev) => {
+                  if (ev.touches?.length !== 2) return;
+                  const { d, c } = fingers(ev);
+                  pinch = { d0: d, d1: d, tc: chart.xAxis[0].toValue(c) };
+                });
+                Highcharts.addEvent(chart.container, 'touchmove', (ev) => {
+                  if (pinch && ev.touches?.length === 2) {
+                    pinch.d1 = fingers(ev).d;
+                    showPreview();
+                  }
+                });
+                /* 뗌(touchend/touchcancel)은 컨테이너가 아니라 document에서 받는다 — 핀치 도중
+                   Highcharts가 손가락이 처음 닿은 SVG 요소를 다시 그려 떼어 내면, 그 요소에서
+                   시작된 touchend가 컨테이너까지 올라오지 않아 놓친다(2026-12-07 시험에서 실제로
+                   놓쳤다). Highcharts 자신도 같은 이유로 document에서 받는다(Pointer.js).
+                   차트가 없어질 때(언어 변경으로 새로 만들 때 등) 풀어 준다. */
+                const doc = chart.container.ownerDocument;
+                const offCancel = Highcharts.addEvent(doc, 'touchcancel', () => {
+                  if (!pinch) return;
+                  pinch = null;
+                  clearPreview();
+                });
+                const offEnd = Highcharts.addEvent(doc, 'touchend', (ev) => {
+                  if (ev.touches?.length || !pinch) return;
+                  const { d0, d1, tc } = pinch;
+                  pinch = null;
+                  clearPreview();
+                  const ax = chart.xAxis?.[0];
+                  if (!ax || !d0 || !d1) return;
+                  const { min: optMin, max: optMax } = ax.options;
+                  if (d1 > d0 * 1.1) {
+                    const { min, max } = ax.getExtremes();
+                    zoomToRef.current?.(min, max);
+                  } else if (d1 < d0 * 0.9) {
+                    const [nMin, nMax] = widenRange(optMin, optMax, tc, d0 / d1, Date.now());
+                    zoomToRef.current?.(nMin, nMax);
+                  }
+                  // 핀치가 남긴 축 범위(userMin/userMax)는 늘 지운다(위 주석)
+                  ax.setExtremes(undefined, undefined);
+                });
+                Highcharts.addEvent(chart, 'destroy', () => { offEnd(); offCancel(); });
+              }}
             />
+
+            {/* 핀치 중 미리보기 글씨 — '지금 구간 길이 → 손을 떼면 될 길이' */}
 
             {/* 메모 카드. 덮개 자체는 마우스를 통과시키고(pointer-events: none)
                 카드만 받는다 — 안 그러면 차트 툴팁이 카드 뒤에서 죽는다. */}

@@ -115,6 +115,18 @@
   cursor: not-allowed;
 }
 
+/* Highcharts 자체 'Reset zoom' 버튼은 감춘다 — 핀치가 끝나면 잠깐 뜨는데, 이 화면은 고른
+   구간을 다시 조회하고 되돌리기는 [이전 범위]가 맡는다(TrendPage.jsx의 zoomHistory). */
+.tr-page .highcharts-reset-zoom {
+  display: none;
+}
+
+/* 차트 위에서는 끌면 구간 고르기라 십자 커서로 알린다(마우스만 — 터치에는 커서가 없다) */
+.tr-page .highcharts-plot-background,
+.tr-page .highcharts-tracker {
+  cursor: crosshair;
+}
+
 /* 지금 걸려 있는 구간만 액센트로 채운다.
    자동갱신도 켜진 것을 같은 방식으로 보인다 — 이 줄에서 '지금 걸려 있는 것'은
    한 가지 표시로 읽히는 편이 낫다. */
