@@ -162,6 +162,7 @@ const GUIDE_STEPS = {
        한 상자로 묶으면 서로를 덮는다 — 그 둘은 줄마다 따로 짚는다 */
     { id: 'values', target: '.tr-vbox', split: true },
     { id: 'toggle', target: '.tr-toggle' },
+    { id: 'toggleAll', target: '.tr-vall' },
     { id: 'focus', target: '.tr-vlabel' },
     { id: 'range', target: '.tr-vrange', split: true },
     { id: 'end' },

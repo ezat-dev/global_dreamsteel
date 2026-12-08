@@ -309,6 +309,10 @@ export default function TrendPage() {
     setHidden((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
+  /* 오른쪽 판 맨 위 [전체 선택]·[전체 해제] — 모든 선을 한 번에 켜고 끈다. 끄기도 감추기일 뿐이다. */
+  const showAllSeries = () => setHidden({});
+  const hideAllSeries = () => setHidden(Object.fromEntries(VALUE_ROWS.map((r) => [r.key, true])));
+
   /* 선별 y축 범위 — { key: { tempId, min, max } }. 못 받은 동안은 빈 객체라 모두 기본 범위로 그린다.
      열 때 받고, 30초마다 다시 받는다(다른 기기에서 바꾼 범위가 따라오게). 30초 조회는
      autoPoll이라 접근 로그에 안 남는다. 실패하면 마지막으로 받은 값을 그대로 둔다. */
@@ -848,6 +852,8 @@ export default function TrendPage() {
       itemStyle: { fontSize: '12px', fontWeight: '600', color: INK },
       itemHiddenStyle: { color: '#5b6b80' },
       itemHoverStyle: { color: '#ffffff' },
+      // 기본 20px — 태블릿에서 오른쪽 판을 넓힌 뒤 O2가 둘째 줄로 밀려서 줄였다(12/08)
+      itemDistance: 12,
       margin: 6,
       padding: 0,
     },
@@ -1043,7 +1049,8 @@ export default function TrendPage() {
             title={shownCount === 0 ? t('excelNoLines') : t('excelTip')}
           >
             <IconFileSpreadsheet size={16} />
-            {t('common:list.excel')}
+            {/* 태블릿 폭에서는 글자를 숨기고 아이콘만 — 조회줄을 한 줄에 넣기 위해(TrendPage.css) */}
+            <span className="tr-btn-text">{t('common:list.excel')}</span>
           </button>
 
           {/* 지금 보고 있는 그래프를 그림으로. 메모 카드는 담기지 않는다(위 handleCapture 참고) */}
@@ -1055,7 +1062,7 @@ export default function TrendPage() {
             title={t('captureTip')}
           >
             <IconPhotoDown size={16} />
-            {t('capture')}
+            <span className="tr-btn-text">{t('capture')}</span>
           </button>
         </div>
 
@@ -1216,6 +1223,16 @@ export default function TrendPage() {
             과거 구간을 조회했을 때 현재값을 띄우면 차트와 숫자가 어긋난다.
             토글이 곧 차트 범례 역할이라 그래프 쪽 범례는 꺼 두었다. */}
         <div className="tr-values">
+          {/* 줄 배치만 인라인으로 — 버튼 모양은 위 도구줄의 .tr-btn을 그대로 쓴다.
+              아래 줄(.tr-vrow)은 flex: 1로 늘어나므로 이 줄은 늘어나지 않게 막는다. */}
+          <div className="tr-vall" style={{ flex: '0 0 auto', display: 'flex', gap: 6 }}>
+            <button type="button" className="tr-btn" style={{ flex: 1 }} onClick={showAllSeries} title={t('showAllTip')}>
+              {t('showAll')}
+            </button>
+            <button type="button" className="tr-btn" style={{ flex: 1 }} onClick={hideAllSeries} title={t('hideAllTip')}>
+              {t('hideAll')}
+            </button>
+          </div>
           {VALUE_ROWS.map((r) => {
             const on = !hidden[r.key];
             const v = lastRow?.[r.key];

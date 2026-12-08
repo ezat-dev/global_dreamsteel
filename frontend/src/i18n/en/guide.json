@@ -505,6 +505,7 @@
       "body": [
         "Export Excel: saves the values of the lines that are switched on, for the period you searched.",
         "Save Chart: saves the chart you are looking at as a PNG image. Memo cards are not included.",
+        "On very narrow screens, both buttons show only an icon. The green one is Export Excel, the one next to it is Save Chart.",
         "Files go to this PC's Downloads folder and are also saved on the server PC under D:\\온도데이터, in the '엑셀 내려받기' and '트렌드 저장' folders."
       ]
     },
@@ -529,6 +530,13 @@
       "body": [
         "Tap a switch to hide or show that line on the chart. Tapping a name in the legend under the chart does the same.",
         "Only lines that are on go into Export Excel."
+      ]
+    },
+    "toggleAll": {
+      "title": "Select all · Clear all",
+      "body": [
+        "[Select all] shows every line, and [Clear all] hides every line.",
+        "After Clear all, turn on only the switches you want to compare lines one by one."
       ]
     },
     "focus": {
