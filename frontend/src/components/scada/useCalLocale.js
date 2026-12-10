@@ -15,10 +15,21 @@ import { useTranslation } from 'react-i18next';
 registerLocale('ko', ko);
 registerLocale('en', enUS);
 
-/** 달력 props 중 언어에 따라 바뀌는 것만 — 각 화면의 calProps에 펼쳐 넣는다 */
+/* 손가락으로 쓰는 기기(태블릿)인지. 네 화면이 모두 이 훅을 펼쳐 넣으므로
+   기기에 따라 갈리는 달력 동작도 여기 같이 둔다. */
+const IS_TOUCH = typeof window !== 'undefined'
+  && window.matchMedia?.('(pointer: coarse)').matches;
+
+/** 달력 props 중 언어·기기에 따라 바뀌는 것 — 각 화면의 calProps에 펼쳐 넣는다 */
 export default function useCalLocale() {
   const { t, i18n } = useTranslation();
   return {
+    /* 태블릿에서는 시각을 눌러도 달력을 닫지 않는다(2026-12-10 사용자 지정).
+       라이브러리 기본은 시각을 고르면 달력을 닫고 입력칸에 초점을 되돌리는데,
+       그러면 달력은 사라지고 화상 키보드가 다시 올라온다. 끄면 달력은 남고
+       초점이 시각 목록에 머물러 키보드는 내려간다. 닫기는 달력 바깥을 누르면 된다.
+       PC는 그대로 — 클릭 한 번에 닫히는 편이 빠르다. */
+    shouldCloseOnSelect: !IS_TOUCH,
     locale: i18n.language === 'en' ? 'en' : 'ko',
     timeCaption: t('cal.time'),
     dateFormatCalendar: t('cal.title'),

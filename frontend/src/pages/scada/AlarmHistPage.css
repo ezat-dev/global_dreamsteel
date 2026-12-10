@@ -205,9 +205,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-.ah-cal .react-datepicker__day:hover {
-  border-radius: 7px;
-  background: var(--hmi-panel-dark);
+/* 마우스가 있는 기기에서만 — 태블릿은 손가락을 뗀 뒤에도 :hover가 눌린 칸에
+   남는다. 이 규칙이 선택 규칙보다 구체적(:hover 한 단)이라, 방금 고른 날짜가
+   밝은 파랑 대신 어두운 회색으로 덮여 보였다(2026-12-10 태블릿 지적). */
+@media (hover: hover) {
+  .ah-cal .react-datepicker__day:hover {
+    border-radius: 7px;
+    background: var(--hmi-panel-dark);
+  }
 }
 
 .ah-cal .react-datepicker__day--outside-month {
@@ -220,8 +225,11 @@
   box-shadow: inset 0 0 0 1px var(--hmi-shadow-dark);
 }
 
+/* :hover 짝까지 적는다 — 선택된 칸 위에 마우스를 올려도 회색으로 바뀌지 않게 */
 .ah-cal .react-datepicker__day--selected,
-.ah-cal .react-datepicker__day--keyboard-selected {
+.ah-cal .react-datepicker__day--selected:hover,
+.ah-cal .react-datepicker__day--keyboard-selected,
+.ah-cal .react-datepicker__day--keyboard-selected:hover {
   border-radius: 7px;
   background: var(--hmi-blue-edge);
   color: #ffffff;
@@ -267,11 +275,15 @@
   font-variant-numeric: tabular-nums;
 }
 
-.ah-cal .react-datepicker__time-list-item:hover {
-  background: var(--hmi-panel-dark) !important;
+/* 날짜 칸과 같은 이유로 마우스 기기에서만 */
+@media (hover: hover) {
+  .ah-cal .react-datepicker__time-list-item:hover {
+    background: var(--hmi-panel-dark) !important;
+  }
 }
 
-.ah-cal .react-datepicker__time-list-item--selected {
+.ah-cal .react-datepicker__time-list-item--selected,
+.ah-cal .react-datepicker__time-list-item--selected:hover {
   background: var(--hmi-blue-edge) !important;
   color: #ffffff !important;
   font-weight: 700 !important;
