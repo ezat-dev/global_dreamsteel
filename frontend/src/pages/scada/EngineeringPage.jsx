@@ -59,17 +59,21 @@ const SECTIONS = [
 
        출구 셋은 구동화면에서 쓰던 이름 그대로(DB에는 이 폴더 12에 같은 주소 R960/R962/R964로
        한 줄씩 넣는다). 입구 셋은 출구와 짝이 되게 이름만 지어 두었다 — 매핑은 나중에 하고,
-       DB에 없는 동안은 '---'로 남는다. min/max는 구동화면에서 쓰던 그대로다. */
+       DB에 없는 동안은 '---'로 남는다.
+
+       2026-12-10 사용자 지시로 여섯 칸 모두 0~600, 소수 한 자리(decimals: 1)를 받는다 —
+       온도제어 P(TempZonePanel DECIMALS)와 같은 규칙으로 PLC엔 ×10 정수(12.5 → 125)를
+       쓰고, 읽은 값은 ÷10 해서 보여 준다. */
     key: 'autoTime',
     items: [
-      { tag: 'charge_product_sort_delay_time', unit: 'sec', min: 0, max: 600 },       // 입구제품 정렬(지연)시간
-      { tag: 'charge_product_detect_clear_time', unit: 'sec', min: 0, max: 600 },     // 입구 제품 감지 해제TIME
-      { tag: 'charge_side_conveyor_forward_time', unit: 'sec', min: 15, max: 50 },    // 입구 SIDE CONVEYOR 전진 TIME
-      { spare: true },                                                                 // 예비(번호만)
+      { tag: 'charge_product_sort_delay_time', unit: 'sec', min: 0, max: 600, decimals: 1 },       // 입구제품 정렬(지연)시간
+      { tag: 'charge_product_detect_clear_time', unit: 'sec', min: 0, max: 600, decimals: 1 },     // 입구 제품 감지 해제TIME
+      { tag: 'charge_side_conveyor_forward_time', unit: 'sec', min: 0, max: 600, decimals: 1 },    // 입구 SIDE CONVEYOR 전진 TIME
+      { spare: true },                                                                              // 예비(번호만)
       // groupStart — 여기부터 출구. 줄 위에 굵은 선을 그어 입구와 가른다(EngineeringPage.css .is-group-start)
-      { tag: 'discharge_product_sort_delay_time', unit: 'sec', min: 0, max: 600, groupStart: true }, // 출구제품 정렬(지연)시간
-      { tag: 'discharge_product_detect_clear_time', unit: 'sec', min: 0, max: 600 },  // 출구 제품 감지 해제TIME
-      { tag: 'discharge_side_conveyor_forward_time', unit: 'sec', min: 15, max: 50 }, // 출구 SIDE CONVEYOR 전진 TIME
+      { tag: 'discharge_product_sort_delay_time', unit: 'sec', min: 0, max: 600, decimals: 1, groupStart: true }, // 출구제품 정렬(지연)시간
+      { tag: 'discharge_product_detect_clear_time', unit: 'sec', min: 0, max: 600, decimals: 1 },  // 출구 제품 감지 해제TIME
+      { tag: 'discharge_side_conveyor_forward_time', unit: 'sec', min: 0, max: 600, decimals: 1 }, // 출구 SIDE CONVEYOR 전진 TIME
       { spare: true },                                                                 // 예비(번호만)
     ],
   },
@@ -158,19 +162,24 @@ export default function EngineeringPage() {
       });
   };
 
-  /* 값을 못 받았으면 0이 아니라 '---'다 — 0으로 그리면 "설정이 0"으로 읽힌다 */
-  const text = (tag) => {
+  /* 값을 못 받았으면 0이 아니라 '---'다 — 0으로 그리면 "설정이 0"으로 읽힌다.
+     소수 칸(decimals)은 PLC 정수를 10^자릿수로 나눠 보여 준다. 숫자가 아니면 받은 그대로 둔다 */
+  const text = (tag, d = 0) => {
     const v = tagValues?.[tag];
-    return v == null || v === '' ? '---' : String(v);
+    if (v == null || v === '') return '---';
+    const n = Number(v);
+    return d > 0 && Number.isFinite(n) ? (n / 10 ** d).toFixed(d) : String(v);
   };
 
-  /* 숫자패드가 문자열을 준다. C#은 PLC 워드를 정수로만 읽고 쓰므로 정수로 맞춘다
-     (숫자패드가 소수점을 이미 막고 있지만 다른 화면들과 같은 마지막 방어선이다). */
-  const handleWrite = (tag, value) => {
-    const num = Math.round(Number(value));
+  /* 숫자패드가 문자열을 준다. C#은 PLC 워드를 정수로만 읽고 쓰므로 정수로 맞춘다.
+     소수 칸은 10^자릿수를 곱한 뒤 반올림한다(12.3*10 = 122.999…라 자르면 안 된다).
+     정수 칸은 숫자패드가 소수점을 막고 있어 반올림이 마지막 방어선일 뿐이다. */
+  const handleWrite = (tag, value, d = 0) => {
+    const num = Math.round(Number(value) * 10 ** d);
     if (!Number.isFinite(num)) return;
     setWriteError('');
-    writeTag(ENG_FOLDER_ID, tag, num)
+    // 소수 칸은 로그에 PLC 값(125) 대신 넣은 값(12.5)이 남도록 화면 값을 같이 넘긴다
+    writeTag(ENG_FOLDER_ID, tag, num, true, d > 0 ? (num / 10 ** d).toFixed(d) : undefined)
       .catch((e) => setWriteError(`${tag} — ${e.message}`));
   };
 
@@ -225,8 +234,8 @@ export default function EngineeringPage() {
                         </span>
                         <span className="eng-value">
                           <LedInput
-                            value={text(it.tag)}
-                            onChange={(v) => handleWrite(it.tag, v)}
+                            value={text(it.tag, it.decimals)}
+                            onChange={(v) => handleWrite(it.tag, v, it.decimals)}
                             color="green"
                             unit={it.unit}
                             size="sm"
@@ -234,6 +243,7 @@ export default function EngineeringPage() {
                             title={`${label} / ${it.tag}`}
                             min={it.min}
                             max={it.max}
+                            decimals={it.decimals ?? 0}
                           />
                         </span>
                       </>

@@ -807,7 +807,7 @@
       "title": "Drive Auto-Run TIME Settings",
       "body": [
         "Rows 1–3 are the charge side and rows 5–7 the discharge side auto-run times (rows 4 and 8 are empty). Tap a box to open the number pad; the value (seconds) is applied right away.",
-        "Input ranges — align (delay) TIME 0–600, product detect clear TIME 0–600, SIDE CONVEYOR forward TIME 15–50. Values outside the range cannot be entered."
+        "Input range — all six fields accept 0–600 sec, with up to one decimal place. Values outside the range cannot be entered."
       ]
     },
     "operation": {
