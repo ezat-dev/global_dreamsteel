@@ -29,6 +29,7 @@
     "sol": { "on": "SOL OPEN", "off": "SOL SHUT", "unknown": "SOL" }
   },
   "pipeTip": "{{tag}} — read only / green {{on}} at {{g}}, red {{off}} at {{r}}",
+  "o2Title": "O2 SENSOR",
   "o2Tip": "O2 SENSOR — read only / o2_pv (R805)",
   "motorPct": { "air": "ADDITION BLOWER control motor", "gas": "ADDITION GAS control motor" },
   "motorPctTip": "{{name}} (%) — read only / {{tag}}",

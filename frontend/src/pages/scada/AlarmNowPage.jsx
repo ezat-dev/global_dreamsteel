@@ -99,7 +99,7 @@ export default function AlarmNowPage() {
      머리 높이만 차지한다. */
   const columns = useMemo(
     () => [
-      { title: 'NO', formatter: 'rownum', hozAlign: 'center', width: 56 },
+      { title: t('common:term.no'), formatter: 'rownum', hozAlign: 'center', width: 64 },
       { title: t('common:alarmCol.tagName'), field: 'tagName', minWidth: 110, widthGrow: 2, tooltip: true, hozAlign: 'center' },
       { title: t('common:alarmCol.address'), field: 'address', width: 90, hozAlign: 'center' },
       // msgShown — 화면 언어의 경보주석(아래 histTableRows가 붙인다. 영문이 비어 있으면 한글)

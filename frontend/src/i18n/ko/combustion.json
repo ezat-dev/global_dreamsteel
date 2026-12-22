@@ -1,18 +1,18 @@
 {
   "device": {
-    "mainGas": "MAIN GAS",
-    "blower": "연소 BLOWER"
+    "mainGas": "메인 가스",
+    "blower": "연소 블로워"
   },
   "lamp": {
     "main_gas_pressure_normal_lamp": "압력 정상",
-    "main_gas_sol_close_lamp": "SOL닫힘",
+    "main_gas_sol_close_lamp": "솔밸브 닫힘",
     "combustion_blower_pressure_abnormal_lamp": "압력 이상",
     "misfire_alarm_misfire_lamp": "실화",
     "burner_alarm_abnormal_lamp": "이상"
   },
   "nextBurner": {
     "label": "버너 제어 순서:",
-    "tip": "{{n}}ZONE {{row}} 버너 제어 순서 — 태그: {{tag}}"
+    "tip": "{{n}}존 {{row}} 버너 제어 순서 — 태그: {{tag}}"
   },
   "purgeBtn": {
     "on": "퍼지 시작",
@@ -28,7 +28,7 @@
   },
   "pipe": {
     "press": { "on": "압력 정상", "off": "압력 이상", "unknown": "압력" },
-    "sol": { "on": "SOL열림", "off": "SOL닫힘", "unknown": "SOL" }
+    "sol": { "on": "솔밸브 열림", "off": "솔밸브 닫힘", "unknown": "솔밸브" }
   },
   "pipeTip": "{{tag}} — 읽기 전용 / 1이면 초록 {{on}}, 0이면 빨강 {{off}}",
   "pipeTipZero": "{{tag}} — 읽기 전용 / 0이면 초록 {{on}}, 1이면 빨강 {{off}}",
@@ -36,7 +36,7 @@
     "on": "자동\n연소",
     "off": "수동\n연소"
   },
-  "zoneBurners": "{{n}}ZONE 개별연소",
+  "zoneBurners": "{{n}}존 개별연소",
   "action": {
     "misfire": "실화 알람",
     "burner": "버너 알람",
@@ -44,24 +44,24 @@
   },
   "resetTip": "{{cmd}} / 램프 {{lamp}} — {{sec}}초 누르면 전송 (색은 늘 노랑)",
   "litTip": "{{what}} — 읽기 전용 / {{tag}} — 1이면 켜짐",
-  "pvWhat": "{{n}}ZONE 현재온도(PV)",
+  "pvWhat": "{{n}}존 현재온도",
   "modal": {
-    "title": "{{zone}}ZONE BURNER 운전",
+    "title": "{{zone}}존 버너 운전",
     "top": "위 줄",
     "bottom": "아래 줄",
-    "burnOn": "연소 ON",
-    "burnOff": "연소 OFF",
+    "burnOn": "연소 시작",
+    "burnOff": "연소 정지",
     "purgeName": "{{zone}}존 퍼지",
     "purgeStart": "퍼지 시작",
     "purgeStop": "퍼지 정지"
   },
   "art": {
-    "main_gas_valve_lamp": "MAIN GAS 압력 조절밸브",
-    "main_gas_valve2_lamp": "MAIN GAS 압력 조절밸브 2",
-    "main_gas_valve3_lamp": "MAIN GAS 압력 조절밸브 3",
-    "main_gas_sol_valve_lamp": "MAIN GAS 솔레노이드 밸브",
-    "combustion_blower_valve_lamp": "연소 BLOWER 압력 조절밸브",
-    "combustion_blower_motor_lamp": "연소 BLOWER 송풍기",
+    "main_gas_valve_lamp": "메인 가스 압력 조절밸브",
+    "main_gas_valve2_lamp": "메인 가스 압력 조절밸브 2",
+    "main_gas_valve3_lamp": "메인 가스 압력 조절밸브 3",
+    "main_gas_sol_valve_lamp": "메인 가스 솔레노이드 밸브",
+    "combustion_blower_valve_lamp": "연소 블로워 압력 조절밸브",
+    "combustion_blower_motor_lamp": "연소 블로워 송풍기",
     "thunder": "번개 {{n}}",
     "fire": "불꽃 {{n}}",
     "gasValve": "가스 밸브 {{n}}",

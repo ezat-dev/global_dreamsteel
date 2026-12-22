@@ -65,25 +65,25 @@ export default function AtmosValvePanel({
 
   return (
     <div className="at-valve">
-      <div className="at-valve-title">ADDITION CONTROL MOTOR VALVE</div>
+      <div className="at-valve-title">{t('common:term.addValve')}</div>
 
       <div className="at-valve-body">
         <div className="at-valve-boxes">
           {/* 좌: 현재값 / 설정값 / 출력 */}
           <div className="at-box">
             <div className="at-field">
-              <label>PV</label>
+              <label>{t('common:term.pv')}</label>
               <LedInput value={data.pv} color="red" unit="mmV" title={title('pv', true)} readOnly />
             </div>
             <div className="at-field">
-              <label>SV</label>
+              <label>{t('common:term.sv')}</label>
               <LedInput
                 value={data.sv} onChange={set('sv')} color="green" unit="mmV"
                 title={title('sv')} label={t('valve.svLabel')} {...RANGE.sv}
               />
             </div>
             <div className="at-field">
-              <label>MV</label>
+              <label>{t('common:term.mv')}</label>
               <LedInput value={data.mv} color="orange" unit="%" title={title('mv', true)} readOnly />
             </div>
           </div>
@@ -146,7 +146,7 @@ export default function AtmosValvePanel({
               (온도제어 화면과 같은 규칙). 모드를 못 읽었으면 열어 둔다 — 실제로 수동인데
               잠가 버리면 정작 필요할 때 손을 못 댄다. */}
           <div className={`at-manual${isAuto === true ? ' is-off' : ''}`}>
-            <span className="at-manual-label">MANUAL MV</span>
+            <span className="at-manual-label">{t('common:term.manualMv')}</span>
             <LedInput
               value={data.manualMv} onChange={set('manualMv')} color="green" unit="%"
               title={title('manualMv')}

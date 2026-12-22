@@ -21,6 +21,7 @@
     "range_lo": "Output low limit (MV%)"
   },
   "limitTitle": "OUTPUT LIMIT",
+  "limitUnit": "(MV%)",
   "high": "High",
   "low": "Low"
 }

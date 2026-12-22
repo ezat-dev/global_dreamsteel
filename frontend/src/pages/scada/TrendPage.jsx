@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import DatePicker from 'react-datepicker';
 import { format, subHours } from 'date-fns';
 import { useTranslation } from 'react-i18next';
+import appI18n from '../../i18n';
 import { IconFileSpreadsheet, IconPhotoDown } from '@tabler/icons-react';
 import Highcharts from 'highcharts';
 /* 차트를 그림 파일로 저장하는 기능. 두 모듈이 한 쌍이다 —
@@ -85,20 +86,25 @@ async function svgToPngBlob(svg, scale) {
    참고 화면에는 예열대·냉각대(1)·냉각대(2)도 있었는데, 이 설비에는 해당 PLC 태그가
    없어서 뺐다. 태그가 생기면 tb_temp_tag에 넣고(C#이 스냅샷 컬럼을 자동 추가한다)
    여기에 줄을 추가하면 된다. */
+/* 존 선은 zone 번호만 두고 이름은 rowLabel이 언어에 맞춰 만든다(한글 1존 / 영어 1ZONE).
+   O2는 두 언어가 같아 label을 그대로 쓴다. */
 const VALUE_ROWS = [
-  { key: 'zone1Pv', label: '1ZONE', color: '#ff8fa3', unit: '℃' },
-  { key: 'zone2Pv', label: '2ZONE', color: '#ffe000', unit: '℃' },
-  { key: 'zone3Pv', label: '3ZONE', color: '#ff8c00', unit: '℃' },
-  { key: 'zone4Pv', label: '4ZONE', color: '#ff1a1a', unit: '℃' },
-  { key: 'zone5Pv', label: '5ZONE', color: '#ff00e0', unit: '℃' },
+  { key: 'zone1Pv', zone: 1, color: '#ff8fa3', unit: '℃' },
+  { key: 'zone2Pv', zone: 2, color: '#ffe000', unit: '℃' },
+  { key: 'zone3Pv', zone: 3, color: '#ff8c00', unit: '℃' },
+  { key: 'zone4Pv', zone: 4, color: '#ff1a1a', unit: '℃' },
+  { key: 'zone5Pv', zone: 5, color: '#ff00e0', unit: '℃' },
   /* 참고 화면은 #9933ff였는데 어두운 바탕에서 가라앉아 한 단 밝게 올렸다 */
-  { key: 'zone6Pv', label: '6ZONE', color: '#a86bff', unit: '℃' },
-  { key: 'zone7Pv', label: '7ZONE', color: '#c8a2ff', unit: '℃' },
+  { key: 'zone6Pv', zone: 6, color: '#a86bff', unit: '℃' },
+  { key: 'zone7Pv', zone: 7, color: '#c8a2ff', unit: '℃' },
   /* O2는 참고 화면에서 4ZONE과 같은 빨강이었다. 값 판에서는 이름이 붙어 구분되지만
      차트에서는 같은 색 선 두 개가 겹쳐 어느 쪽인지 알 수 없다. 단위도 축도 다른
      값이라(오른쪽 mmV) 아예 계열이 다른 청록으로 뗐다. */
   { key: 'o2Pv', label: 'O2', color: '#22d3ee', unit: 'mmV' },
 ];
+
+/** 선 이름 — 지금 언어로. 차트 설정(chartOptions)은 i18n.language가 바뀌면 다시 만들어진다 */
+const rowLabel = (r) => (r.zone ? appI18n.t('common:term.zone', { n: r.zone }) : r.label);
 
 /* 차트 안쪽 색. CSS 변수는 Highcharts가 못 읽으므로(캔버스가 아니라 SVG 속성으로
    들어간다) 여기에 같은 값을 둔다 — TrendPage.css의 --g-ink/--g-muted와 짝이다. */
@@ -261,7 +267,7 @@ const excelCols = (hidden, timeTitle) => [
   { title: timeTitle, value: (r) => format(new Date(r.t), QUERY_FORMAT) },
   ...VALUE_ROWS
     .filter((r) => !hidden[r.key])
-    .map((r) => ({ title: `${r.label}(${r.unit})`, field: r.key })),
+    .map((r) => ({ title: `${rowLabel(r)}(${r.unit})`, field: r.key })),
 ];
 
 /* 카드 한 장의 크기. 자리를 겹치지 않게 미리 계산해야 해서 CSS가 아니라 여기서 정한다
@@ -356,7 +362,7 @@ export default function TrendPage() {
     const rg = row ? rangeOf(row) : base;
     const color = row ? row.color : AX_TEXT;
     return {
-      title: { text: row ? `${row.label} (${unit})` : unit, style: { fontSize: '11px', color, fontWeight: row ? '700' : 'normal' } },
+      title: { text: row ? `${rowLabel(row)} (${unit})` : unit, style: { fontSize: '11px', color, fontWeight: row ? '700' : 'normal' } },
       min: rg.min,
       max: rg.max,
       /* 고른 선이 기본 범위면 기준 눈금과 같은 눈금을 쓴다(색만 바뀐다) —
@@ -891,7 +897,7 @@ export default function TrendPage() {
     },
 
     series: VALUE_ROWS.map((r) => ({
-      name: r.label,
+      name: rowLabel(r),
       color: r.color,
       // 단위 쪽 축에 붙는다 — 1~7존은 모두 오른쪽 축, O2는 왼쪽 축
       yAxis: AXIS_BY_UNIT[r.unit] ?? 1,
@@ -1250,11 +1256,11 @@ export default function TrendPage() {
                   onClick={() => toggleFocus(r.key)}
                   aria-pressed={focusKey === r.key}
                   title={t(focusKey === r.key ? 'focusOffTip' : 'focusOnTip', {
-                    label: r.label,
+                    label: rowLabel(r),
                     side: t(r.unit === 'mmV' ? 'left' : 'right'),
                   })}
                 >
-                  {r.label}
+                  {rowLabel(r)}
                 </button>
 
                 <button
@@ -1262,7 +1268,7 @@ export default function TrendPage() {
                   className={`tr-toggle${on ? ' is-on' : ''}`}
                   onClick={() => toggleSeries(r.key)}
                   aria-pressed={on}
-                  title={t(on ? 'hideTip' : 'showTip', { label: r.label })}
+                  title={t(on ? 'hideTip' : 'showTip', { label: rowLabel(r) })}
                 >
                   {/* 손잡이 — 켜지면 오른쪽으로 미끄러진다(CSS transform) */}
                   <i />
@@ -1282,7 +1288,7 @@ export default function TrendPage() {
                     const rangeText = <><span className="tr-vrange-word">{`${t('rangeWord')} `}</span>{`${rg.min} ~ ${rg.max}`}</>;
                     const cls = `tr-vrange${rg.custom ? ' is-custom' : ''}`;
                     const tempId = ranges[r.key]?.tempId;
-                    const what = t('rangeWhat', { label: r.label, min: rg.min, max: rg.max, unit: r.unit })
+                    const what = t('rangeWhat', { label: rowLabel(r), min: rg.min, max: rg.max, unit: r.unit })
                       + (rg.custom ? '' : ` (${t('defaultMark')})`);
                     return canEditRange && tempId != null ? (
                       <button

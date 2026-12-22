@@ -614,13 +614,13 @@ export default function AtmospherePage() {
                 </span>
                 {d.state && (
                   <span className={`at-openclose at-dev--${d.key}`} style={d.state}>
-                    {cmdButtons(d.onCmd, d.offCmd, 'OPEN', 'CLOSE', d.momentary)}
+                    {cmdButtons(d.onCmd, d.offCmd, t('common:term.open'), t('common:term.close'), d.momentary)}
                   </span>
                 )}
                 {/* 상자 안 ON/OFF — 위 OPEN/CLOSE와 같은 동작, 태그만 다르다(블로워만, DEVICE_PANELS의 boxState) */}
                 {d.boxState && (
                   <span className="at-openclose at-openclose--box" style={d.boxState}>
-                    {cmdButtons(d.boxOnCmd, d.boxOffCmd, 'ON', 'OFF', d.momentary)}
+                    {cmdButtons(d.boxOnCmd, d.boxOffCmd, t('common:term.run'), t('common:term.stop'), d.momentary)}
                   </span>
                 )}
               </Fragment>
@@ -676,7 +676,7 @@ export default function AtmospherePage() {
                 style={{ left: O2_PANEL.left, top: o.top }}
               >
                 <em className="at-plate at-plate--o2" style={{ width: O2_PANEL.titleWidth }}>
-                  O2 SENSOR
+                  {t('o2Title')}
                 </em>
                 <em
                   className="at-val"

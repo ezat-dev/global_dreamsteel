@@ -154,7 +154,7 @@ export default function AlarmHistPage() {
      widthGrow를 준 태그이름·경보주석이 나눠 가진다(넓은 화면에서는 그게 대부분이다). */
   const columns = useMemo(
     () => [
-      { title: 'NO', formatter: 'rownum', hozAlign: 'center', width: 56 },
+      { title: t('common:term.no'), formatter: 'rownum', hozAlign: 'center', width: 64 },
       /* 열 머리의 검색칸(headerFilter) — 조회는 기간으로 하고, 받아온 목록 안에서
          다시 좁힐 때 쓴다. 서버에 다시 묻지 않고 화면에 있는 행만 거른다. */
       {

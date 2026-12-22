@@ -429,10 +429,17 @@
 }
 
 .at-field label {
-  width: 22px;
+  min-width: 22px;
   flex-shrink: 0;
+  white-space: nowrap;
   font-size: 13px;
   font-weight: 700;
+}
+
+/* 왼쪽 상자(현재값/설정값/출력) — 한글은 세 글자라 22px에 못 들어가 한 글자씩 접혔다.
+   셋 중 가장 긴 글자 폭으로 맞춰 LED 칸 왼쪽 끝을 줄 세운다. */
+.at-box:first-child .at-field label {
+  min-width: 42px;
 }
 
 /* 단위 글자 수가 달라도(mmV vs %) LED 폭이 어긋나지 않게 단위칸을 고정한다 */

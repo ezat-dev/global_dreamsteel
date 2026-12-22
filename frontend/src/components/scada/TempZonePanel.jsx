@@ -133,7 +133,7 @@ export default function TempZonePanel({
         {/* 게이지 3개 + 그 아래 실제 값 입력 */}
         <div className="tz-gauges">
           <div className="tz-gauge-col">
-            <BarGauge label="PV" color="red" value={raw('pv')} max={1000} ticks={TEMP_TICKS} />
+            <BarGauge label={t('common:term.pv')} color="red" value={raw('pv')} max={1000} ticks={TEMP_TICKS} />
             <LedInput
               value={text('pv')} color="red" unit="℃" readOnly
               title={t('pvTip', { tag: tag('pv') })}
@@ -141,7 +141,7 @@ export default function TempZonePanel({
           </div>
           <div className="tz-gauge-col">
             {/* 게이지와 칸은 Working SV(1존 R102)를 보여주고, 입력은 설정 SV(1존 R120)로 나간다 */}
-            <BarGauge label="SV" color="green" value={raw('sv')} max={1000} ticks={TEMP_TICKS} />
+            <BarGauge label={t('common:term.sv')} color="green" value={raw('sv')} max={1000} ticks={TEMP_TICKS} />
             <LedInput
               value={text('sv')} onChange={(v) => writeNumber('sv_cmd', v)}
               color="green" unit="℃"
@@ -150,7 +150,7 @@ export default function TempZonePanel({
             />
           </div>
           <div className="tz-gauge-col">
-            <BarGauge label="MV" color="blue" value={raw('mv')} max={100} ticks={MV_TICKS} />
+            <BarGauge label={t('common:term.mv')} color="blue" value={raw('mv')} max={100} ticks={MV_TICKS} />
             <LedInput
               value={text('mv')} color="blue" unit="%" readOnly
               title={t('mvTip', { tag: tag('mv') })}
@@ -221,7 +221,7 @@ export default function TempZonePanel({
           </div>
 
           <div className="tz-side-group tz-limit">
-            <div className="tz-limit-title">{t('limitTitle')}<br />(MV%)</div>
+            <div className="tz-limit-title">{t('limitTitle')}<br />{t('limitUnit')}</div>
             <div className="tz-field"><label>{t('high')}</label>
               <LedInput {...rwProps('range_hi')} color="yellow" size="sm" /></div>
             <div className="tz-field"><label>{t('low')}</label>

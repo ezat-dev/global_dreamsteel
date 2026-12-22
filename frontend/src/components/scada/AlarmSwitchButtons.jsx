@@ -21,8 +21,8 @@ import { beginPress, endPress } from './pressGuard';
    =========================================================================== */
 
 const SWITCHES = [
-  { tag: 'alarm_reset', text: 'ALARM RESET' },
-  { tag: 'alarm_horn_stop', text: 'HORN STOP' },
+  { tag: 'alarm_reset', text: 'common:term.alarmReset' },   // text는 사전 키
+  { tag: 'alarm_horn_stop', text: 'common:term.hornStop' },
 ];
 
 const POLL_MS = PLC_POLL_MS;
@@ -126,7 +126,7 @@ export default function AlarmSwitchButtons({
           data-tag={b.tag}
           title={t('hmi.pressMomentary', { tag: b.tag })}
         >
-          {b.text}
+          {t(b.text)}
         </button>
       ))}
       {/* 쓰기 실패 안내 — 화면 틀(.hmi-root)로 꺼내서 띄운다. 머리줄 제목 칸은 backdrop-filter가

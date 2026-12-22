@@ -159,8 +159,8 @@ const FACILITY_OFF_BTN_TAG = 'facility_off_temp_toggle_button';
    값을 쓰는 태그와 상태를 읽는 태그가 하나다 — 짝이 되는 _lamp가 없다.
    누르는 순간 1이 나가고(누름 지연 시간 없음) 떼면 0, 그리고 1인 동안 버튼이 초록으로 켜진다. */
 const ALARM_SWITCHES = [
-  { tag: 'alarm_reset', text: 'ALARM RESET' },
-  { tag: 'alarm_horn_stop', text: 'HORN STOP' },
+  { tag: 'alarm_reset', text: 'common:term.alarmReset' },   // text는 사전 키
+  { tag: 'alarm_horn_stop', text: 'common:term.hornStop' },
 ];
 
 /* 이 판의 두 버튼은 쓰는 태그가 곧 상태 태그다 — 다른 조작 버튼처럼 _lamp를 보지
@@ -397,7 +397,7 @@ const NOTES = [
   /* lamp를 주면 글자 뒤에 빨간 램프 칸이 붙는다 — 이 줄의 "OFF"는 설명이 아니라
      설비가 실제로 꺼졌음을 알리는 표시등이다. */
   {
-    key: 'tempOff', cx: 809, top: 372, lamp: 'OFF',
+    key: 'tempOff', cx: 809, top: 372, lamp: 'common:term.stop',   // 사전 키(한글 '정지' / 영어 'OFF')
     /* 앞의 빨간 숫자를 PLC에서 읽는다. 못 읽으면 '---'로 둔다 — 0으로 그리면
        0℃ 이하에서 끈다는 말이 되어 설정을 잘못 읽는다. */
     valueTag: 'facility_off_temp',
@@ -654,6 +654,8 @@ function OnOffButton({
 }) {
   const { t } = useTranslation('drive');
   const cmd = driveCmd(unit, action);
+  /* 글자는 사전에서 — 한글 운전/정지, 영어 ON/OFF */
+  const label = t(action === 'on' ? 'common:term.run' : 'common:term.stop');
   return (
     <button
       type="button"
@@ -663,10 +665,10 @@ function OnOffButton({
       onPointerDown={() => onPress(cmd)}
       data-tag={cmd}
       title={t('panel.onoffTip', {
-        title, action: action.toUpperCase(), sec: holdMs / 1000, cmd, lamp: lampOf(cmd),
+        title, action: label, sec: holdMs / 1000, cmd, lamp: lampOf(cmd),
       })}
     >
-      {action.toUpperCase()}
+      {label}
       {heldTag === cmd && (
         <span className="dr-hold-bar" style={{ animationDuration: `${holdMs}ms` }} />
       )}
@@ -720,7 +722,7 @@ function DrivePanel({
       <div className="dr-drive-row">
         {/* eslint-disable-next-line react/jsx-props-no-spreading */}
         <OnOffButton {...btnProps} action="on" />
-        <span className="dr-drive-tag">PV</span>
+        <span className="dr-drive-tag">{t('common:term.pv')}</span>
         <LedInput
           value={text(pvTag)}
           readOnly
@@ -735,7 +737,7 @@ function DrivePanel({
       <div className="dr-drive-row is-sv">
         {/* eslint-disable-next-line react/jsx-props-no-spreading */}
         <OnOffButton {...btnProps} action="off" />
-        <span className="dr-drive-tag">SV</span>
+        <span className="dr-drive-tag">{t('common:term.sv')}</span>
         <LedInput
           value={text(svTag)}
           onChange={(v) => onSv(svTag, v)}
@@ -1156,7 +1158,7 @@ export default function DrivePage() {
         <LampList title={t('group.entCond')} lamps={ENT_CONDITIONS} values={tagValues} className="dr-cond" />
 
         <div className="hmi-group dr-panel dr-alarm-sw">
-          <span className="hmi-group-title">ALARM SWITCH</span>
+          <span className="hmi-group-title">{t('common:term.alarmSwitch')}</span>
           {/* 경보 세 화면 머리줄의 같은 버튼과 동작이 같다 — 누르는 순간 1, 떼면 0(누름 지연 시간 없음).
               그래서 진행 바도 없다. disabled를 걸지 않는 이유는 다른 momentary 버튼과 같다:
               비활성 요소는 뗌 이벤트를 못 받아서 비트가 1로 남는다. */}
@@ -1171,7 +1173,7 @@ export default function DrivePage() {
               data-tag={b.tag}
               title={t('common:hmi.pressMomentary', { tag: b.tag })}
             >
-              {b.text}
+              {t(b.text)}
             </button>
           ))}
         </div>
@@ -1253,13 +1255,13 @@ export default function DrivePage() {
                 style={{ right: ZONE_LEFT + (n - 1) * ZONE_STEP, width: ZONE_W, top: 225, gap: 15 }}
               >
                 {/* 사진의 표기는 ZONE1이 아니라 1ZONE이다. */}
-                <div className="dr-zone-title">{`${n}ZONE`}</div>
-                <ValueBox label="PV" hint={t('common:hmi.zonePv', { n })} value={zoneText(n, 'pv')} tag={zoneTag(n, 'pv')} />
+                <div className="dr-zone-title">{t('common:term.zone', { n })}</div>
+                <ValueBox label={t('common:term.pv')}hint={t('common:hmi.zonePv', { n })} value={zoneText(n, 'pv')} tag={zoneTag(n, 'pv')} />
 
                 {/* SV는 설정값이라 눌러서 숫자패드로 넣는다. 글자색은 DrivePage.css의 --dr-sv.
                     표시는 tic_zN_sv(D100, 실제 적용 중인 목표값), 입력은 tic_zN_sv_cmd(R100). */}
                 <div className="dr-vbox">
-                  <span className="dr-vbox-label">SV</span>
+                  <span className="dr-vbox-label">{t('common:term.sv')}</span>
                   <LedInput
                     value={zoneText(n, 'sv')}
                     onChange={(v) => handleZoneSv(n, v)}
@@ -1385,7 +1387,7 @@ export default function DrivePage() {
                     onPointerDown={handleOffBtnPress}
                     title={t('note.offBtnTip', { tag: n.lampTag, sec: holdMs / 1000 })}
                   >
-                    {n.lamp}
+                    {t(n.lamp)}
                     {offBtnHeld && (
                       <span className="dr-hold-bar" style={{ animationDuration: `${holdMs}ms` }} />
                     )}

@@ -195,7 +195,7 @@ const DEVICE_PANELS = [
        1px로 붙어서, 크기가 같아도 BLOWER 버튼보다 커 보였다. */
     plate: { left: 15, top: 3, width: 'calc(var(--cb-box-w) - 30px)' },
     state: { left: 15, top: 36, width: 'calc(var(--cb-box-w) - 30px)' },
-    on: 'OPEN', off: 'CLOSE',
+    on: 'common:term.open', off: 'common:term.close',   // 사전 키
     /* OPEN/CLOSE 램프가 따로 있다 — 두 칸이 서로를 보고 그리지 않고 각자 1일 때 켜진다.
        둘 다 0이면 둘 다 꺼진 채로 둔다(동작 중이거나 어느 쪽도 아닌 상태). */
     onCmd: 'main_gas_open_cmd',   // M320 / 램프 M620 — 1이면 초록
@@ -209,7 +209,7 @@ const DEVICE_PANELS = [
        (--cb-blower-left = 1279 - 판 폭)이 움직인다 — 1920 화면에서 1117. */
     plate: { left: 'calc(var(--cb-blower-left) + 15px)', top: 3, width: 'calc(var(--cb-box-w) - 30px)' },
     state: { left: 'calc(var(--cb-blower-left) + 15px)', top: 36, width: 'calc(var(--cb-box-w) - 30px)' },
-    on: 'ON', off: 'OFF',
+    on: 'common:term.run', off: 'common:term.stop',   // 사전 키(한글 운전/정지, 영어 ON/OFF)
     /* MAIN GAS와 같은 구조 — ON/OFF 램프가 따로 있고 각자 1일 때 켜진다.
        이름이 cb_z1_b1_on_cmd(버너 "연소 ON")와 헷갈리지 않게 blower_로 뒀다. */
     onCmd: 'blower_on_cmd',   // M310 / 램프 M610 — 1이면 초록
@@ -305,20 +305,20 @@ const ZONE_BURN_BUTTONS = [
      kind: 'purgeState'  전 존 퍼지 상태 램프 하나 — 두 태그로 준비/중/완료를 가른다.
 
    판 제목은 combustion.json의 action.<key>, 표시 램프 글자는 lamp.<태그>다.
-   RESET은 두 언어가 같아 text를 그대로 두고, 퍼지 버튼은 purgeBtn.<labelKey>다. */
+   RESET 글자는 common:term.reset(text에 사전 키), 퍼지 버튼은 purgeBtn.<labelKey>다. */
 const ACTION_PANELS = [
   {
     key: 'misfire',   // 실화 알람
     items: [
       { tag: 'misfire_alarm_misfire_lamp', lit: ' is-alarm' },   // 실화
-      { text: 'RESET', kind: 'btn', cmd: 'misfire_alarm_reset_cmd' },
+      { text: 'common:term.reset', kind: 'btn', cmd: 'misfire_alarm_reset_cmd' },
     ],
   },
   {
     key: 'burner',    // 버너 알람
     items: [
       { tag: 'burner_alarm_abnormal_lamp', lit: ' is-alarm' },   // 이상
-      { text: 'RESET', kind: 'btn', cmd: 'burner_alarm_reset_cmd' },
+      { text: 'common:term.reset', kind: 'btn', cmd: 'burner_alarm_reset_cmd' },
     ],
   },
   {
@@ -659,7 +659,7 @@ export default function CombustionPage() {
                         data-tag={d.onCmd}
                         title={holdTip(d.onCmd)}
                       >
-                        {d.on}
+                        {t(d.on)}
                         {heldTag === d.onCmd && (
                           <span className="cb-hold-bar" style={{ animationDuration: `${holdMs}ms` }} />
                         )}
@@ -673,7 +673,7 @@ export default function CombustionPage() {
                         data-tag={d.offCmd}
                         title={holdTip(d.offCmd)}
                       >
-                        {d.off}
+                        {t(d.off)}
                         {heldTag === d.offCmd && (
                           <span className="cb-hold-bar" style={{ animationDuration: `${holdMs}ms` }} />
                         )}
@@ -682,8 +682,8 @@ export default function CombustionPage() {
                   ) : (
                     /* 명령 태그가 없는 설비 — 더미값 표시 전용(지금은 해당 설비 없음) */
                     <>
-                      <b className={`hmi-lampbox${devices[d.key] ? ' is-on' : ''}`}>{d.on}</b>
-                      <b className={`hmi-lampbox${devices[d.key] ? '' : ' is-alarm'}`}>{d.off}</b>
+                      <b className={`hmi-lampbox${devices[d.key] ? ' is-on' : ''}`}>{t(d.on)}</b>
+                      <b className={`hmi-lampbox${devices[d.key] ? '' : ' is-alarm'}`}>{t(d.off)}</b>
                     </>
                   )}
                 </em>
@@ -779,7 +779,7 @@ export default function CombustionPage() {
                 key={`zt${n}`}
                 style={{ left: topCx(n), top: ZONE_TITLE_TOP, width: ZONE_BOX_W }}
               >
-                {`${n}ZONE`}
+                {t('common:term.zone', { n })}
               </span>
             ))}
             {ZONES.map((n) => (
@@ -788,7 +788,7 @@ export default function CombustionPage() {
                 key={`pv${n}`}
                 style={{ left: topCx(n), top: ZONE_PV_TOP, width: ZONE_BOX_W }}
               >
-                <b>PV</b>
+                <b>{t('common:term.pv')}</b>
                 {/* 단위는 박스 밖에 — 아래 SV(LedInput)가 단위를 밖에 그려서 높이를 맞춘다 */}
                 <em
                   className="cb-val is-pv"
@@ -806,7 +806,7 @@ export default function CombustionPage() {
                 key={`sv${n}`}
                 style={{ left: topCx(n), top: ZONE_SV_TOP, width: ZONE_BOX_W }}
               >
-                <b>SV</b>
+                <b>{t('common:term.sv')}</b>
                 {/* 눌러서 숫자패드로 넣는다. 파란 박스 모양은 CombustionPage.css가 덮어쓴다. */}
                 <LedInput
                   value={zoneText(n, 'sv')}
@@ -911,7 +911,7 @@ export default function CombustionPage() {
                       data-tag={it.cmd}
                       title={t('resetTip', { cmd: it.cmd, lamp: lampOf(it.cmd), sec: holdMs / 1000 })}
                     >
-                      {it.text}
+                      {t(it.text)}
                       {heldTag === it.cmd && (
                         <span className="cb-hold-bar" style={{ animationDuration: `${holdMs}ms` }} />
                       )}

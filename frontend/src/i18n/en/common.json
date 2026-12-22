@@ -179,5 +179,24 @@
     "settingSaveFailed": "Could not save the setting ({{key}}).",
     "rangeSaveFailed": "Could not save the range.",
     "alarmLoadFailed": "Could not load alarms."
+  },
+  "term": {
+    "pv": "PV",
+    "sv": "SV",
+    "mv": "MV",
+    "manualMv": "MANUAL MV",
+    "zone": "{{n}}ZONE",
+    "open": "OPEN",
+    "close": "CLOSE",
+    "run": "ON",
+    "stop": "OFF",
+    "reset": "RESET",
+    "high": "HIGH",
+    "low": "LOW",
+    "no": "NO",
+    "alarmReset": "ALARM RESET",
+    "hornStop": "HORN STOP",
+    "alarmSwitch": "ALARM SWITCH",
+    "addValve": "ADDITION CONTROL MOTOR VALVE"
   }
 }

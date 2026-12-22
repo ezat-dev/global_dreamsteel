@@ -93,8 +93,8 @@ const DELAY_PANEL = { left: 1140, top: 556, width: 171 };
    읽는 태그와 쓰는 태그가 같다 — 숫자패드로 넣은 값이 이 태그로 나가고,
    화면에 보이는 값도 다음 폴링에서 이 태그로 돌아온다. */
 const DELAY_ROWS = [
-  { key: 'high', label: 'HIGH', tag: 'cooling_alarm_delay_time_high' },
-  { key: 'low', label: 'LOW', tag: 'cooling_alarm_delay_time_low' },
+  { key: 'high', label: 'common:term.high', tag: 'cooling_alarm_delay_time_high' },   // label은 사전 키
+  { key: 'low', label: 'common:term.low', tag: 'cooling_alarm_delay_time_low' },
 ];
 
 export default function CoolingPage() {
@@ -257,15 +257,15 @@ export default function CoolingPage() {
 
               {DELAY_ROWS.map((r) => (
                 <div className="ct-delay-row" key={r.key}>
-                  <span className="ct-plate ct-delay-label">{r.label}</span>
+                  <span className="ct-plate ct-delay-label">{t(r.label)}</span>
                   <LedInput
                     value={delayText(r.tag)}
                     onChange={(v) => handleDelayChange(r.tag, v)}
                     color="red"
                     size="sm"
                     unit="min"
-                    title={t('delayTip', { label: r.label, tag: r.tag })}
-                    label={t('delayLabel', { label: r.label })}
+                    title={t('delayTip', { label: t(r.label), tag: r.tag })}
+                    label={t('delayLabel', { label: t(r.label) })}
                     min={0}
                   />
                 </div>

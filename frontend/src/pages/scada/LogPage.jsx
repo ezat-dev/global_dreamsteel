@@ -159,7 +159,7 @@ export default function LogPage() {
      최소 폭을 줄였다. 주소는 'M3001'처럼 짧다). */
   const columns = useMemo(
     () => [
-      { title: 'NO', formatter: 'rownum', hozAlign: 'center', width: 60 },
+      { title: t('common:term.no'), formatter: 'rownum', hozAlign: 'center', width: 60 },
       /* 열 머리의 검색칸(headerFilter) — 조회는 기간으로 하고, 받아온 목록 안에서
          다시 좁힐 때 쓴다. 이 화면에서 제일 자주 찾는 건 '그 태그를 언제 건드렸나'라
          태그주소에 먼저 붙인다. */
