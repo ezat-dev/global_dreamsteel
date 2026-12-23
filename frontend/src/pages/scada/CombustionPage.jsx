@@ -83,10 +83,10 @@ const STAGE_TOTAL_H = DRAW_SHIFT + STAGE_H;
      솔밸브    gas-sol        : x 317~ 348, y   8~ 39
      오른쪽 배관 끝           : x 2101 (여기에 연소 BLOWER 패널이 붙는다)
 
-   ※ 존 순서(2026-12-02 좌우 반전) — 현장은 오른쪽이 1존, 왼쪽이 7존이다.
-     위 좌표의 N은 화면 왼쪽부터의 자리(칸)이고, 그 칸의 존은 zoneAtPos(N) = 8-N이다.
+   ※ 존 순서 — 화면 왼쪽이 1존, 오른쪽이 7존이다(2026-12-22. 12/02~12/22에는 반대였다).
+     위 좌표의 N은 화면 왼쪽부터의 자리(칸)이고, 그 칸의 존은 zoneAtPos(N) = N이다.
      그래서 존 n을 그릴 때는 자리 zoneAtPos(n)의 x(topCx/botCx)를 쓴다.
-     하단 개도는 작화 이름이 역순(rev-1이 맨 오른쪽)이라 지금은 작화 rev-N이 곧 N존이다.
+     하단 개도는 작화 이름이 역순(rev-1이 맨 오른쪽)이라 작화 rev-N이 (8-N)존이다.
    ------------------------------------------------------------------------- */
 const ZONES = [1, 2, 3, 4, 5, 6, 7];
 
@@ -103,7 +103,7 @@ const TOP_CX0 = 199;   // 상단 1존 중심
 const BOT_CX0 = TOP_CX0;
 const ZONE_STEP = 147;
 
-/* n은 존 번호다 — 칸 자리는 zoneAtPos(n)(화면 오른쪽이 1존, 위 '존 순서' 참고) */
+/* n은 존 번호다 — 칸 자리는 zoneAtPos(n)(화면 왼쪽이 1존, 위 '존 순서' 참고) */
 const topCx = (n) => TOP_CX0 + (zoneAtPos(n) - 1) * ZONE_STEP;
 const botCx = (n) => BOT_CX0 + (zoneAtPos(n) - 1) * ZONE_STEP;
 
@@ -136,15 +136,15 @@ const NEXT_BOT = 440;
    글자는 불꽃 위로 읽히지만 값 칸은 불투명 박스라 가린다.
    값을 고칠 때는 이 셋과 padding을 같이 봐야 한다. */
 /* 버너 번호표 — 존 안에서 1번부터(8·8·8·7·7·7·8개). 번호 규칙은 combustionArtTags의
-   topNoAt / botNoAt이 정한다: 아래 줄 오른쪽부터 1번, 위 줄 오른쪽부터 이어서
-   (2026-12-02 사용자 지정 — 1존이면 아래 1~4, 위 5~8 / 4존이면 아래 1~4, 위 5~7).
+   topNoAt / botNoAt이 정한다: 위 줄 왼쪽부터 1번, 아래 줄 왼쪽부터 이어서
+   (2026-12-22 사용자 지정 — 1존이면 위 1~4, 아래 5~8 / 4존이면 위 1~4, 아래 5~7).
 
    자리는 작화 CSS의 불꽃 left에서 잰 버너 가운데 x다.
      위 줄  for-fire-N : 가운데 = left + 8.5   → 왼쪽 첫 칸 157.5, 184.5, 212.5, 239.5
      아래 줄 rev-fire-N : 가운데 = left - 8.5   → 왼쪽 첫 칸 158.5, 185.5, 213.5, 240.5
      (아래 줄은 rotate(-180deg) + transform-origin: 0 0 이라 left가 오른쪽 끝이다)
-   칸 간격은 147로 일정하고, 칸 안 간격은 4개짜리가 27·28·27, 3개짜리(4~6존 위 줄)가 41·41이다.
-   왼쪽 첫 칸이 7존이다(2026-12-02 좌우 반전) — 존 z의 칸은 zoneAtPos(z).
+   칸 간격은 147로 일정하고, 칸 안 간격은 4개짜리가 27·28·27, 3개짜리(4~6존 아래 줄)가 41·41이다.
+   왼쪽 첫 칸이 1존이다 — 존 z의 칸은 zoneAtPos(z).
 
    번개가 위 줄은 불꽃 오른쪽 위, 아래 줄은 왼쪽 아래에 있어서 번호표는 그 반대편에 둔다 —
    위 줄은 불꽃 왼쪽 뿌리 옆, 아래 줄은 불꽃 오른쪽 뿌리 옆. 뿌리 높이라 존 이름표(217~)와
@@ -249,7 +249,12 @@ const PIPE_LABELS = [
    빼면 useAlarmList의 SHOWN_FIELDS도 같이 손봐야 한다 — 거기 없는 값은 바뀌어도
    화면이 갱신되지 않는다. 열 제목이 언어를 따르므로 t를 받아 만들고, 화면이 언어가
    바뀔 때만 새로 만든다(useMemo). */
-const alarmColumns = (t) => [
+/* narrow — 1100px 이하(태블릿). 표 글씨가 11px로 줄어(CombustionPage.css) 발생시각·경보상태에 여유가
+   생기니 그만큼 경보주석에 넘긴다(2026-12-22 — 아래 조작판 버튼을 64px로 키우며 표가 좁아졌다).
+   1024에서 잰 값: 발생시각 글자 103px, 경보상태 배지 최대 57px(영어 Cleared), 제목+정렬 화살표 약 70px. */
+const NARROW_MQ = '(max-width: 1100px)';
+
+const alarmColumns = (t, narrow) => [
   /* 최소 폭 합이 판 폭보다 크면 가로 스크롤이 생긴다. 합은 437px(145+92+100+100)이고,
      이 판은 2026-12-01부터 조작판이 쓰고 남은 폭을 다 가져가 1024 화면에서도 약 600px이다.
 
@@ -259,14 +264,14 @@ const alarmColumns = (t) => [
      남는 폭은 widthGrow 1:3으로 태그이름·경보주석이 나눠 갖는다(2026-12-01 태그이름을 2 → 1로
      줄이고 경보상태를 72 → 100으로 넓혔다). 태그이름 최소 92는 영어 제목 'Tag Name'이
      정렬 화살표와 같이 들어가는 폭이다. */
-  { title: t('common:alarmCol.occurTime'), field: 'occurTimeStr', width: 145, hozAlign: 'center' },
+  { title: t('common:alarmCol.occurTime'), field: 'occurTimeStr', width: narrow ? 118 : 145, hozAlign: 'center' },
   { title: t('common:alarmCol.tagName'), field: 'tagName', minWidth: 92, widthGrow: 1, tooltip: true, hozAlign: 'center' },
   // msgShown — 화면 언어의 경보주석(useAlarmList가 붙인다. 영문이 비어 있으면 한글)
   { title: t('common:alarmCol.alarmMsg'), field: 'msgShown', minWidth: 100, widthGrow: 3, tooltip: true, hozAlign: 'center' },
   {
     /* 72px일 땐 제목('경보상태' + 정렬 화살표)이 '경보...'로 잘렸다 — 2026-12-01 요청으로 넓히고
        그만큼 태그이름 몫(widthGrow 2 → 1)을 줄였다 */
-    title: t('common:alarmCol.status'), field: 'alarmStatus', width: 100, hozAlign: 'center',
+    title: t('common:alarmCol.status'), field: 'alarmStatus', width: narrow ? 80 : 100, hozAlign: 'center',
     // DB(vw_alarm_history)는 ACTIVE / CLEARED로 준다. ACTIVE만 빨간 '발생'이다.
     formatter: (cell) => (cell.getValue() === 'ACTIVE'
       ? `<span class="ht-badge on">${t('common:alarmCol.active')}</span>`
@@ -378,8 +383,16 @@ export default function CombustionPage() {
     : undefined;
 
   const { t, i18n } = useTranslation('combustion');
-  // 경보 목록 열 — 언어가 바뀔 때만 새로 만든다(바뀌면 표가 다시 만들어진다)
-  const alarmCols = useMemo(() => alarmColumns(t), [t]);
+  // 태블릿 폭(1100px 이하)인지 — 넘나들 때만 바뀐다
+  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW_MQ).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(NARROW_MQ);
+    const onChange = () => setNarrow(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  // 경보 목록 열 — 언어나 폭 구간이 바뀔 때만 새로 만든다(바뀌면 표가 다시 만들어진다)
+  const alarmCols = useMemo(() => alarmColumns(t, narrow), [t, narrow]);
   // 누름 버튼 툴팁 — "태그 / 램프 … — N초 누르면 전송"
   const holdTip = (cmd) => t('common:hmi.holdSend', { cmd, lamp: lampOf(cmd), sec: holdMs / 1000 });
 

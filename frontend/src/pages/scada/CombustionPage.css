@@ -117,7 +117,7 @@
 .cb-stage-inner.gas-on-for-2-zone-valve-1 .is-outer.for-2-zone-valve-1,
 .cb-stage-inner.gas-on-for-2-zone-valve-2 .is-outer.for-2-zone-valve-2,
 .cb-stage-inner.gas-on-for-2-zone-valve-3 .is-outer.for-2-zone-valve-3,
-.cb-stage-inner.gas-on-rev-4-zone-valve-4 .is-outer.rev-4-zone-valve-4,
+.cb-stage-inner.gas-on-for-6-zone-valve-4 .is-outer.for-6-zone-valve-4,
 .cb-stage-inner.gas-on-for-3-zone-valve-1 .is-outer.for-3-zone-valve-1,
 .cb-stage-inner.gas-on-for-3-zone-valve-2 .is-outer.for-3-zone-valve-2,
 .cb-stage-inner.gas-on-for-3-zone-valve-3 .is-outer.for-3-zone-valve-3,
@@ -129,11 +129,11 @@
 .cb-stage-inner.gas-on-for-5-zone-valve-1 .is-outer.for-5-zone-valve-1,
 .cb-stage-inner.gas-on-for-5-zone-valve-2 .is-outer.for-5-zone-valve-2,
 .cb-stage-inner.gas-on-for-5-zone-valve-3 .is-outer.for-5-zone-valve-3,
-.cb-stage-inner.gas-on-for-5-zone-valve-4 .is-outer.for-5-zone-valve-4,
+.cb-stage-inner.gas-on-for-2-zone-valve-4 .is-outer.for-2-zone-valve-4,
 .cb-stage-inner.gas-on-for-6-zone-valve-1 .is-outer.for-6-zone-valve-1,
 .cb-stage-inner.gas-on-for-6-zone-valve-2 .is-outer.for-6-zone-valve-2,
 .cb-stage-inner.gas-on-for-6-zone-valve-3 .is-outer.for-6-zone-valve-3,
-.cb-stage-inner.gas-on-for-6-zone-valve-4 .is-outer.for-6-zone-valve-4,
+.cb-stage-inner.gas-on-for-3-zone-valve-4 .is-outer.for-3-zone-valve-4,
 .cb-stage-inner.gas-on-for-7-zone-valve-1 .is-outer.for-7-zone-valve-1,
 .cb-stage-inner.gas-on-for-7-zone-valve-2 .is-outer.for-7-zone-valve-2,
 .cb-stage-inner.gas-on-for-7-zone-valve-3 .is-outer.for-7-zone-valve-3,
@@ -145,11 +145,11 @@
 .cb-stage-inner.gas-on-rev-2-zone-valve-1 .is-outer.rev-2-zone-valve-1,
 .cb-stage-inner.gas-on-rev-2-zone-valve-2 .is-outer.rev-2-zone-valve-2,
 .cb-stage-inner.gas-on-rev-2-zone-valve-3 .is-outer.rev-2-zone-valve-3,
-.cb-stage-inner.gas-on-rev-2-zone-valve-4 .is-outer.rev-2-zone-valve-4,
+.cb-stage-inner.gas-on-for-4-zone-valve-4 .is-outer.for-4-zone-valve-4,
 .cb-stage-inner.gas-on-rev-3-zone-valve-1 .is-outer.rev-3-zone-valve-1,
 .cb-stage-inner.gas-on-rev-3-zone-valve-2 .is-outer.rev-3-zone-valve-2,
 .cb-stage-inner.gas-on-rev-3-zone-valve-3 .is-outer.rev-3-zone-valve-3,
-.cb-stage-inner.gas-on-rev-3-zone-valve-4 .is-outer.rev-3-zone-valve-4,
+.cb-stage-inner.gas-on-for-5-zone-valve-4 .is-outer.for-5-zone-valve-4,
 .cb-stage-inner.gas-on-rev-4-zone-valve-1 .is-outer.rev-4-zone-valve-1,
 .cb-stage-inner.gas-on-rev-4-zone-valve-2 .is-outer.rev-4-zone-valve-2,
 .cb-stage-inner.gas-on-rev-4-zone-valve-3 .is-outer.rev-4-zone-valve-3,
@@ -170,7 +170,7 @@
 .cb-stage-inner.air-on-for-2-zone-valve-1 .for-2-zone-valve-1:not(.is-outer),
 .cb-stage-inner.air-on-for-2-zone-valve-2 .for-2-zone-valve-2:not(.is-outer),
 .cb-stage-inner.air-on-for-2-zone-valve-3 .for-2-zone-valve-3:not(.is-outer),
-.cb-stage-inner.air-on-rev-4-zone-valve-4 .rev-4-zone-valve-4:not(.is-outer),
+.cb-stage-inner.air-on-for-6-zone-valve-4 .for-6-zone-valve-4:not(.is-outer),
 .cb-stage-inner.air-on-for-3-zone-valve-1 .for-3-zone-valve-1:not(.is-outer),
 .cb-stage-inner.air-on-for-3-zone-valve-2 .for-3-zone-valve-2:not(.is-outer),
 .cb-stage-inner.air-on-for-3-zone-valve-3 .for-3-zone-valve-3:not(.is-outer),
@@ -182,11 +182,11 @@
 .cb-stage-inner.air-on-for-5-zone-valve-1 .for-5-zone-valve-1:not(.is-outer),
 .cb-stage-inner.air-on-for-5-zone-valve-2 .for-5-zone-valve-2:not(.is-outer),
 .cb-stage-inner.air-on-for-5-zone-valve-3 .for-5-zone-valve-3:not(.is-outer),
-.cb-stage-inner.air-on-for-5-zone-valve-4 .for-5-zone-valve-4:not(.is-outer),
+.cb-stage-inner.air-on-for-2-zone-valve-4 .for-2-zone-valve-4:not(.is-outer),
 .cb-stage-inner.air-on-for-6-zone-valve-1 .for-6-zone-valve-1:not(.is-outer),
 .cb-stage-inner.air-on-for-6-zone-valve-2 .for-6-zone-valve-2:not(.is-outer),
 .cb-stage-inner.air-on-for-6-zone-valve-3 .for-6-zone-valve-3:not(.is-outer),
-.cb-stage-inner.air-on-for-6-zone-valve-4 .for-6-zone-valve-4:not(.is-outer),
+.cb-stage-inner.air-on-for-3-zone-valve-4 .for-3-zone-valve-4:not(.is-outer),
 .cb-stage-inner.air-on-for-7-zone-valve-1 .for-7-zone-valve-1:not(.is-outer),
 .cb-stage-inner.air-on-for-7-zone-valve-2 .for-7-zone-valve-2:not(.is-outer),
 .cb-stage-inner.air-on-for-7-zone-valve-3 .for-7-zone-valve-3:not(.is-outer),
@@ -198,11 +198,11 @@
 .cb-stage-inner.air-on-rev-2-zone-valve-1 .rev-2-zone-valve-1:not(.is-outer),
 .cb-stage-inner.air-on-rev-2-zone-valve-2 .rev-2-zone-valve-2:not(.is-outer),
 .cb-stage-inner.air-on-rev-2-zone-valve-3 .rev-2-zone-valve-3:not(.is-outer),
-.cb-stage-inner.air-on-rev-2-zone-valve-4 .rev-2-zone-valve-4:not(.is-outer),
+.cb-stage-inner.air-on-for-4-zone-valve-4 .for-4-zone-valve-4:not(.is-outer),
 .cb-stage-inner.air-on-rev-3-zone-valve-1 .rev-3-zone-valve-1:not(.is-outer),
 .cb-stage-inner.air-on-rev-3-zone-valve-2 .rev-3-zone-valve-2:not(.is-outer),
 .cb-stage-inner.air-on-rev-3-zone-valve-3 .rev-3-zone-valve-3:not(.is-outer),
-.cb-stage-inner.air-on-rev-3-zone-valve-4 .rev-3-zone-valve-4:not(.is-outer),
+.cb-stage-inner.air-on-for-5-zone-valve-4 .for-5-zone-valve-4:not(.is-outer),
 .cb-stage-inner.air-on-rev-4-zone-valve-1 .rev-4-zone-valve-1:not(.is-outer),
 .cb-stage-inner.air-on-rev-4-zone-valve-2 .rev-4-zone-valve-2:not(.is-outer),
 .cb-stage-inner.air-on-rev-4-zone-valve-3 .rev-4-zone-valve-3:not(.is-outer),
@@ -774,13 +774,12 @@ html[lang="en"] .cb-pipe-label {
   padding: 14px 22px 18px;
 }
 
-/* 위 줄 / 아래 줄 두 칸 — 그림의 불꽃 줄과 같은 배치. 4·5·6존은 위 줄이 3개라
-   왼쪽 칸이 한 줄 짧다(빈 자리로 둔다 — 늘이면 버튼 높이가 칸마다 달라진다). */
+/* 위 줄 / 아래 줄을 위아래로 쌓고, 줄 안에서는 버너를 그림처럼 왼쪽→오른쪽으로 늘어놓는다
+   (2026-12-22 — 전에는 두 줄이 좌우 두 칸이고 버너가 칸 안에서 위→아래로 쌓였다). */
 .cb-zmodal-burners {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 0 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .cb-zmodal-colhead {
@@ -789,17 +788,38 @@ html[lang="en"] .cb-pipe-label {
   color: var(--hmi-text-sub);
   font-size: 15px;
   font-weight: 800;
+  text-align: left;
+}
+
+/* 4열 고정 — 3개인 줄(4~6존 아래 줄)은 왼쪽 세 칸만 쓰고 넷째 칸은 비운다.
+   늘려서 채우면 위 줄과 열이 어긋나 어느 버너가 위아래 짝인지 헷갈린다. */
+.cb-zmodal-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* 버너 한 대 — 위에 번호, 아래로 연소 시작 / 연소 정지 */
+.cb-zmodal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--hmi-light);
+  border-radius: 8px;
+}
+
+.cb-zmodal-card .cb-zmodal-name {
   text-align: center;
 }
 
-/* 왼쪽 버너 번호 / 오른쪽 ON·OFF. 번호 칸을 고정 폭으로 잡아
-   ON·OFF 글씨가 줄마다 같은 자리에 선다. */
-.cb-zmodal-row {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  padding: 6px 0;
+/* .cb-onoff는 좌우로 나란히 놓는 판이라, 카드 안에서는 위아래로 쌓는다 */
+.cb-zmodal-card .cb-zmodal-state {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
 }
 
 .cb-zmodal-name {
@@ -839,8 +859,8 @@ html[lang="en"] .cb-pipe-label {
 }
 
 /* 촘촘한 배치 — 존 옆자리가 좁아 창을 줄였을 때(태블릿의 가운데 존, ZoneBurnerModal의 COMPACT_BELOW).
-   버너 두 칸이 420px까지 들어가게 글자·여백을 줄인다. 버튼 높이는 40px 아래로 내리지 않는다
-   (장갑 낀 손가락으로 누르는 자리). */
+   버너 카드 넷이 420px까지 들어가게 글자·여백을 줄인다(카드 하나 약 93px). 버튼 높이는 40px 아래로
+   내리지 않는다(장갑 낀 손가락으로 누르는 자리). */
 .cb-zmodal.is-compact .cb-zmodal-title {
   padding: 7px 36px;
   font-size: 17px;
@@ -851,19 +871,22 @@ html[lang="en"] .cb-pipe-label {
 }
 
 .cb-zmodal.is-compact .cb-zmodal-burners {
-  gap: 0 16px;
+  gap: 10px;
 }
 
 .cb-zmodal.is-compact .cb-zmodal-colhead {
   font-size: 13px;
 }
 
-.cb-zmodal.is-compact .cb-zmodal-row {
-  grid-template-columns: 30px minmax(0, 1fr);
-  gap: 5px;
-  /* 2026-12-01 줄 사이를 띄웠다(4 → 8) — 모든 존이 이 촘촘한 창을 쓰게 되면서
-     버튼이 다닥다닥 붙어 잘못 누르기 쉬웠다 */
-  padding: 8px 0;
+/* 카드 사이는 8 — 버튼이 다닥다닥 붙으면 옆 버너를 잘못 누르기 쉽다(2026-12-01 지적) */
+.cb-zmodal.is-compact .cb-zmodal-cards {
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.cb-zmodal.is-compact .cb-zmodal-card {
+  padding: 4px;
+  gap: 4px;
 }
 
 .cb-zmodal.is-compact .cb-zmodal-name {
@@ -871,7 +894,7 @@ html[lang="en"] .cb-pipe-label {
 }
 
 .cb-zmodal.is-compact .cb-zmodal-state {
-  gap: 8px;
+  gap: 6px;
 }
 
 .cb-zmodal.is-compact .cb-zmodal-state .hmi-lampbox {
@@ -1105,11 +1128,21 @@ html[lang="en"] .cb-pipe-label {
   letter-spacing: -.2px;
 }
 
+/* 세 판 모두 최소 64×36px — 태블릿(1024)에서 존 버튼 크기(45×26)로는 누르기 어렵다(2026-12-22 요청).
+   넓은 화면에서는 존 버튼이 더 커서 그쪽을 따른다. 늘어난 폭은 경보 표(주로 경보주석 칸)에서 나온다.
+   64가 상한이다 — 1024에서 표가 최소 폭(437 + 스크롤바)을 지키면 버튼 7개에 남는 폭이 하나당 약 67px이다. */
+.cb-action--misfire .cb-action-row > *,
+.cb-action--burner .cb-action-row > *,
+.cb-action--purge .cb-action-row > * {
+  width: max(var(--cb-zbtn-w, 63px), 64px);
+  height: max(var(--cb-zbtn-h, 23px), 36px);
+}
+
 /* 영어 'ABNORMAL'은 한 단어라 접히지도 않는다 — 칸 폭에 맞춰 글자만 줄인다(용어는 지정된 것이라 그대로).
    글자 폭이 글씨 크기의 약 5.6배이고 테두리 2px이 빠지므로 폭/6이면 안쪽에 들어간다.
    넓은 화면에서는 13px 그대로다. */
 html[lang^="en"] .cb-action--burner [data-tag="burner_alarm_abnormal_lamp"] {
-  font-size: min(13px, calc(var(--cb-zbtn-w, 63px) / 6));
+  font-size: min(13px, calc(max(var(--cb-zbtn-w, 63px), 64px) / 6));
 }
 
 /* '퍼지 중' — 노랑(.is-warn)으로 점멸. 꺼지는 쪽도 완전히 사라지지 않게 흐리게만 한다
@@ -1338,11 +1371,11 @@ html[lang^="en"] .cb-action--burner [data-tag="burner_alarm_abnormal_lamp"] {
    글씨(15px — 화면의 다른 글씨는 11~13px이다)를 주변과 맞춘다.
    ALL PURGE는 항목이 4개라 이래야 줄바꿈 없이 한 줄에 들어간다. */
 @media (max-width: 1100px) {
-  /* 존 연소 ON/OFF 글씨가 이 폭에서 10px로 줄어드니 같이 줄인다 */
+  /* 세 판의 칸을 64px 이상으로 키웠으니(위 2026-12-22 규칙) 글씨도 존 버튼(10px)보다 크게 둔다 */
   .cb-action--misfire .cb-action-row > *,
   .cb-action--burner .cb-action-row > *,
   .cb-action--purge .cb-action-row > * {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   /* 개별연소 이름표·버튼 — 판 폭이 약 102px까지 좁아져 12.5px로는 '1ZONE 개별...'로

@@ -87,8 +87,8 @@ export default function BurnerZonePanel({ zone, values, onWrite }) {
      순번은 불이 붙었는지가 아니라 버너 기기에 매기는 설정이라 불꽃이 아니라 버너 그림을 쓴다.
      번호와 칸을 그림 옆에 나란히 두면 칸이 옆 버너의 번호와 붙어 어느 버너 것인지 헷갈려서,
      그림 바로 밑(아래 줄은 위)에 묶어 세운다.
-     번호는 연소화면 번호표와 같다: 아래 줄 오른쪽부터 1번, 위 줄 오른쪽부터 이어서
-     (2026-12-02, combustionArtTags의 topNoAt / botNoAt). */
+     번호는 연소화면 번호표와 같다: 위 줄 왼쪽부터 1번, 아래 줄 왼쪽부터 이어서
+     (2026-12-22, combustionArtTags의 topNoAt / botNoAt). */
   const mapCell = (o) => (
     <div className="bz-map-cell" key={o.tag}>
       <img className="bz-map-burner" src="/scada/engineering/eng-burner.svg?v=2" alt=""
@@ -100,7 +100,7 @@ export default function BurnerZonePanel({ zone, values, onWrite }) {
     </div>
   );
 
-  /* 줄별 버너 수는 연소화면 작화와 같은 표(위 줄 4·5·6존 3개, 나머지 4개 / 아래 줄 모두 4개).
+  /* 줄별 버너 수는 연소화면 작화와 같은 표(위 줄 모두 4개 / 아래 줄 4·5·6존 3개, 나머지 4개).
      칸은 화면 왼쪽부터 늘어놓고, 각 칸의 번호는 그림과 같은 식으로 구한다(orders는 1번부터라 no-1). */
   const topRow = Array.from({ length: ZONE_TOP[zone - 1] }, (_, i) => orders[topNoAt(zone, i + 1) - 1]);
   const botRow = Array.from({ length: ZONE_BOTTOM[zone - 1] }, (_, i) => orders[botNoAt(zone, i + 1) - 1]);
