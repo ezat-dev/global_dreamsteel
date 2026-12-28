@@ -136,6 +136,10 @@ public class ScadaDao {
         return true;
     }
 
+    public String getSettingValue(String settingKey) {
+        return sqlSession.selectOne("ScadaSettingMapper.getSettingValue", settingKey);
+    }
+
     public ScadaSetting getSessionLimitMin(ScadaSetting scadaSetting) {
         return sqlSession.selectOne("ScadaSettingMapper.getSessionLimitMin", scadaSetting);
     }

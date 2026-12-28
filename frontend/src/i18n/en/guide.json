@@ -298,6 +298,113 @@
       ]
     }
   },
+  "autoHeat": {
+    "intro": {
+      "title": "Auto Heat-up screen at a glance",
+      "body": [
+        "Set the target temperature and times for each step to raise the furnace temperature automatically.",
+        "Top: the same equipment drawing as the Combustion screen / Bottom left: heat-up table / Bottom right: current and set time, heat-up selection buttons",
+        "Without control permission, 'View only' appears next to the title and buttons and inputs are locked."
+      ]
+    },
+    "mainGas": {
+      "title": "MAIN GAS",
+      "body": [
+        "Opens and closes the MAIN GAS valve. Same as MAIN GAS on the Combustion screen.",
+        "Hold OPEN/CLOSE for the hold delay (2 s by default) to operate it. A bar fills under the button while you hold.",
+        "When open, OPEN lights green [[on]]; when closed, CLOSE lights red [[alarm]]."
+      ]
+    },
+    "pipeLamps": {
+      "title": "Pipe status lamps",
+      "body": [
+        "Status lamps under the pipe fittings: MAIN GAS pressure 1-3 and SOL valve, and COMBUSTION BLOWER pressure.",
+        "Normal or open shows green [[on]]; abnormal or shut shows red [[alarm]]. The text changes with it."
+      ]
+    },
+    "blower": {
+      "title": "COMBUSTION BLOWER",
+      "body": [
+        "Starts and stops the combustion blower. Same as on the Combustion screen.",
+        "Hold ON/OFF for the hold delay to operate it.",
+        "While running, ON lights green [[on]]; when stopped, OFF lights red [[alarm]]."
+      ]
+    },
+    "zones": {
+      "title": "Zone 1–7 temperatures",
+      "body": [
+        "PV is each zone's current temperature; SV is the set temperature.",
+        "Tap SV to open the number pad (0–1000℃). These are the same values as on the Combustion, Temp Control and Drive screens."
+      ]
+    },
+    "per": {
+      "title": "Zone opening (%) · BURN ORDER",
+      "body": [
+        "The % boxes above and below each zone show its burner opening (output). Both boxes show the same value.",
+        "It is the same value as the output (MV) on the Temp Control screen.",
+        "BURN ORDER on the outer side of each % box (above the top row, below the bottom row) is the number of the burner that lights next in that zone. Both boxes show the same value."
+      ]
+    },
+    "stage": {
+      "title": "Equipment drawing",
+      "body": [
+        "The drawing changes with the equipment state. It is the same drawing as on the Combustion screen.",
+        "The MAIN GAS solenoid valve and the combustion blower fan turn green [[on]] when open/running and red [[alarm]] when closed/stopped.",
+        "The pressure switches (three on MAIN GAS, one on the combustion blower) turn green [[on]] when normal and red [[alarm]] when abnormal.",
+        "The lightning marks behind the flames appear only while igniting.",
+        "A flame appears only while a flame is detected at that burner.",
+        "Each burner's gas valve (outer) and air valve (inner) turn green [[on]] when open and red [[alarm]] when closed.",
+        "Zone background: orange while active"
+      ]
+    },
+    "startTemp": {
+      "title": "HEAT-UP START TEMP SV",
+      "body": [
+        "The temperature at which auto heat-up starts. Zones 1–7 share this one value.",
+        "Tap the box to open the number pad (0–1000℃)."
+      ]
+    },
+    "steps": {
+      "title": "STEP 1–3 TEMP SV",
+      "body": [
+        "Heat-up runs in three steps. Each row holds the target temperature of every zone for that step.",
+        "Tap a box to open the number pad (0–1000℃)."
+      ]
+    },
+    "times": {
+      "title": "Hold time · elapsed time · heat-up time",
+      "body": [
+        "HOLD TIME: how long to stay once the step's target temperature is reached.",
+        "ELAPSED TIME: how long the step has stayed so far. You can tap it to change it too.",
+        "HEAT-UP TIME: how long to take to reach the step's target temperature.",
+        "All three columns are in minutes, from 0 to 3000. The grey boxes in the top row (start temp) are not used."
+      ]
+    },
+    "clock": {
+      "title": "NOW · SET TIME",
+      "body": [
+        "NOW is the current time (month, day, hour, minute).",
+        "SET TIME is the auto heat-up reservation time. Tap it to open the calendar; pick a date and time, then close the calendar to save. Past times cannot be picked.",
+        "When SET TIME passes, the auto heat-up start signal is sent once and SET TIME is cleared. It is sent even if you have left this screen.",
+        "Tap ✕ on the right to cancel the reservation."
+      ]
+    },
+    "buttons": {
+      "title": "Manual / auto heat-up select, auto heat-up reserve",
+      "body": [
+        "MANUAL HEAT-UP / AUTO HEAT-UP choose how the furnace heats up.",
+        "AUTO HEAT-UP RESERVE chooses to start auto heat-up at SET TIME.",
+        "Hold a button for the hold delay to operate it; the selected button lights green [[on]]."
+      ]
+    },
+    "end": {
+      "title": "Good to know",
+      "body": [
+        "The hold delay can be changed on the Engineering screen and applies to every hold button.",
+        "You can reopen this guide any time with the ? button at the top right."
+      ]
+    }
+  },
   "atmosphere": {
     "intro": {
       "title": "Atmosphere screen at a glance",

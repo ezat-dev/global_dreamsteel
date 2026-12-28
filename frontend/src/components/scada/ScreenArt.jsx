@@ -62,6 +62,20 @@ function TempArt() {
   );
 }
 
+/** 자동승온 — 오르고(승온) 머무는(유지) 계단 곡선과 예약 시계 */
+function AutoHeatArt() {
+  return (
+    <svg {...BOX} aria-hidden="true">
+      <path {...LINE} d="M8 8v32h32" />
+      {/* 승온 → 유지를 세 번 */}
+      <path {...KEY} d="M10 36l6-7h5l5-7h5l5-8h4" />
+      {/* 예약 시계 */}
+      <circle {...LINE} cx="17" cy="15" r="5" />
+      <path {...LINE} d="M17 12.5V15l2 1.5" />
+    </svg>
+  );
+}
+
 /** 분위기제어 — 두 가스 배관이 합쳐지고 밸브를 지나 로로 들어간다 */
 function AtmosphereArt() {
   return (
@@ -165,6 +179,7 @@ const ART = {
   drive: DriveArt,
   combustion: CombustionArt,
   temp: TempArt,
+  autoHeat: AutoHeatArt,
   atmosphere: AtmosphereArt,
   trend: TrendArt,
   alarm: AlarmArt,

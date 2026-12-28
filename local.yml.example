@@ -18,5 +18,9 @@ DB_PASSWORD: your-password-here
 # C# PlcApiServer — 서버 PC는 같은 PC라 그대로 둔다
 PLC_API_BASE_URL: http://127.0.0.1:5050
 
+# 자동승온 예약(설정 시간이 지나면 M553에 1) — 서버 PC는 적지 않는다(기본 켜짐).
+# 개발 PC는 false로 꺼 둔다. 서버의 C#을 보고 있을 때 같이 돌면 신호가 두 번 나갈 수 있다.
+# AUTO_HEAT_RESERVE: false
+
 # 로그 폴더 — 비워 두면 application.yml의 기본 경로(D:/글로벌드림스틸/web/global_dreamsteel/logs)
 # LOG_DIR: D:/글로벌드림스틸/web/global_dreamsteel/logs

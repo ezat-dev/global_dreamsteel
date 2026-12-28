@@ -39,6 +39,8 @@ const SCADA_MENU = [
   { key: 'drive', label: '구동화면', title: '구동화면', path: '/drive', authField: 'authDrive', control: true },
   { key: 'combustion', label: '연소화면', title: '연소화면', path: '/combustion', authField: 'authCombustion', control: true },
   { key: 'temp', label: '온도제어', title: '온도제어', path: '/temp', authField: 'authTemp', control: true },
+  /* 온도제어의 자동승온(2026-12-28 추가) — 연소화면 그림 + 승온 표. 권한은 따로 둔다(auth_auto_heat). */
+  { key: 'autoHeat', label: '자동승온', title: '자동승온', path: '/autoHeat', authField: 'authAutoHeat', control: true },
   { key: 'atmosphere', label: '분위기제어', title: '분위기제어', path: '/atmosphere', authField: 'authAtmosphere', control: true },
   /* 트렌드는 거의 조회 화면이지만 선별 y축 범위 수정(모든 기기 공통 설정)이 있어 제어 단계를 둔다.
      기본은 조회 — DB의 auth_trend DEFAULT 1과 맞춘다. 화면은 잠그지 않고 범위 수정만 막는다. */

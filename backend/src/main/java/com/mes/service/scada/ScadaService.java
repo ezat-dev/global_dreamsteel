@@ -55,6 +55,8 @@ public interface ScadaService {
 
     boolean updateSetting(ScadaSetting scadaSetting);
 
+    String getSettingValue(String settingKey);
+
     ScadaSetting getSessionLimitMin(ScadaSetting scadaSetting);
 
     List<ScadaTrend> getTrendRangeList(ScadaTrend scadaTrend);

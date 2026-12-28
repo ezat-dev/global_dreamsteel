@@ -3,6 +3,8 @@ package com.mes.controller.scada;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.mes.batch.AutoHeatReserveScheduler;
 import com.mes.common.config.SessionConfig;
 import com.mes.common.exception.BusinessException;
 import com.mes.common.exception.ErrorCode;
@@ -296,6 +299,25 @@ public class ScadaController {
             if (min < 0 || min > 1440) {
                 throw new BusinessException(ErrorCode.INVALID_PARAMETER, "로그인 유지 시간은 0~24시간 사이여야 합니다.");
             }
+        }
+        /*
+         * 자동승온 예약 시각 — 'yyyy-MM-dd HH:mm' 또는 빈 값(예약 취소). 지나간 시각은 받지 않는다:
+         * 받으면 스케줄러가 다음 초에 바로 승온 시작 신호를 보낸다.
+         */
+        if (AutoHeatReserveScheduler.SETTING_KEY.equals(scadaSetting.getSettingKey())) {
+            String v = scadaSetting.getSettingValue() == null ? "" : scadaSetting.getSettingValue().trim();
+            if (!v.isEmpty()) {
+                LocalDateTime at;
+                try {
+                    at = LocalDateTime.parse(v, AutoHeatReserveScheduler.FORMAT);
+                } catch (DateTimeParseException e) {
+                    throw new BusinessException(ErrorCode.INVALID_PARAMETER, "예약 시각 형식이 맞지 않습니다.");
+                }
+                if (!at.isAfter(LocalDateTime.now(AutoHeatReserveScheduler.ZONE))) {
+                    throw new BusinessException(ErrorCode.INVALID_PARAMETER, "지나간 시각으로는 예약할 수 없습니다.");
+                }
+            }
+            scadaSetting.setSettingValue(v);
         }
         scadaSetting.setUpdateUser((String) session.getAttribute("loginUserName"));
         return ResponseEntity.ok(ApiResponse.success(scadaService.updateSetting(scadaSetting)));

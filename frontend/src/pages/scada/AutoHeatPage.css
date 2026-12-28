@@ -1,0 +1,285 @@
+/* ===========================================================================
+   자동승온
+
+   위 설비 그림과 화면 껍데기(.cb-page)는 연소화면 CSS(CombustionPage.css — CombustionStage가
+   불러온다)를 그대로 쓴다. 이 파일은 그림 아래 판(승온 표 + 시간·버튼)만 맡는다.
+   =========================================================================== */
+
+/* 그림 아래 판. 높이를 연소화면의 무대 밖 판 둘(.cb-zonebar 106 + 간격 3 + .cb-bottom 125)과
+   같게 잡는다 — 그래야 위 그림 배율이 연소화면과 같다(무대는 남는 세로를 재서 배율을 낸다). */
+.auh-bottom {
+  flex-shrink: 0;
+  height: 234px;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+/* ===== 승온 표 ============================================================ */
+
+.auh-table-wrap {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--hmi-light);
+  background: var(--hmi-panel);
+}
+
+/* 다섯 줄(머리 + 4)이 판 높이를 나눠 갖는다. 칸 폭은 고정 배분(table-layout: fixed)이라
+   값이 바뀌어도 칸이 흔들리지 않는다. */
+.auh-table {
+  width: 100%;
+  height: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* 줄 머리 칸(승온 시작온도 설정값 …) — 글자가 가장 길어 넓게 */
+.auh-col-head {
+  width: 150px;
+}
+
+.auh-table th,
+.auh-table td {
+  border: 1px solid var(--hmi-light);
+  padding: 3px 5px;
+  text-align: center;
+  vertical-align: middle;
+  color: var(--hmi-text);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* 바깥 테두리는 판(.auh-table-wrap)이 그린다 — 칸 테두리와 겹쳐 두꺼워지지 않게 */
+.auh-table tr > :first-child { border-left: 0; }
+.auh-table tr > :last-child { border-right: 0; }
+.auh-table thead tr > * { border-top: 0; }
+.auh-table tbody tr:last-child > * { border-bottom: 0; }
+
+/* 열 머리 · 줄 머리 — 사진의 황토색 머리줄 자리. 어두운 판 위에서 한 단 밝게 */
+.auh-table thead th,
+.auh-table tbody th {
+  background: var(--hmi-panel-dark);
+}
+
+.auh-table thead th {
+  font-size: 12.5px;
+}
+
+/* 값 칸 — LED 입력을 칸 가운데에, 너무 넓게 늘어나지 않게 */
+.auh-table td .hmi-led-row {
+  justify-content: center;
+}
+
+/* 줄 높이(약 45px)에 맞춰 LED를 키운다 — sm(12px) 그대로면 칸 안에서 실처럼 얇다 */
+.auh-table td .hmi-led-input {
+  max-width: 110px;
+  padding: 5px 6px;
+  font-size: 16px;
+  text-align: center;
+}
+
+/* 7존 공통 한 칸(승온 시작온도) */
+.auh-table td.auh-span .hmi-led-input {
+  max-width: 140px;
+}
+
+/* 승온 시작온도 줄의 시간 칸 — 쓰지 않는 자리(사진의 회색 칸) */
+.auh-table td.is-empty {
+  background: rgba(150, 158, 170, .38);
+}
+
+/* ===== 시간 + 승온 버튼 =================================================== */
+
+.auh-side {
+  flex: 0 0 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--hmi-light);
+  background: var(--hmi-panel);
+}
+
+.auh-time {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auh-time-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+/* 사진처럼 현재 시간은 노랑 바탕, 설정 시간은 초록 바탕의 이름표 */
+.auh-time-label {
+  flex: 0 0 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  color: #101010;
+  font-size: 15px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.auh-time-row.is-now .auh-time-label { background: var(--hmi-led-yellow); }
+.auh-time-row.is-set .auh-time-label { background: #3ad15a; }
+
+/* 검은 판 안에 [숫자 월][숫자 일][숫자 시][숫자 분] */
+.auh-time-box {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: var(--hmi-led-bg);
+}
+
+/* 칸 하나 = 숫자(LED 모양 span) + 단위 */
+.auh-time-field {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.auh-time-box .hmi-led-input {
+  text-align: center;
+  padding: 4px 2px;
+  font-size: 16px;
+  border-color: rgba(255, 255, 255, .22);
+}
+
+/* 설정 시간 — 칸 전체가 달력을 여는 버튼이다. DatePicker가 감싸는 div(.auh-time-pick)가
+   줄의 남는 폭을 가져가고, 버튼이 그 폭을 채운다. */
+.auh-time-pick {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+}
+
+.auh-time-pick .react-datepicker__input-container {
+  display: flex;
+  width: 100%;
+}
+
+.auh-time-btn {
+  width: 100%;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.auh-time-btn:hover:not(:disabled) {
+  border-color: var(--hmi-blue-edge);
+}
+
+.auh-time-btn:disabled {
+  cursor: not-allowed;
+}
+
+/* 예약 취소 ✕ — 예약이 있을 때만 보인다 */
+.auh-time-clear {
+  flex: 0 0 28px;
+  border-radius: 5px;
+  border: 1px solid var(--hmi-light);
+  background: var(--hmi-panel-dark);
+  color: var(--hmi-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.auh-time-clear:hover:not(:disabled) {
+  border-color: var(--hmi-lamp-alarm);
+  color: var(--hmi-lamp-alarm);
+}
+
+.auh-time-box .hmi-led-unit {
+  color: #f0f0f0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* 버튼 — 위 줄 둘(수동·자동 선택), 아래 줄 가운데 하나(예약). 남는 세로를 버튼이 나눠 갖는다. */
+.auh-btns {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 6px 10px;
+}
+
+/* .auh-btns를 앞에 붙인다 — button.cb-action-lamp(font-size: inherit)보다 우선해야 글씨가 커진다 */
+.auh-btns .auh-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  /* .cb-action-lamp의 nowrap을 풀어 "수동승온\n선택"을 두 줄로 */
+  white-space: pre-line;
+  padding: 2px 6px;
+}
+
+.auh-btn--reserve {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc(50% - 5px);
+}
+
+/* ===== 좁은 화면(태블릿 가로) =============================================== */
+@media (max-width: 1100px) {
+  .auh-col-head {
+    width: 104px;
+  }
+
+  .auh-table th,
+  .auh-table td {
+    padding: 2px 2px;
+    font-size: 11px;
+  }
+
+  .auh-table thead th {
+    font-size: 10.5px;
+  }
+
+  .auh-table td .hmi-led-input {
+    padding: 4px 2px;
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+
+  .auh-time-box .hmi-led-input {
+    font-size: 13px;
+  }
+
+  .auh-side {
+    flex-basis: 270px;
+    padding: 6px;
+  }
+
+  .auh-time-label {
+    flex-basis: 64px;
+    font-size: 12px;
+  }
+
+  .auh-time-box .hmi-led-unit {
+    font-size: 11px;
+  }
+
+  .auh-btns .auh-btn {
+    font-size: 13px;
+  }
+}

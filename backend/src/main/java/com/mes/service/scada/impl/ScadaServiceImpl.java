@@ -297,6 +297,11 @@ public class ScadaServiceImpl implements ScadaService {
     }
 
     @Override
+    public String getSettingValue(String settingKey) {
+        return scadaDao.getSettingValue(settingKey);
+    }
+
+    @Override
     public ScadaSetting getSessionLimitMin(ScadaSetting scadaSetting) {
         return scadaDao.getSessionLimitMin(scadaSetting);
     }

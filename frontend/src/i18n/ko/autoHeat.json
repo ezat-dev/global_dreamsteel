@@ -1,0 +1,36 @@
+{
+  "col": {
+    "holdSet": "유지시간 (분)",
+    "holdElapsed": "경과시간 (분)",
+    "heatTime": "승온시간 (분)"
+  },
+  "row": {
+    "startTemp": "승온 시작온도 설정값",
+    "step": "{{n}}단계 온도 설정값"
+  },
+  "cell": {
+    "startTemp": "승온 시작온도 설정값 (℃)",
+    "stepTemp": "{{n}}단계 {{zone}} 온도 설정값 (℃)",
+    "holdSet": "{{n}}단계 유지시간 (분)",
+    "holdElapsed": "{{n}}단계 경과시간 (분)",
+    "heatTime": "{{n}}단계 승온시간 (분)"
+  },
+  "cellTip": "{{what}} / {{tag}} — 읽기·쓰기 같은 태그",
+  "time": {
+    "now": "현재 시간",
+    "set": "설정 시간",
+    "month": "월",
+    "day": "일",
+    "hour": "시",
+    "min": "분",
+    "clear": "예약 취소"
+  },
+  "nowTip": "현재 시간 — 이 기기의 지금 시각",
+  "reserveTip": "자동승온 예약 시각 — 누르면 달력이 열립니다. 이 시각 1초 뒤 서버가 {{tag}}(M553)에 1을 보냅니다",
+  "reservePast": "지나간 시각으로는 예약할 수 없습니다.",
+  "btn": {
+    "manual": "수동승온\n선택",
+    "auto": "자동승온\n선택",
+    "reserve": "자동승온\n예약"
+  }
+}

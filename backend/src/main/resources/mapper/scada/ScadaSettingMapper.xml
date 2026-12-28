@@ -14,6 +14,13 @@
         WHERE setting_key = #{settingKey}
     </update>
 
+    <!-- 설정 한 줄의 값만. 행이 없으면 null(자동승온 예약 스케줄러가 1초마다 부른다). -->
+    <select id="getSettingValue" parameterType="string" resultType="string">
+        SELECT setting_value
+        FROM scada_setting
+        WHERE setting_key = #{settingKey}
+    </select>
+
     <select id="getSessionLimitMin" resultType="com.mes.domain.scada.ScadaSetting">
     SELECT setting_value
     FROM scada_setting

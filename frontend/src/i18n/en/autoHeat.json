@@ -1,0 +1,36 @@
+{
+  "col": {
+    "holdSet": "HOLD TIME (min)",
+    "holdElapsed": "ELAPSED TIME (min)",
+    "heatTime": "HEAT-UP TIME (min)"
+  },
+  "row": {
+    "startTemp": "HEAT-UP START TEMP SV",
+    "step": "STEP {{n}} TEMP SV"
+  },
+  "cell": {
+    "startTemp": "Heat-up start temp SV (℃)",
+    "stepTemp": "Step {{n}} {{zone}} temp SV (℃)",
+    "holdSet": "Step {{n}} hold time (min)",
+    "holdElapsed": "Step {{n}} elapsed time (min)",
+    "heatTime": "Step {{n}} heat-up time (min)"
+  },
+  "cellTip": "{{what}} / {{tag}} — same tag for read and write",
+  "time": {
+    "now": "NOW",
+    "set": "SET TIME",
+    "month": "M",
+    "day": "D",
+    "hour": "h",
+    "min": "m",
+    "clear": "Cancel reservation"
+  },
+  "nowTip": "Current time — this device's clock",
+  "reserveTip": "Auto heat-up reservation time — tap to open the calendar. 1 s after this time the server writes 1 to {{tag}} (M553)",
+  "reservePast": "You cannot reserve a time that has already passed.",
+  "btn": {
+    "manual": "MANUAL\nHEAT-UP",
+    "auto": "AUTO\nHEAT-UP",
+    "reserve": "AUTO HEAT-UP\nRESERVE"
+  }
+}

@@ -28,6 +28,7 @@ public class ScadaUser {
     private String authCombustion;
     private String authDrive;
     private String authAtmosphere;
+    private String authAutoHeat;
     private String authAlarm;
     private String authTrend;
     private String authAlarmHist;
