@@ -40,8 +40,8 @@ const STAGE_H = 742;
      컨트롤밸브  x  686~ 736, y 118~161     주배관      x  716~1463, y 129~150
      컨트롤모터  x  583~ 633, y   2~68 / 171~237   합류 세로관 x 695~716, y 45~235
      (2026-11-30 컨트롤 모터 자리로 세로관·컨트롤밸브·주배관 시작과 밸브 조작판을 +60 옮겼다)
-     발생기      x 1535~1725, y  80~194     로(furnace) x  924~1801, y 600~742
-     질소발생기  x 1535~1725, y 320~434     (왼쪽 회색 관 x1300~1538, y 315~632)
+     발생기      x 1535~1725, y  80~260     로(furnace) x  924~1801, y 600~742   (2026-12-28 값 네 줄로 194 → 260)
+     질소발생기  x 1535~1725, y 390~504     (왼쪽 회색 관 x1300~1538, y 385~632 — 2026-12-28 묶음째 +70)
      내림 화살표 x 1144~1192 / 1273~1321, y 461~573   주황 세로관 x 1222~1243
      (2026-12-28 내림 묶음 — 주황 세로관·화살표·로내 투입 판·회색 세로관 — 을 -140 옮겼다)
    비어 있는 곳은 x 60~900 / y 280~740(왼쪽 아래)와 x 740~1130 / y 180~590(가운데)다. */
@@ -147,8 +147,9 @@ const DEVICE_PANELS = [
     key: 'gen2', tone: 'gen', label: 'n2gen',   // 질소발생기
     /* 글자 간격만 4px(.at-plate--gen) → 2px — 영어 'N2 GENERATOR'가 4px이면 판(172)을 꽉 채워
        좌우 여백이 없어진다(2026-11-18 캡처로 확인). 판 폭은 상자(190) 때문에 못 늘린다. */
-    plate: { left: 1545, top: 100 + 240, width: 172, letterSpacing: 2 },
-    state: { left: 1540, top: 158 + 240, width: 182 },
+    /* 2026-12-28 위 RX가스 발생기 상자가 커져서(값 네 줄) 240 → 310 내렸다 */
+    plate: { left: 1545, top: 100 + 310, width: 172, letterSpacing: 2 },
+    state: { left: 1540, top: 158 + 310, width: 182 },
     onCmd: 'n2_gen_open_cmd',    // M328 / 램프 M628 — 1이면 초록
     offCmd: 'n2_gen_close_cmd',  // M329 / 램프 M629 — 1이면 빨강
     momentary: true,   // 2026-12-02 사용자 지정 — 래치였던 것을 위 블로워·가스와 같이 모멘터리로
@@ -183,6 +184,17 @@ const PIPE_LABELS = [
 const MOTOR_PCT = [
   { key: 'air', cx: 608, top: 82, tag: 'add_air_control_motor_pct' },   // R809
   { key: 'gas', cx: 608, top: 244, tag: 'add_gas_control_motor_pct' },  // R801
+];
+
+/* RX가스 발생기 상자 안 값 네 줄 — 2026-12-28 사용자 요청(엑셀: CO D880 / CO2 D882 / 상부 온도 D884 /
+   하부 온도 D886). 표시 전용. 상자(obj-3)를 y 80~260으로 키우고 이름판(y 100~) 아래에 줄을 놓는다.
+   글자는 atmosphere.json의 genVal.<key>, 단위는 unit. */
+const GEN_VALUES_BOX = { left: 1545, top: 136, width: 172 };
+const GEN_VALUES = [
+  { key: 'co', tag: 'rx_gen_co_pv', unit: '%' },                // D880
+  { key: 'co2', tag: 'rx_gen_co2_pv', unit: '%' },              // D882
+  { key: 'topTemp', tag: 'rx_gen_top_temp_pv', unit: '℃' },     // D884
+  { key: 'bottomTemp', tag: 'rx_gen_bottom_temp_pv', unit: '℃' }, // D886
 ];
 
 /* 로(obj-4, y 600~742)로 내려가는 관 끝에 붙는 이름판.
@@ -721,6 +733,24 @@ export default function AtmospherePage() {
             </span>
 
             {/* O2 SENSOR — PLC가 주는 값이라 표시 전용 */}
+            {/* RX가스 발생기 값 네 줄 — 이름 / 검은 값칸 / 단위 */}
+            <div className="at-gen-vals" style={GEN_VALUES_BOX}>
+              {GEN_VALUES.map((g) => (
+                <div className="at-gen-val" key={g.key}>
+                  {/* 이름은 다른 이름판과 같은 판(at-plate) — 색만 이 네 칸 전용(at-plate--genval, 2026-12-28) */}
+                  <span className="at-plate at-plate--genval at-gen-val-label">{t(`genVal.${g.key}`)}</span>
+                  <em
+                    className="at-val"
+                    data-tag={g.tag}
+                    title={t('genValTip', { name: t(`genVal.${g.key}`), tag: g.tag })}
+                  >
+                    {o2Text(g.tag)}
+                  </em>
+                  <em className="at-o2-unit">{g.unit}</em>
+                </div>
+              ))}
+            </div>
+
             {O2_ROWS.map((o) => (
               <span
                 key={o.key}

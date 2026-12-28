@@ -146,7 +146,7 @@ const GUIDE_STEPS = {
     { id: 'cond', target: '.at-cond' },
     /* 발생기와 질소발생기는 이름판 모양(.at-plate--gen)이 같아서 at-dev--<key>로 가른다 */
     // 발생기도 질소발생기처럼 왼쪽 볼밸브(valve-2)를 이름판과 한 상자로 짚는다
-    { id: 'gen', target: '.valve-2, .at-dev--gen' },
+    { id: 'gen', target: '.valve-2, .at-dev--gen, .at-gen-vals' },   // 2026-12-28 상자 안 값 네 줄도 같이
     // 질소발생기 — 왼쪽에 붙은 압력 스위치·솔밸브(n2-pre / n2-sol)를 이름판과 한 상자로 짚는다
     { id: 'n2gen', target: '.n2-pre, .n2-sol, .at-dev--gen2' },
     { id: 'o2', target: '.at-o2' },

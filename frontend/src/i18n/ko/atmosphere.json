@@ -31,6 +31,13 @@
   "pipeTip": "{{tag}} — 읽기 전용 / {{g}}이면 초록 {{on}}, {{r}}이면 빨강 {{off}}",
   "o2Title": "산소 센서",
   "o2Tip": "산소 센서 — 읽기 전용 / o2_pv (R805)",
+  "genVal": {
+    "co": "CO",
+    "co2": "CO2",
+    "topTemp": "상부 온도",
+    "bottomTemp": "하부 온도"
+  },
+  "genValTip": "RX가스 발생기 {{name}} — 읽기 전용 / {{tag}}",
   "motorPct": { "air": "첨가 블로워 컨트롤 모터", "gas": "첨가 가스 컨트롤 모터" },
   "motorPctTip": "{{name}} (%) — 읽기 전용 / {{tag}}",
   "valve": {

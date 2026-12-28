@@ -492,7 +492,8 @@
     "gen": {
       "title": "RX GAS GENERATOR",
       "body": [
-        "The valve on the left turns green [[on]] while operating."
+        "The valve on the left turns green [[on]] while operating.",
+        "The box shows CO and CO2 levels and the top and bottom temperatures (display only)."
       ]
     },
     "n2gen": {

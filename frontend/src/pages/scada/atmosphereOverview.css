@@ -141,12 +141,12 @@
 }
 .atmosphere .obj-3 {
   width: 190px;
-  height: 114px;
+  height: 180px;   /* 원래 114 — 2026-12-28 안에 CO·CO2·상부/하부 온도 네 줄을 넣느라 키웠다(AtmospherePage.jsx GEN_VALUES) */
   position: absolute;
   left: 1535px;   /* 원래 1490 — 아래 '두 번째 발생기' 주석의 +45 이동 */
   top: 80px;
-  object-fit: cover;
-  aspect-ratio: 190/114;
+  object-fit: fill;   /* 가로 그라데이션 그림이라 세로로 늘려도 모양이 같다 */
+  aspect-ratio: 190/180;
 }
 .atmosphere .obj-4 {
   width: 877px;
@@ -337,7 +337,7 @@
   height: 114px;
   position: absolute;
   left: 1535px;
-  top: 320px;
+  top: 390px;   /* 원래 320 — 2026-12-28 위 RX가스 발생기 상자가 커져서 질소 발생기 묶음째 +70 */
   object-fit: cover;
   aspect-ratio: 190/114;
 }
@@ -346,7 +346,7 @@
   height: 44px;
   position: absolute;
   left: 1610px;
-  top: 276px;
+  top: 346px;   /* 원래 276 — 상자와 같이 +70(2026-12-28) */
   object-fit: cover;
   aspect-ratio: 40/44;
 }
@@ -356,15 +356,15 @@
   height: 21px;
   position: absolute;
   left: 1340px;
-  top: 370px;
+  top: 440px;   /* 원래 370 — 질소 발생기 묶음 +70(2026-12-28) */
 }
 .atmosphere .pipe-13 {
   background: #a9b0b8;
   width: 21px;
-  height: 262px;   /* 원래 272 @top 360 — 2026-12-28 압력 스위치가 상자 쪽으로 가서 윗끝을 가로관 윗선(370)에 맞췄다 */
+  height: 192px;   /* 272 @360 → 262 @370(압력 스위치 자리 바꿈) → 192 @440(2026-12-28 질소 발생기 묶음 +70, 아래끝 632는 그대로) */
   position: absolute;
   left: 1324px;   /* 원래 1464 — 2026-12-28 -140 */
-  top: 370px;
+  top: 440px;
 }
 .atmosphere .pipe-14 {
   background: #a9b0b8;
@@ -379,7 +379,7 @@
   height: 56px;
   position: absolute;
   left: 1360px;   /* 원래 1481(상자 옆) — 2026-12-28 압력 스위치와 자리를 바꿔 세로관 쪽으로 */
-  top: 339px;
+  top: 409px;   /* 원래 339 — 질소 발생기 묶음 +70(2026-12-28) */
   object-fit: cover;
   aspect-ratio: 1;
 }
@@ -388,7 +388,7 @@
   height: 76px;
   position: absolute;
   left: 1487px;   /* 원래 세로관 윗끝(1453 → 1313) — 2026-12-28 솔밸브와 자리를 바꿔 상자 옆 가로관 위로 */
-  top: 315px;   /* 아래 끝(391)을 가로관 아래 선에 맞춘다 — 공기·가스관의 압력 스위치와 같은 규칙 */
+  top: 385px;   /* 원래 315(질소 발생기 묶음 +70, 2026-12-28). 아래 끝(461)을 가로관 아래 선에 맞춘다 — 공기·가스관의 압력 스위치와 같은 규칙 */
   object-fit: cover;
   aspect-ratio: 44/76;
 }
