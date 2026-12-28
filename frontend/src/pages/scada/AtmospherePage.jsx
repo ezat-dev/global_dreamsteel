@@ -59,6 +59,37 @@ const SLOTS = {
   cond: { left: 40, top: 460, width: 420, height: 275 },
 };
 
+/* 세로가 남을 때(F11 전체화면 등) 밸브 조작판·조건판을 키워 빈 곳을 채운다 — 2026-12-28 사용자 요청
+   ("현장에서 전체화면으로 보니 너무 비어 보인다"). 남는 세로(gap)만큼 아래 묶음이 내려가므로
+   그 사이가 비는데, 거기를 두 판이 나눠 갖는다. 세로가 남지 않으면 지금 크기 그대로다.
+
+   밸브 조작판(왼쪽 위 기준으로 커진다):
+     - 가로 상한은 주황 세로관(x1222) — 화살표(x1144~)보다 오른쪽으로 나가면 판 아래끝이
+       화살표 윗끝(461 + gap) 위에 있어야 하므로, 배율은 그 높이에 맞춰 정한다.
+     - 기본 1.1배(세로가 안 남을 때의 자리), 최대 1.28배(645 + 440×1.28 = 1208, 세로관 앞).
+     - 1.1배일 때는 예전처럼 남는 세로의 절반만큼 내리고, 그보다 크면 위끝(245)은 두고
+       화살표 윗끝까지의 남는 높이 안에서 가운데에 둔다.
+   조건판(왼쪽 아래 기준으로 위로 커진다): 오른끝이 밸브 조작판(645)에 닿기 전 1.4배까지
+     (40 + 420×1.4 = 628). 남는 세로 30px마다 0.1배씩 커진다(16:9 전체화면이면 거의 끝까지). */
+const VALVE_SCALE_BASE = 1.1;
+const VALVE_SCALE_MAX = 1.28;
+const ARROW_X = 1144 - 6;       // down-1 왼끝 앞
+const ARROW_TOP = 461 - 8;      // down-1 윗끝 위(gap만큼 같이 내려간다)
+const COND_SCALE_MAX = 1.4;
+
+/** 남는 세로(gap)와 밸브 조작판의 원래 높이(h, 배율 전)로 배율·내림 거리를 정한다 */
+function valveFit(gap, h) {
+  const { left, top, width } = SLOTS.valve;
+  const fit = (ARROW_TOP + gap - top) / h;          // 화살표 윗끝까지 꽉 차는 배율
+  const s = Math.max(VALVE_SCALE_BASE, Math.min(VALVE_SCALE_MAX, fit));
+  if (s <= VALVE_SCALE_BASE || left + width * s <= ARROW_X) {
+    return { scale: VALVE_SCALE_BASE, shift: gap / 2 };
+  }
+  return { scale: s, shift: Math.max(0, (ARROW_TOP + gap - top - h * s) / 2) };
+}
+
+const condFit = (gap) => Math.min(COND_SCALE_MAX, 1 + gap / 300);
+
 /* 설비 위에 얹는 제목판과 OPEN/CLOSE 칸.
    plate는 제목 띠, state는 그 아래 OPEN/CLOSE 두 글자가 놓이는 자리다.
    tone은 사진의 색 — 블로워는 회색, 가스는 주황, 발생기는 남보라.
@@ -230,6 +261,16 @@ export default function AtmospherePage() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
+  /* 밸브 조작판의 배율 전 높이 — 배율 계산(valveFit)에 쓴다. transform은 offsetHeight에 들지 않아
+     배율과 무관한 원래 높이가 나온다. 글자 크기가 언어마다 달라 언어가 바뀌면 다시 잰다. */
+  const valveRef = useRef(null);
+  const [valveH, setValveH] = useState(255);
+  useEffect(() => {
+    const h = valveRef.current?.offsetHeight;
+    if (h) setValveH(h);
+  }, [scale, i18n.language]);
+  const valveLayout = valveFit(gap, valveH);
 
   /* 이 화면의 PLC 값 — 램프·밸브 패널·조건판이 전부 여기서 온다.
      작화 위 그림 중 로내 투입 화살표(down-1 / down-2)는 태그가 없다 —
@@ -600,6 +641,9 @@ export default function AtmospherePage() {
             width: STAGE_W,
             height: STAGE_H + gap,
             '--at-gap': `${gap}px`,
+            '--at-valve-scale': valveLayout.scale,
+            '--at-valve-shift': `${valveLayout.shift}px`,
+            '--at-cond-scale': condFit(gap),
             marginLeft: -STAGE_W / 2,
             transform: `scale(${scale})`,
             visibility: scale ? 'visible' : 'hidden',
@@ -698,7 +742,7 @@ export default function AtmospherePage() {
               </span>
             ))}
 
-            <div className="at-slot at-slot--valve" style={SLOTS.valve}>
+            <div className="at-slot at-slot--valve" style={SLOTS.valve} ref={valveRef}>
               {/* 자동/수동 모드는 토글 버튼 하나다(handleTogglePress — 지금 값의 반대를 보낸다).
                   나머지 칸은 VALVE_TAGS의 값 태그를 읽고 쓴다. */}
               <AtmosValvePanel
