@@ -854,7 +854,7 @@
       "title": "Engineering screen at a glance",
       "body": [
         "Change equipment settings and how the screens are operated. Use the tabs at the top to switch between General and Burner Control (zones 1–4, 5–7).",
-        "This guide covers the Drive Auto-Run TIME Settings and Operation Settings panels on the General tab.",
+        "This guide covers the Drive Auto-Run TIME Settings panel, Burner Control Settings and the Operation Settings panel on the General tab.",
         "Without control permission, 'View only' appears next to the title and inputs are locked."
       ]
     },
@@ -863,6 +863,13 @@
       "body": [
         "Rows 1–3 are the charge side and rows 5–7 the discharge side auto-run times (rows 4 and 8 are empty). Tap a box to open the number pad; the value (seconds) is applied right away.",
         "Input range — all six fields accept 0–600 sec, with up to one decimal place. Values outside the range cannot be entered."
+      ]
+    },
+    "burner": {
+      "title": "Burner Control Settings",
+      "body": [
+        "Burner gas valve open delay — separate times for normal mode and no-flame mode. Tap a box to open the number pad; 1–10 sec can be entered.",
+        "No-flame mode select — hold the NORMAL or NO-FLAME button for the press delay time to switch to that mode. The button of the current mode lights green."
       ]
     },
     "operation": {

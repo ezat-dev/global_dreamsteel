@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useFolderTagValues from '../../components/scada/useFolderTagValues';
 import { LedInput } from '../../components/scada/HmiParts';
-import { writeTag } from '../../api/scada/foldertagApi';
+import { lampClassOf, lampOf, writeTag } from '../../api/scada/foldertagApi';
+import { beginPress, endPress } from '../../components/scada/pressGuard';
 import EngBurnerSettings from '../../components/scada/EngBurnerSettings';
 import { getSettingList, updateSetting } from '../../api/scada/scadaSettingApi';
 import {
@@ -78,11 +79,35 @@ const SECTIONS = [
     ],
   },
   {
-    key: 'atmosphere',   // 분위기제어 설정
+    /* 분위기제어 설정 + 아래 절반은 버너 제어 설정(2026-12-28 사용자 지시, 엑셀 '엔지니어링 화면 설정추가').
+       5~6번 줄은 지연시간 칸, 7번은 무화염 모드 선택 버튼 둘, 8번은 예비다.
+       소제목(subtitle)은 줄을 따로 차지하지 않고 5번 줄 위 가르는 선에 걸친다.
+       번호는 묶음 안에서 1부터 다시 센다(no). burner: true인 줄은 판 색과 다른 버너 색을 쓰고,
+       화면 설명서가 한 묶음으로 짚는다(guideSteps의 .is-burner). */
+    key: 'atmosphere',
     items: [
       { tag: 'eng_atmos_allow_temp_detect_time', unit: 'sec', min: 0 },     // 분위기 제어 허용온도 감지시간
+      { spare: true },
+      { spare: true },
+      { spare: true },
+      {                                                                      // R890
+        tag: 'eng_burner_gas_valve_delay_normal', unit: 'sec', min: 1, max: 10, note: true,
+        burner: true, no: 1, groupStart: true, subtitle: 'burner',
+      },
+      { tag: 'eng_burner_gas_valve_delay_noflame', unit: 'sec', min: 1, max: 10, note: true, burner: true, no: 2 }, // R892
+      { modes: 'burnerMode', burner: true, no: 3 },                          // 무화염 모드 선택
+      { spare: true, burner: true, no: 4 },                                  // 예비(번호만)
     ],
   },
+];
+
+/* 무화염 모드 선택 — 누름 버튼 둘. 누름 시간을 채우면 1, 떼면 0(다른 화면의 버튼과 같은 규칙).
+   램프 태그는 명령 이름 + _lamp(foldertagApi의 lampOf)이고, 켜지면 초록으로 채운다.
+     일반 모드   eng_burner_normal_mode_cmd    M556 / 램프 L1056
+     무화염 모드 eng_burner_noflame_mode_cmd   M555 / 램프 L1055 */
+const BURNER_MODES = [
+  { key: 'normal', cmd: 'eng_burner_normal_mode_cmd' },
+  { key: 'noflame', cmd: 'eng_burner_noflame_mode_cmd' },
 ];
 
 /* 온도 보정 판(1~7존·예열대·냉각대 PV / PV보정)은 2026-11-18 사용자 지시로 지웠다 —
@@ -183,6 +208,141 @@ export default function EngineeringPage() {
       .catch((e) => setWriteError(`${tag} — ${e.message}`));
   };
 
+  /* ── 무화염 모드 선택 버튼(누름 버튼) — 자동승온 화면의 승온 버튼과 같은 규칙 ──
+     누르는 순간에는 아무것도 보내지 않는다. holdMs를 채워야 1이 나가고, 떼면 0. */
+  const [heldTag, setHeldTag] = useState('');
+  const [armedTag, setArmedTag] = useState('');
+  /* window 이벤트 핸들러가 state를 보면 첫 렌더 값에 갇혀 뗌을 놓친다 — ref로도 든다 */
+  const heldRef = useRef('');
+  const armedRef = useRef(false);
+  const holdTimerRef = useRef(null);
+  // 쓰기 순서를 지키는 사슬 — 1이 끝난 뒤에 0을 보낸다
+  const chainRef = useRef(Promise.resolve());
+
+  const handlePress = (name) => {
+    if (heldRef.current) return;   // 두 개를 동시에 누르는 상황은 만들지 않는다
+    heldRef.current = name;
+    armedRef.current = false;
+    setHeldTag(name);
+    setArmedTag('');
+    setWriteError('');
+
+    holdTimerRef.current = setTimeout(() => {
+      armedRef.current = true;
+      // 지금부터 이 버튼의 0이 나가야 한다 — 그 전에는 로그인 화면으로 넘어가지 않는다(pressGuard)
+      beginPress();
+      setArmedTag(name);
+      chainRef.current = writeTag(ENG_FOLDER_ID, name, 1)
+        .catch((e) => setWriteError(`${name} — ${e.message}`));
+    }, holdMs);
+  };
+
+  const handleRelease = () => {
+    const name = heldRef.current;
+    if (!name) return;
+    heldRef.current = '';
+    setHeldTag('');
+    setArmedTag('');
+
+    clearTimeout(holdTimerRef.current);
+    holdTimerRef.current = null;
+
+    // 누름 시간을 못 채웠으면 1을 보낸 적이 없으니 0도 보낼 필요가 없다
+    if (!armedRef.current) return;
+    armedRef.current = false;
+
+    // 1이 실패했어도 0은 보낸다. log=false — 누름의 자동 해제라 로그에 남기지 않는다
+    chainRef.current = chainRef.current
+      .then(() => writeTag(ENG_FOLDER_ID, name, 0, false))
+      .catch((e) => setWriteError(t('common:hmi.releaseFailed', { name, msg: e.message })))
+      .finally(endPress);
+  };
+
+  /* 뗌은 window에서 받는다 — 버튼 밖에서 떼도, 창이 포커스를 잃어도, 탭을 넘겨도 0이 나가게 */
+  useEffect(() => {
+    const release = () => handleRelease();
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    window.addEventListener('blur', release);
+    return () => {
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+      window.removeEventListener('blur', release);
+      release();   // 화면을 떠날 때 누르고 있던 것이 있으면 내린다
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** 설정 판의 한 줄. 항목이 없거나 예비(spare)면 번호만 있는 빈 줄 */
+  const renderRow = (item, i) => {
+    const no = item?.no ?? i + 1;
+    const it = item?.spare ? null : item;
+    const cls = `eng-row${it ? '' : ' is-empty'}${item?.groupStart ? ' is-group-start' : ''}${item?.burner ? ' is-burner' : ''}${item?.subtitle ? ' has-subtitle' : ''}`;
+    // 묶음 소제목 — 이 줄 위 가르는 선에 걸친다(줄을 따로 차지하지 않는다)
+    const subtitle = item?.subtitle && <span className="eng-subtitle">{t(`sub.${item.subtitle}`)}</span>;
+
+    // 누름 버튼 줄(무화염 모드 선택)
+    if (it?.modes) {
+      return (
+        <li className={`${cls} eng-row--modes`} key={i}>
+          {subtitle}
+          <span className="eng-no">{no}.</span>
+          <span className="eng-label">{t(`item.${it.modes}`)}</span>
+          <span className="eng-modes">
+            {BURNER_MODES.map((m) => (
+              /* disabled를 걸지 않는다 — 비활성 요소는 뗌 이벤트를 못 받아서 비트가 1로 남는다 */
+              <button
+                type="button"
+                key={m.key}
+                className={`hmi-lampbox eng-mode-btn${lampClassOf(tagValues, m.cmd, ' is-on')}`
+                  + (heldTag === m.cmd ? ' is-held' : '')
+                  + (armedTag === m.cmd ? ' is-armed' : '')}
+                onPointerDown={() => handlePress(m.cmd)}
+                data-tag={m.cmd}
+                title={t('common:hmi.holdSend', { cmd: m.cmd, lamp: lampOf(m.cmd), sec: holdMs / 1000 })}
+              >
+                {t(`mode.${m.key}`)}
+                {heldTag === m.cmd && (
+                  <span className="eng-hold-bar" style={{ animationDuration: `${holdMs}ms` }} />
+                )}
+              </button>
+            ))}
+          </span>
+        </li>
+      );
+    }
+
+    const label = it ? t(`item.${it.tag}`) : '';
+    return (
+      <li className={cls} key={i}>
+        {subtitle}
+        <span className="eng-no">{no}.</span>
+        {it && (
+          <>
+            <span className="eng-label">
+              {label}
+              {it.note && <small className="eng-note">{t(`note.${it.tag}`)}</small>}
+            </span>
+            <span className="eng-value">
+              <LedInput
+                value={text(it.tag, it.decimals)}
+                onChange={(v) => handleWrite(it.tag, v, it.decimals)}
+                color="green"
+                unit={it.unit}
+                size="sm"
+                label={label}
+                title={`${label} / ${it.tag}`}
+                min={it.min}
+                max={it.max}
+                decimals={it.decimals ?? 0}
+              />
+            </span>
+          </>
+        )}
+      </li>
+    );
+  };
+
   return (
     /* hmi-dark — 어두운 배경·유리 판은 scada.css의 공용 규칙이 맡는다 */
     <div className="eng-page hmi-dark">
@@ -216,41 +376,8 @@ export default function EngineeringPage() {
           <section className={`hmi-group eng-section eng-section--${s.key}`} key={s.key}>
             <span className="hmi-group-title">{t(`section.${s.key}`)}</span>
             <ol className="eng-rows">
-              {Array.from({ length: ROWS }, (_, i) => {
-                /* 예비(spare) 줄은 빈 줄과 똑같이 번호만 남긴다 — 자리를 지켜 입구·출구가 넷씩 맞게 */
-                const it = s.items[i]?.spare ? null : s.items[i];
-                const label = it ? t(`item.${it.tag}`) : '';
-                return (
-                  <li
-                    className={`eng-row${it ? '' : ' is-empty'}${it?.groupStart ? ' is-group-start' : ''}`}
-                    key={i}
-                  >
-                    <span className="eng-no">{i + 1}.</span>
-                    {it && (
-                      <>
-                        <span className="eng-label">
-                          {label}
-                          {it.note && <small className="eng-note">{t(`note.${it.tag}`)}</small>}
-                        </span>
-                        <span className="eng-value">
-                          <LedInput
-                            value={text(it.tag, it.decimals)}
-                            onChange={(v) => handleWrite(it.tag, v, it.decimals)}
-                            color="green"
-                            unit={it.unit}
-                            size="sm"
-                            label={label}
-                            title={`${label} / ${it.tag}`}
-                            min={it.min}
-                            max={it.max}
-                            decimals={it.decimals ?? 0}
-                          />
-                        </span>
-                      </>
-                    )}
-                  </li>
-                );
-              })}
+              {/* 예비(spare) 줄은 빈 줄과 똑같이 번호만 남긴다 — 자리를 지켜 입구·출구가 넷씩 맞게 */}
+              {Array.from({ length: ROWS }, (_, i) => renderRow(s.items[i], i))}
             </ol>
           </section>
         ))}

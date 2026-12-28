@@ -42,7 +42,21 @@
     "discharge_product_sort_delay_time": "Discharge product align (delay) TIME",
     "discharge_product_detect_clear_time": "Discharge product detect clear TIME",
     "discharge_side_conveyor_forward_time": "Discharge SIDE CONVEYOR forward TIME",
-    "eng_atmos_allow_temp_detect_time": "Atmosphere allowed-temp detect time"
+    "eng_atmos_allow_temp_detect_time": "Atmosphere allowed-temp detect time",
+    "eng_burner_gas_valve_delay_normal": "Burner gas valve open delay (normal mode)",
+    "eng_burner_gas_valve_delay_noflame": "Burner gas valve open delay (no-flame mode)",
+    "burnerMode": "No-flame mode select"
+  },
+  "note": {
+    "eng_burner_gas_valve_delay_normal": "1 – 10 s",
+    "eng_burner_gas_valve_delay_noflame": "1 – 10 s"
+  },
+  "sub": {
+    "burner": "Burner control settings"
+  },
+  "mode": {
+    "normal": "NORMAL",
+    "noflame": "NO-FLAME"
   },
   "hold": {
     "label": "Button hold delay",

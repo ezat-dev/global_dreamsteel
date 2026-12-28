@@ -367,6 +367,88 @@
   border-top: 2px solid rgba(255, 255, 255, .22);
 }
 
+/* ===== 분위기제어 판 아래 절반 — 버너 제어 설정 =====
+   이 묶음은 판 색(초록) 대신 버너제어 탭과 같은 주황을 쓴다 — 번호와 소제목 밑줄이 따라간다.
+   소제목은 판 제목칩(.hmi-group-title — 구동부 설정 등)과 같은 모양이고, 판 제목이 판 테두리에
+   걸쳐 있듯 첫 줄 위 가르는 굵은 선(.is-group-start)에 가운데로 걸친다 — 줄을 따로 차지하지 않는다. */
+.eng-row.is-burner {
+  --eng-tone: #f08a5d;
+  position: relative;
+}
+
+/* 좁은 화면(줄이 낮다)에서는 칩이 이름을 덮어서, 소제목이 걸친 줄의 위를 칩 아래 절반만큼 띄운다.
+   넓은 화면에는 넣지 않는다 — 줄이 그만큼 길어져 옆 판(구동부 자동운전)의 가르는 선과 높이가 어긋난다 */
+@media (max-width: 1100px) {
+  .eng-row.has-subtitle {
+    padding-top: 12px;
+  }
+}
+
+.eng-subtitle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  /* 칩 높이의 절반만큼 올려 선 위에 걸친다(굵은 선 2px의 절반 1px 더) */
+  transform: translate(-50%, calc(-50% - 1px));
+  padding: 2px 14px;
+  border: 1px solid var(--hmi-shadow);
+  border-radius: 9px;
+  background: var(--hmi-panel);
+  box-shadow: inset 0 -2px 0 var(--eng-tone);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--hmi-text);
+  white-space: nowrap;
+}
+
+/* 어두운 테마 — 판 제목칩(scada.css .hmi-dark .hmi-group-title)과 같은 바탕·테두리.
+   판 제목들처럼 색은 밑줄(주황)에만 둔다 */
+.hmi-dark .eng-subtitle {
+  background: var(--g-solid);
+  border-color: rgba(255, 255, 255, .28);
+}
+
+/* 무화염 모드 선택 — 버튼 둘이 값칸 자리에 선다. 둘을 합친 폭이 다른 줄 값칸보다 넓어서
+   이 줄만 이름 칸이 조금 좁아진다 */
+.eng-modes {
+  display: flex;
+  gap: 6px;
+}
+
+.eng-mode-btn {
+  position: relative;
+  overflow: hidden;
+  min-width: 86px;
+  padding: 7px 8px;
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+.eng-mode-btn.is-held {
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .4);
+}
+
+/* 누름 게이지 — 연소화면 .cb-hold-bar와 같은 모양. 길이는 누름 시간을 inline style로 받는다 */
+.eng-hold-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 0;
+  background: var(--hmi-hold-fill);
+  box-shadow: 0 0 6px rgba(255, 176, 32, .55);
+  pointer-events: none;
+  animation-name: eng-hold-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes eng-hold-fill {
+  to { width: 100%; }
+}
+
 .eng-label {
   min-width: 0;
   font-size: 13px;

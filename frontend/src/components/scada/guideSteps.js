@@ -228,6 +228,8 @@ const GUIDE_STEPS = {
     { id: 'intro', target: '.eng-tabs' },
     // 버너제어 탭을 보던 중에 열어도 기본 설정 탭으로 넘겨서 짚는다(탭은 div라 조회 권한도 넘어간다)
     { id: 'autoTime', target: '.eng-section--autoTime', opens: ENG_BASIC_TAB },
+    // 분위기제어 판 아래 절반(소제목 + 지연시간 둘 + 무화염 모드 선택)
+    { id: 'burner', target: '.eng-section--atmosphere .is-burner', opens: ENG_BASIC_TAB },
     { id: 'operation', target: '.eng-section--operation', opens: ENG_BASIC_TAB },
     { id: 'hold', target: '.eng-rows--operation > .eng-row:nth-child(1)', opens: ENG_BASIC_TAB },
     { id: 'session', target: '.eng-rows--operation > .eng-row:nth-child(2)', opens: ENG_BASIC_TAB },

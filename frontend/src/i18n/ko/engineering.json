@@ -42,7 +42,21 @@
     "discharge_product_sort_delay_time": "출구제품 정렬(지연)시간",
     "discharge_product_detect_clear_time": "출구 제품 감지 해제시간",
     "discharge_side_conveyor_forward_time": "출구 사이드 콘베어 전진 시간",
-    "eng_atmos_allow_temp_detect_time": "분위기 제어 허용온도 감지시간"
+    "eng_atmos_allow_temp_detect_time": "분위기 제어 허용온도 감지시간",
+    "eng_burner_gas_valve_delay_normal": "버너 가스밸브 열림 지연시간 (일반 모드)",
+    "eng_burner_gas_valve_delay_noflame": "버너 가스밸브 열림 지연시간 (무화염 모드)",
+    "burnerMode": "무화염 모드 선택"
+  },
+  "note": {
+    "eng_burner_gas_valve_delay_normal": "1 ~ 10초",
+    "eng_burner_gas_valve_delay_noflame": "1 ~ 10초"
+  },
+  "sub": {
+    "burner": "버너 제어 설정"
+  },
+  "mode": {
+    "normal": "일반 모드",
+    "noflame": "무화염 모드"
   },
   "hold": {
     "label": "버튼 누름 지연 시간",
