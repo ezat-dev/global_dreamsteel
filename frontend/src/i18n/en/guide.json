@@ -410,7 +410,7 @@
       "title": "Atmosphere screen at a glance",
       "body": [
         "Monitor and operate the ADDITION BLOWER and GAS lines, the ADDITION CONTROL MOTOR VALVE and the N2 generator.",
-        "Top left: ADDITION BLOWER/GAS / Center: control valve panel / Bottom left: auto-mode conditions / Right: RX gas generator, N2 generator, to furnace / Bottom center: O2 SENSOR",
+        "Top left: ADDITION BLOWER/GAS / Center: control valve panel / Bottom left: auto-mode conditions / Right: RX gas generator, N2 generator, to furnace / Bottom right: O2 SENSOR",
         "Without control permission, 'View only' appears next to the title and buttons and inputs are locked."
       ]
     },

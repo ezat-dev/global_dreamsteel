@@ -98,7 +98,7 @@
   width: 471px;
   height: 21px;
   position: absolute;
-  left: 1362px;
+  left: 1222px;   /* 원래 1362 — 2026-12-28 내림 묶음(세로관·화살표·로내 투입·회색 관) -140 */
   top: 600px;
   transform-origin: 0 0;
   transform: rotate(-90deg) scale(1, 1);
@@ -285,7 +285,7 @@
   width: 48px;
   height: 112px;
   position: absolute;
-  left: 1284px;
+  left: 1144px;   /* 원래 1284 — 2026-12-28 내림 묶음 -140 */
   top: 461px;
   object-fit: cover;
   aspect-ratio: 48/112;
@@ -294,7 +294,7 @@
   width: 48px;
   height: 112px;
   position: absolute;
-  left: 1413px;
+  left: 1273px;   /* 원래 1413 — 2026-12-28 내림 묶음 -140 */
   top: 461px;
   object-fit: cover;
   aspect-ratio: 48/112;
@@ -352,33 +352,33 @@
 }
 .atmosphere .pipe-12 {
   background: #a9b0b8;
-  width: 58px;
+  width: 198px;   /* 원래 58 @1480 — 2026-12-28 회색 세로관이 -140 가서 그만큼 늘렸다(상자 왼끝 1538까지) */
   height: 21px;
   position: absolute;
-  left: 1480px;
+  left: 1340px;
   top: 370px;
 }
 .atmosphere .pipe-13 {
   background: #a9b0b8;
   width: 21px;
-  height: 272px;
+  height: 262px;   /* 원래 272 @top 360 — 2026-12-28 압력 스위치가 상자 쪽으로 가서 윗끝을 가로관 윗선(370)에 맞췄다 */
   position: absolute;
-  left: 1464px;
-  top: 360px;
+  left: 1324px;   /* 원래 1464 — 2026-12-28 -140 */
+  top: 370px;
 }
 .atmosphere .pipe-14 {
   background: #a9b0b8;
   width: 45px;
   height: 21px;
   position: absolute;
-  left: 1440px;
+  left: 1300px;   /* 원래 1440 — 2026-12-28 -140 */
   top: 611px;
 }
 .atmosphere .n2-sol {
   width: 56px;
   height: 56px;
   position: absolute;
-  left: 1481px;
+  left: 1360px;   /* 원래 1481(상자 옆) — 2026-12-28 압력 스위치와 자리를 바꿔 세로관 쪽으로 */
   top: 339px;
   object-fit: cover;
   aspect-ratio: 1;
@@ -387,8 +387,8 @@
   width: 44px;
   height: 76px;
   position: absolute;
-  left: 1453px;
-  top: 286px;
+  left: 1487px;   /* 원래 세로관 윗끝(1453 → 1313) — 2026-12-28 솔밸브와 자리를 바꿔 상자 옆 가로관 위로 */
+  top: 315px;   /* 아래 끝(391)을 가로관 아래 선에 맞춘다 — 공기·가스관의 압력 스위치와 같은 규칙 */
   object-fit: cover;
   aspect-ratio: 44/76;
 }
