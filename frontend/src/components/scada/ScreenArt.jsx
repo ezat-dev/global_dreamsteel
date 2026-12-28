@@ -78,19 +78,6 @@ function AtmosphereArt() {
   );
 }
 
-/** 쿨링타워 — 잘록한 냉각탑과 아래 집수조 */
-function CoolingArt() {
-  return (
-    <svg {...BOX} aria-hidden="true">
-      <path {...LINE} d="M14 8h20l-6 14 6 14H14l6-14L14 8Z" />
-      {/* 집수조 수면 */}
-      <path {...KEY} d="M8 40h32" />
-      {/* 떨어지는 물 */}
-      <path {...LINE} d="M20 28v5M24 30v4M28 28v5" />
-    </svg>
-  );
-}
-
 /** 트랜드 — 눈금 위의 꺾은선 두 줄 */
 function TrendArt() {
   return (
@@ -179,7 +166,6 @@ const ART = {
   combustion: CombustionArt,
   temp: TempArt,
   atmosphere: AtmosphereArt,
-  cooling: CoolingArt,
   trend: TrendArt,
   alarm: AlarmArt,
   alarmNow: AlarmNowArt,

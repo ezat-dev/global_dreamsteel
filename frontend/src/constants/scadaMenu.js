@@ -40,7 +40,6 @@ const SCADA_MENU = [
   { key: 'combustion', label: '연소화면', title: '연소화면', path: '/combustion', authField: 'authCombustion', control: true },
   { key: 'temp', label: '온도제어', title: '온도제어', path: '/temp', authField: 'authTemp', control: true },
   { key: 'atmosphere', label: '분위기제어', title: '분위기제어', path: '/atmosphere', authField: 'authAtmosphere', control: true },
-  { key: 'cooling', label: '쿨링타워', title: '쿨링타워', path: '/cooling', authField: 'authCooling', control: true },
   /* 트렌드는 거의 조회 화면이지만 선별 y축 범위 수정(모든 기기 공통 설정)이 있어 제어 단계를 둔다.
      기본은 조회 — DB의 auth_trend DEFAULT 1과 맞춘다. 화면은 잠그지 않고 범위 수정만 막는다. */
   {

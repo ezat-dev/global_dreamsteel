@@ -134,22 +134,6 @@ const GUIDE_STEPS = {
     { id: 'o2', target: '.at-o2' },
     { id: 'end' },
   ],
-  cooling: [
-    { id: 'intro' },
-    { id: 'motor', target: '.cooling-tower .motor-1' },
-    // 펌프 넷 — 냉각수펌프 둘(가운데)과 순환펌프 둘(왼쪽 아래)이 떨어져 있어 따로 짚는다
-    { id: 'pumps', target: '.cooling-tower .pump-1, .cooling-tower .pump-2, .cooling-tower .pump-3, .cooling-tower .pump-4', split: true },
-    {
-      id: 'arrows',
-      target: '.cooling-tower .arrow-1, .cooling-tower .arrow-2, .cooling-tower .arrow-6, .cooling-tower .arrow-7, '
-        + '.cooling-tower .arrow-8, .cooling-tower .arrow-9, .cooling-tower .arrow-11',
-      split: true,
-    },
-    /* 경보 띠는 경보일 때만 보인다 — 진짜 띠가 없으면 이 단계에서만 두 띠를 예시로 띄워 짚는다(CoolingPage.css) */
-    { id: 'level', target: '.ct-banner', preview: 'ct-level', previewShown: '.ct-banner.is-off' },
-    { id: 'delay', target: '.ct-delay' },
-    { id: 'end' },
-  ],
   trend: [
     { id: 'intro' },
     { id: 'period', target: '.tr-filter' },

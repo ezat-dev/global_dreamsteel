@@ -3,7 +3,6 @@ import DrivePage from '../pages/scada/DrivePage';
 import CombustionPage from '../pages/scada/CombustionPage';
 import TempPage from '../pages/scada/TempPage';
 import AtmospherePage from '../pages/scada/AtmospherePage';
-import CoolingPage from '../pages/scada/CoolingPage';
 import TrendPage from '../pages/scada/TrendPage';
 import AlarmPage from '../pages/scada/AlarmPage';
 import AlarmHistPage from '../pages/scada/AlarmHistPage';
@@ -24,7 +23,6 @@ const scadaRoutes = [
   { path: 'combustion', key: 'combustion', element: CombustionPage },
   { path: 'temp', key: 'temp', element: TempPage },
   { path: 'atmosphere', key: 'atmosphere', element: AtmospherePage },
-  { path: 'cooling', key: 'cooling', element: CoolingPage },
   { path: 'trend', key: 'trend', element: TrendPage },
   { path: 'alarm', key: 'alarm', element: AlarmPage },
   { path: 'alarmNow', key: 'alarmNow', element: AlarmNowPage },

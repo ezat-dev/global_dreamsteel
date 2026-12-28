@@ -28,7 +28,6 @@ sample_pro/ 기존 JSP SCADA (참고용, 빌드 대상 아님)
 | 연소화면 | `/combustion` |
 | 온도제어 | `/temp` |
 | 분위기제어 | `/atmosphere` |
-| 쿨링타워 | `/cooling` |
 | 트랜드 | `/trend` |
 | 알람화면 | `/alarm` |
 | 경보이력 | `/alarmHistory` |
