@@ -91,10 +91,10 @@ const SECTIONS = [
       { spare: true },
       { spare: true },
       {                                                                      // R890
-        tag: 'eng_burner_gas_valve_delay_normal', unit: 'sec', min: 1, max: 10, note: true,
+        tag: 'eng_burner_gas_valve_delay_normal', unit: 'sec', min: 1, max: 10,
         burner: true, no: 1, groupStart: true, subtitle: 'burner',
       },
-      { tag: 'eng_burner_gas_valve_delay_noflame', unit: 'sec', min: 1, max: 10, note: true, burner: true, no: 2 }, // R892
+      { tag: 'eng_burner_gas_valve_delay_noflame', unit: 'sec', min: 1, max: 10, burner: true, no: 2 }, // R892
       { modes: 'burnerMode', burner: true, no: 3 },                          // 무화염 모드 선택
       { spare: true, burner: true, no: 4 },                                  // 예비(번호만)
     ],

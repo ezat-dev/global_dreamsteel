@@ -47,10 +47,6 @@
     "eng_burner_gas_valve_delay_noflame": "Burner gas valve open delay (no-flame mode)",
     "burnerMode": "No-flame mode select"
   },
-  "note": {
-    "eng_burner_gas_valve_delay_normal": "1 – 10 s",
-    "eng_burner_gas_valve_delay_noflame": "1 – 10 s"
-  },
   "sub": {
     "burner": "Burner control settings"
   },

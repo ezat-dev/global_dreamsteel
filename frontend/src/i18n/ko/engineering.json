@@ -47,10 +47,6 @@
     "eng_burner_gas_valve_delay_noflame": "버너 가스밸브 열림 지연시간 (무화염 모드)",
     "burnerMode": "무화염 모드 선택"
   },
-  "note": {
-    "eng_burner_gas_valve_delay_normal": "1 ~ 10초",
-    "eng_burner_gas_valve_delay_noflame": "1 ~ 10초"
-  },
   "sub": {
     "burner": "버너 제어 설정"
   },

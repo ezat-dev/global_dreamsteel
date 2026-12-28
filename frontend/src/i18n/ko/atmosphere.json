@@ -2,8 +2,8 @@
   "device": {
     "blower": "첨가 블로워",
     "gas": "첨가 가스",
-    "gen": "발 생 기",
-    "n2gen": "질소발생기"
+    "gen": "RX가스 발생기",
+    "n2gen": "질소 발생기"
   },
   "lamp": {
     "add_blowe_pressure_abnormal_lamp": "압력 이상",
@@ -20,7 +20,7 @@
     "add_gas_sol_valve_on_lamp": "첨가 가스 솔밸브 열림",
     "add_gas_pressure_normal_lamp": "첨가 가스 압력 정상",
     "allow_temp_reach_lamp": "허용 기준온도 도달",
-    "generator_gas_open_lamp": "발생기 가스 열림"
+    "generator_gas_open_lamp": "RX가스 발생기 가스 열림"
   },
   "openCloseTip": "{{sec}}초 누르면 {{other}}=0, {{cmd}}=1 / 램프 {{lamp}}",
   "momentaryTip": "{{sec}}초 누르면 {{cmd}}=1, 떼면 0 / 램프 {{lamp}}",
@@ -61,12 +61,12 @@
     "add_blowe_sol_valve_lamp": "첨가 블로워 솔레노이드 밸브",
     "add_gas_valve_lamp": "첨가 가스 압력 조절밸브",
     "add_gas_sol_valve_lamp": "첨가 가스 솔레노이드 밸브",
-    "generator_lamp": "발생기 경광등",
+    "generator_lamp": "RX가스 발생기 경광등",
     "atmosphere_rotate_valve_lamp": "첨가 컨트롤 밸브",
-    "n2_gen_pressure_switch_lamp": "질소발생기 압력 스위치",
-    "n2_gen_sol_valve_lamp": "질소발생기 솔레노이드 밸브",
-    "generator_valve_lamp": "발생기 밸브",
-    "n2_gen_lamp": "질소발생기 경광등"
+    "n2_gen_pressure_switch_lamp": "질소 발생기 압력 스위치",
+    "n2_gen_sol_valve_lamp": "질소 발생기 솔레노이드 밸브",
+    "generator_valve_lamp": "RX가스 발생기 밸브",
+    "n2_gen_lamp": "질소 발생기 경광등"
   },
   "rule": {
     "fitting": "값이 1이면 초록 / 0이거나 못 읽으면 회색",

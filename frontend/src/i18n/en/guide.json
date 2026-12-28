@@ -410,7 +410,7 @@
       "title": "Atmosphere screen at a glance",
       "body": [
         "Monitor and operate the ADDITION BLOWER and GAS lines, the ADDITION CONTROL MOTOR VALVE and the N2 generator.",
-        "Top left: ADDITION BLOWER/GAS / Center: control valve panel / Bottom left: auto-mode conditions / Right: generator, N2 generator, to furnace / Bottom center: O2 SENSOR",
+        "Top left: ADDITION BLOWER/GAS / Center: control valve panel / Bottom left: auto-mode conditions / Right: RX gas generator, N2 generator, to furnace / Bottom center: O2 SENSOR",
         "Without control permission, 'View only' appears next to the title and buttons and inputs are locked."
       ]
     },
@@ -442,7 +442,7 @@
       "body": [
         "The drawing changes with the equipment state.",
         "Blower, pressure control valves, solenoid valves: green [[on]] when operating, red [[alarm]] otherwise",
-        "Control valve on the main pipe: spins while operating · Beacons above the generator and N2 generator: show the state in green [[on]] / red [[alarm]]."
+        "Control valve on the main pipe: spins while operating · Beacons above the RX gas generator and N2 generator: show the state in green [[on]] / red [[alarm]]."
       ]
     },
     "valveValues": {
@@ -490,7 +490,7 @@
       ]
     },
     "gen": {
-      "title": "GENERATOR",
+      "title": "RX GAS GENERATOR",
       "body": [
         "The valve on the left turns green [[on]] while operating."
       ]

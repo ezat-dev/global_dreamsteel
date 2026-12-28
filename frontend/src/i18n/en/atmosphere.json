@@ -2,7 +2,7 @@
   "device": {
     "blower": "ADDITION BLOWER",
     "gas": "ADDITION GAS",
-    "gen": "GENERATOR",
+    "gen": "RX GENERATOR",
     "n2gen": "N2 GENERATOR"
   },
   "lamp": {
@@ -20,7 +20,7 @@
     "add_gas_sol_valve_on_lamp": "ADDITION GAS SOL VALVE ON",
     "add_gas_pressure_normal_lamp": "ADDITION GAS PRESSURE NORMAL",
     "allow_temp_reach_lamp": "Allowed reference temp reached",
-    "generator_gas_open_lamp": "GENERATOR GAS OPEN"
+    "generator_gas_open_lamp": "RX GAS GENERATOR GAS OPEN"
   },
   "openCloseTip": "Hold {{sec}}s to send {{other}}=0, {{cmd}}=1 / lamp {{lamp}}",
   "momentaryTip": "Hold {{sec}}s to send {{cmd}}=1, release for 0 / lamp {{lamp}}",
@@ -61,11 +61,11 @@
     "add_blowe_sol_valve_lamp": "ADDITION BLOWER solenoid valve",
     "add_gas_valve_lamp": "ADDITION GAS pressure control valve",
     "add_gas_sol_valve_lamp": "ADDITION GAS solenoid valve",
-    "generator_lamp": "Generator beacon",
+    "generator_lamp": "RX gas generator beacon",
     "atmosphere_rotate_valve_lamp": "ADDITION control valve",
     "n2_gen_pressure_switch_lamp": "N2 generator pressure switch",
     "n2_gen_sol_valve_lamp": "N2 generator solenoid valve",
-    "generator_valve_lamp": "Generator valve",
+    "generator_valve_lamp": "RX gas generator valve",
     "n2_gen_lamp": "N2 generator beacon"
   },
   "rule": {
