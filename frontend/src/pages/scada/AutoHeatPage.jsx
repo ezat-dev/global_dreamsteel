@@ -378,6 +378,8 @@ export default function AutoHeatPage() {
               <span className="auh-time-box" title={t('nowTip')}>
                 <TimeFields date={now} color="yellow" t={t} />
               </span>
+              {/* 아래 줄 ✕ 자리만큼 비워 둔다 — 두 줄의 검은 판 폭과 숫자 칸 줄을 맞춘다 */}
+              <span className="auh-time-clear is-spacer" aria-hidden="true" />
             </div>
             {/* 설정 시간 — 자동승온 예약 시각. 누르면 달력이 열리고, 닫을 때 저장한다 */}
             <div className="auh-time-row is-set">
@@ -405,18 +407,20 @@ export default function AutoHeatPage() {
                   />
                 )}
               />
-              {/* 예약 취소 — 예약이 있을 때만 */}
-              {reserveAt && (
-                <button
-                  type="button"
-                  className="auh-time-clear"
-                  onClick={() => saveReserve(null)}
-                  title={t('time.clear')}
-                  aria-label={t('time.clear')}
-                >
-                  ✕
-                </button>
-              )}
+              {/* 예약 취소 — 자리는 늘 차지하고 예약이 있을 때만 보인다(2026-12-29 사용자 결정).
+                  있을 때만 그리면 ✕가 생길 때마다 판 폭·숫자 칸 줄이 바뀐다 */}
+              <button
+                type="button"
+                className={`auh-time-clear${reserveAt ? '' : ' is-hidden'}`}
+                onClick={() => saveReserve(null)}
+                disabled={!reserveAt}
+                tabIndex={reserveAt ? undefined : -1}
+                title={reserveAt ? t('time.clear') : undefined}
+                aria-label={t('time.clear')}
+                aria-hidden={reserveAt ? undefined : 'true'}
+              >
+                ✕
+              </button>
             </div>
           </div>
 

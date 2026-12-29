@@ -94,7 +94,10 @@
 /* ===== 시간 + 승온 버튼 =================================================== */
 
 .auh-side {
-  flex: 0 0 340px;
+  /* 340 + ✕ 자리(28 + 간격 6) — 숫자 칸이 ✕ 자리 없을 때와 같은 폭을 갖게 */
+  flex: 0 0 374px;
+  /* 안의 내용 때문에 판이 넓어지지 않게 — ✕가 생길 때 판 폭이 늘던 원인(2026-12-29) */
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -172,10 +175,12 @@
 .auh-time-pick .react-datepicker__input-container {
   display: flex;
   width: 100%;
+  min-width: 0;
 }
 
 .auh-time-btn {
   width: 100%;
+  min-width: 0;
   font-family: inherit;
   cursor: pointer;
 }
@@ -188,9 +193,12 @@
   cursor: not-allowed;
 }
 
-/* 예약 취소 ✕ — 예약이 있을 때만 보인다 */
+/* 예약 취소 ✕ — 자리는 늘 차지하고 예약이 있을 때만 보인다(.is-hidden).
+   현재 시간 줄에도 같은 폭의 빈칸(.is-spacer)을 두어 두 줄의 검은 판 폭과 숫자 칸 줄을 맞춘다.
+   있을 때만 그리면 ✕가 생길 때마다 판 폭이 바뀐다(2026-12-29 사용자 결정) */
 .auh-time-clear {
   flex: 0 0 28px;
+  padding: 0;
   border-radius: 5px;
   border: 1px solid var(--hmi-light);
   background: var(--hmi-panel-dark);
@@ -199,6 +207,11 @@
   font-size: 14px;
   font-weight: 800;
   cursor: pointer;
+}
+
+.auh-time-clear.is-hidden,
+.auh-time-clear.is-spacer {
+  visibility: hidden;
 }
 
 .auh-time-clear:hover:not(:disabled) {
@@ -266,7 +279,7 @@
   }
 
   .auh-side {
-    flex-basis: 270px;
+    flex-basis: 304px;
     padding: 6px;
   }
 
