@@ -385,7 +385,7 @@
       "body": [
         "NOW is the current time (month, day, hour, minute).",
         "SET TIME is the auto heat-up reservation time. Tap it to open the calendar; pick a date and time, then close the calendar to save. Past times cannot be picked.",
-        "When SET TIME passes, the auto heat-up start signal is sent once and SET TIME is cleared. It is sent even if you have left this screen.",
+        "When SET TIME passes, the auto heat-up start signal is sent once, even if you have left this screen. SET TIME stays shown after it has passed.",
         "Tap ✕ on the right to cancel the reservation."
       ]
     },

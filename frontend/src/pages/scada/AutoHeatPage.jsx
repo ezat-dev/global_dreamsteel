@@ -251,8 +251,8 @@ export default function AutoHeatPage() {
     })
     .catch(() => { /* 마지막 값을 그대로 둔다 */ });
 
-  /* 처음 한 번 + 3초마다. 다른 기기에서 바꾼 예약, 시각이 되어 서버가 신호를 보내고 비운 것을
-     따라간다. 달력을 연 동안에는 고르던 값을 덮지 않도록 그 사이 받은 값은 reserveAt에만 둔다. */
+  /* 처음 한 번 + 3초마다. 다른 기기에서 바꾼 예약·취소를 따라간다(신호를 보낸 뒤에도 서버는 값을 비우지 않는다).
+     달력을 연 동안에는 고르던 값을 덮지 않도록 그 사이 받은 값은 reserveAt에만 둔다. */
   useEffect(() => {
     loadReserve(false);
     const timer = setInterval(() => loadReserve(true), RESERVE_POLL_MS);
