@@ -124,10 +124,11 @@ function useNow() {
 }
 
 /* 오른쪽 아래 버튼 — 누름 시간을 채우면 1, 떼면 0(다른 화면의 조작 버튼과 같다).
-   색은 램프(명령 이름 + '_lamp')가 정한다 — 1이면 초록, 0이면 회색, 못 읽으면 점선.
+   색은 램프(명령 이름 + '_lamp')가 정한다 — 1이면 초록(수동승온 선택만 빨강, 2026-12-29 사용자 지정),
+   0이면 회색, 못 읽으면 점선.
    사진처럼 위 줄에 수동·자동 선택 둘, 아래 줄 가운데에 예약 하나. */
 const HEAT_BUTTONS = [
-  { key: 'manual', cmd: 'auto_heat_manual_select_cmd' },    // M552 / 램프 L1052
+  { key: 'manual', cmd: 'auto_heat_manual_select_cmd', on: ' is-alarm' }, // M552 / 램프 L1052
   { key: 'auto', cmd: 'auto_heat_auto_select_cmd' },        // M551 / 램프 L1051
   { key: 'reserve', cmd: 'auto_heat_auto_reserve_cmd' },    // M550 / 램프 L1050
 ];
@@ -426,7 +427,7 @@ export default function AutoHeatPage() {
                 type="button"
                 key={b.key}
                 className={`cb-action-lamp hmi-lampbox auh-btn auh-btn--${b.key}`
-                  + lampClassOf(ahValues, b.cmd, ' is-on')
+                  + lampClassOf(ahValues, b.cmd, b.on ?? ' is-on')
                   + (heldTag === b.cmd ? ' is-held' : '')
                   + (armedTag === b.cmd ? ' is-armed' : '')}
                 onPointerDown={() => handlePress(b.cmd, AH_FOLDER_ID)}

@@ -394,7 +394,7 @@
       "body": [
         "MANUAL HEAT-UP / AUTO HEAT-UP choose how the furnace heats up.",
         "AUTO HEAT-UP RESERVE chooses to start auto heat-up at SET TIME.",
-        "Hold a button for the hold delay to operate it; the selected button lights green [[on]]."
+        "Hold a button for the hold delay to operate it; the selected button lights up: MANUAL HEAT-UP in red [[alarm]], the others in green [[on]]."
       ]
     },
     "end": {
