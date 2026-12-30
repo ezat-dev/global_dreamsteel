@@ -244,8 +244,23 @@ const nextBurnerTag = (n) => `cb_z${n}_next_burner`;
    존 이름 옆에 붙는다 — 무화염이면 빨강 '무화염모드', 일반이면 초록 '일반모드'(2026-12-30 사용자 지정), 못 읽으면 점선 */
 const noFlameTag = (n) => `cb_z${n}_no_flame_mode_lamp`;
 
+/* 존 '자동연소/수동연소' 버튼 한 칸 크기(화면 px)를 계산한다 — 연소화면이 그 버튼을 재서 넘기는
+   MAIN GAS·연소 BLOWER 버튼 크기(--cb-btn-w/-h)와 같은 값. 자동승온 화면엔 그 버튼(.cb-zonebar)이
+   없어서 이걸로 맞춘다(2026-12-30 — 안 넘기면 기본값 63×23이라 두 화면 판 크기가 달랐다).
+   CombustionPage.css의 .cb-burn을 따른 식이라 그쪽을 고치면 여기도 고친다:
+     판 폭 = ZONE_STEP × 배율 × 0.94 (CombustionPage.jsx의 .cb-burn width)
+     칸 폭 = (판 폭 − 좌우 padding 10 − 테두리 2 − 두 칸 사이 gap 6) / 2
+     칸 높이 = 두 줄 글자 — 36px, 태블릿 폭(≤1100px)은 글자 10px이라 26px
+   1920·1366·1280·1100·1024에서 연소화면 실측(93·63·59·49·45 × 36/26)과 같다. */
+const zoneBtnVars = (scale, narrow) => {
+  if (!scale?.x || !scale?.y) return {};
+  const w = (ZONE_STEP * scale.x * 0.94 - 18) / 2;
+  const h = narrow ? 26 : 36;
+  return { '--cb-btn-w': `${w / scale.x}px`, '--cb-btn-h': `${h / scale.y}px` };
+};
+
 export {
-  CB_FOLDER_ID, STAGE_W, STAGE_TOTAL_H, ZONES, ZONE_STEP, topCx,
+  CB_FOLDER_ID, STAGE_W, STAGE_TOTAL_H, ZONES, ZONE_STEP, topCx, zoneBtnVars,
 };
 
 export default function CombustionStage({

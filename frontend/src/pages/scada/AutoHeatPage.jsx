@@ -3,7 +3,7 @@ import DatePicker from 'react-datepicker';
 import { format, parse } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import CombustionStage, {
-  CB_FOLDER_ID, STAGE_W, STAGE_TOTAL_H, ZONES,
+  CB_FOLDER_ID, STAGE_W, STAGE_TOTAL_H, ZONES, zoneBtnVars,
 } from '../../components/scada/CombustionStage';
 import { LedInput } from '../../components/scada/HmiParts';
 import { useStageStretch } from '../../components/scada/useStageScale';
@@ -45,6 +45,9 @@ import './AutoHeatPage.css';
 const AH_FOLDER_ID = 14;
 
 const STEPS = [1, 2, 3];
+
+// 태블릿 폭 — 연소화면(CombustionPage의 NARROW_MQ)과 같은 기준
+const NARROW_MQ = '(max-width: 1100px)';
 
 /* 승온 표의 태그. 칸마다 자기 태그가 있다 — 주소가 같아 보여도 이름은 따로 둔다
    (현장에서 주소만 고치면 되게).
@@ -154,6 +157,17 @@ export default function AutoHeatPage() {
   /* 그림 배율 — 연소화면과 같은 방식(가로·세로를 각각 칸에 맞춘다). 아래 판 높이를 연소화면의
      무대 밖 판 둘(개별연소 + 경보·조작판)과 같게 잡아서 그림 크기도 연소화면과 같다. */
   const [stageRef, scale] = useStageStretch(STAGE_W, STAGE_TOTAL_H);
+
+  /* MAIN GAS·연소 BLOWER 버튼(과 판) 크기를 연소화면과 같게 — 연소화면은 아래 존 버튼을 재서
+     넘기는데 이 화면엔 그 버튼이 없어 같은 식으로 계산한다(zoneBtnVars). 태블릿 폭에선 높이가 다르다. */
+  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW_MQ).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(NARROW_MQ);
+    const onChange = () => setNarrow(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  const btnVars = zoneBtnVars(scale, narrow);
 
   /* 두 폴더를 폴링한다 — 그림은 연소화면 폴더, 아래 판은 이 화면 폴더.
      C#이 메모리에 들고 있는 값을 받아오는 것이라 PLC 왕복은 늘지 않는다. */
@@ -348,6 +362,7 @@ export default function AutoHeatPage() {
       <CombustionStage
         stageRef={stageRef}
         scale={scale}
+        styleVars={btnVars}
         tagValues={cbValues}
         onPress={(name) => handlePress(name, CB_FOLDER_ID)}
         heldTag={heldTag}
