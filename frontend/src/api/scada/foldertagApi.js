@@ -98,6 +98,27 @@ export function getFolderTagValues(folderId) {
 }
 
 /**
+ * 한 폴더의 실수 태그(real_folders_tags) 값 — { 태그이름: 숫자 } (2026-12-30 추가).
+ *
+ * folders_tags와 따로 C#의 실수 태그 폴러(RealTagMonitorService)가 워드 두 개를 IEEE 754 실수로
+ * 바꿔 메모리에 들고 있는 값을 받는다 — PLC 왕복은 없다. C#은
+ *   { success, lastPollAt, tags: [{ name, value, status: ok|error|wait|off, ... }] }
+ * 로 주고, status가 ok가 아니면(읽기 실패·아직 안 읽음·사용 중지) 값을 null로 둔다 —
+ * 못 읽은 값을 0으로 그리면 실제 0과 구분되지 않는다.
+ */
+export function getRealTagValues(folderId) {
+  return plcApiInstance
+    .get('/api/admin/realtags', { params: { folderId } })
+    .then((res) => {
+      const body = res.data ?? {};
+      if (body.success === false) throw new Error(body.error || 'real tag read failed');
+      const values = {};
+      (body.tags ?? []).forEach((t) => { values[t.name] = t.status === 'ok' ? t.value : null; });
+      return values;
+    });
+}
+
+/**
  * 태그 하나의 폴링값(C# 캐시)을 이름으로 받는다 — PLC 왕복이 없어 주기적으로 불러도 된다.
  * 폴더 전체(getFolderTagValues)를 받기엔 볼 태그가 한두 개뿐일 때 쓴다(머리줄의 ALARM RESET 등).
  * 이 API는 folderId를 안 받고 같은 이름을 가진 태그를 전부 준다 — alarm_reset은 알람화면(6)과

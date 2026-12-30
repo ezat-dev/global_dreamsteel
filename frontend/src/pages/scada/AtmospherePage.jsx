@@ -4,6 +4,7 @@ import AtmosphereOverview from '../../components/scada/AtmosphereOverview';
 import AtmosConditionPanel from '../../components/scada/AtmosConditionPanel';
 import AtmosValvePanel from '../../components/scada/AtmosValvePanel';
 import useFolderTagValues from '../../components/scada/useFolderTagValues';
+import useRealTagValues from '../../components/scada/useRealTagValues';
 import {
   lampClassOf, lampOf, tagState, writeTag, TAG_OFF, TAG_ON, TAG_UNKNOWN,
 } from '../../api/scada/foldertagApi';
@@ -188,13 +189,19 @@ const MOTOR_PCT = [
 
 /* RX가스 발생기 상자 안 값 네 줄 — 2026-12-28 사용자 요청(엑셀: CO D880 / CO2 D882 / 상부 온도 D884 /
    하부 온도 D886). 표시 전용. 상자(obj-3)를 y 80~260으로 키우고 이름판(y 100~) 아래에 줄을 놓는다.
-   글자는 atmosphere.json의 genVal.<key>, 단위는 unit. */
+   글자는 atmosphere.json의 genVal.<key>, 단위는 unit.
+
+   값은 실수다(2026-12-30) — folders_tags(정수)가 아니라 real_folders_tags 폴더 15의 태그 DF880~DF886을
+   읽는다(이름 = 사용자가 DB에 넣은 그대로). C#이 워드 두 개를 실수로 바꿔 준다. 소수 1자리로 보인다.
+   예전 정수 태그(rx_gen_co_pv 등, 폴더 10)는 더 이상 화면에서 쓰지 않는다. */
 const GEN_VALUES_BOX = { left: 1545, top: 136, width: 172 };
+const GEN_REAL_FOLDER_ID = 15;
+const GEN_VALUE_DECIMALS = 1;
 const GEN_VALUES = [
-  { key: 'co', tag: 'rx_gen_co_pv', unit: '%' },                // D880
-  { key: 'co2', tag: 'rx_gen_co2_pv', unit: '%' },              // D882
-  { key: 'topTemp', tag: 'rx_gen_top_temp_pv', unit: '℃' },     // D884
-  { key: 'bottomTemp', tag: 'rx_gen_bottom_temp_pv', unit: '℃' }, // D886
+  { key: 'co', tag: 'DF880', unit: '%' },
+  { key: 'co2', tag: 'DF882', unit: '%' },
+  { key: 'topTemp', tag: 'DF884', unit: '℃' },
+  { key: 'bottomTemp', tag: 'DF886', unit: '℃' },
 ];
 
 /* 로(obj-4, y 600~742)로 내려가는 관 끝에 붙는 이름판.
@@ -290,6 +297,14 @@ export default function AtmospherePage() {
   /* OPEN/CLOSE를 누른 뒤에도 PLC를 따로 바로 읽지 않는다 — 바뀐 램프는 0.9초 폴링으로만
      들어온다(10/30 사용자 결정, foldertagApi의 PLC_POLL_MS). */
   const { values: tagValues, error: tagValueError } = useFolderTagValues(AT_FOLDER_ID);
+  // RX가스 발생기 값 네 줄 — 실수 태그(real_folders_tags, 폴더 15)
+  const genRealValues = useRealTagValues(GEN_REAL_FOLDER_ID);
+  /** 실수 값 — 못 읽었으면 '---', 읽었으면 소수 1자리 */
+  const genText = (tag) => {
+    const v = genRealValues?.[tag];
+    const n = v == null || v === '' ? NaN : Number(v);
+    return Number.isFinite(n) ? n.toFixed(GEN_VALUE_DECIMALS) : '---';
+  };
 
   /** 압력계·솔밸브 아래 램프 — 이름 자체가 상태값이라(_cmd가 없다) 값을 바로 읽는다.
       늘 초록 아니면 빨강이고, 못 읽을 때만 점선이다. */
@@ -744,7 +759,7 @@ export default function AtmospherePage() {
                     data-tag={g.tag}
                     title={t('genValTip', { name: t(`genVal.${g.key}`), tag: g.tag })}
                   >
-                    {o2Text(g.tag)}
+                    {genText(g.tag)}
                   </em>
                   <em className="at-o2-unit">{g.unit}</em>
                 </div>
