@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,13 +18,20 @@ import com.mes.domain.scada.ScadaUser;
 import com.mes.service.scada.ScadaService;
 
 /**
- * 자동승온 예약 — 자동승온 화면에서 정한 설정 시간이 지나면 PLC에 시작 신호를 한 번 보낸다.
+ * 자동승온 예약 — 지금 시각이 자동승온 화면의 설정 시간과 같으면 PLC 시작 신호를 1, 아니면 0으로 둔다.
  *
  * <p>
  * 설정 시간은 PLC로 보내지 않는다(2026-12-28 사용자 지정). 웹 설정 테이블
  * scada_setting의 {@value #SETTING_KEY}에 'yyyy-MM-dd HH:mm'으로 두고(비어 있으면 예약 없음),
- * 이 스케줄러가 1초마다 보다가 지금 시각이 설정 시간 + 1초를 넘으면
- * 자동승온 폴더의 {@value #START_TAG}(M553)에 1을 쓴다. 보내는 값은 1뿐이다(0으로 되돌리지 않는다).
+ * 이 스케줄러가 1초마다 지금 시각(분까지)과 비교해 같으면 1, 다르면 0을 자동승온 폴더의
+ * {@value #START_TAG}(M553)에 둔다(2026-12-30 사용자 지정). 그래서 1은 설정한 그 1분 동안만 켜지고,
+ * 그 사이 예약을 지우거나 다른 시각으로 바꾸면 다음 초에 바로 0이 된다.
+ * </p>
+ *
+ * <p>
+ * PLC에는 값이 바뀔 때만 쓴다 — 마지막으로 보낸 값({@code lastSent})을 메모리에 들고 있다가 다를 때만.
+ * 서버가 켜진 뒤 처음 한 번은 모르니 그때의 값(보통 0)을 한 번 쓴다 — 1인 채로 재시작돼도 0으로 돌아온다.
+ * 쓰기가 실패하면 {@code lastSent}를 바꾸지 않아 다음 초에 다시 보낸다.
  * </p>
  *
  * <p>
@@ -33,22 +41,14 @@ import com.mes.service.scada.ScadaService;
  * </p>
  *
  * <p>
- * 보낸 뒤에도 설정 시간은 비우지 않는다 — 화면에 마지막 예약 시각이 남아 있게(2026-12-29 사용자 요청).
- * 대신 처리한 예약 값을 {@value #SENT_KEY}에 적어 두고, 설정 값이 그것과 같으면 다시 보내지 않는다.
- * 같은 값은 메모리({@code handled})에도 들고 있어서 그 행이 없거나 적기에 실패해도 서버가 켜져 있는
- * 동안은 두 번 나가지 않는다. 새 예약은 늘 지금 이후 시각이라(updateSetting이 막는다) 처리한 값과
- * 겹치지 않는다.
- * </p>
- *
- * <p>
- * 쓰기가 실패하면 다음 초에 다시 보낸다. 다만 설정 시간 + 1초에서 {@link #LATE_LIMIT_SEC}초가 지나도록
- * 못 보냈으면(서버가 꺼져 있었거나 C#이 계속 응답하지 않으면) 보내지 않고 처리한 것으로 적는다 —
- * 한참 지나서 예고 없이 승온이 시작되는 쪽이 더 위험하다.
+ * 지난 뒤에도 설정 시간은 비우지 않는다 — 화면에 마지막 예약 시각이 남아 있게(2026-12-29 사용자 요청).
+ * 지난 시각은 지금과 같아질 일이 없으니 다시 1이 나가지 않는다. 새 예약은 늘 지금 이후 시각이다
+ * (updateSetting이 막는다). 서버가 그 1분 동안 꺼져 있었으면 그 예약은 나가지 않는다.
  * </p>
  *
  * <p>
  * scada.auto-heat-reserve.enabled가 false면 이 스케줄러가 아예 만들어지지 않는다. 서버 PC만 켠다 —
- * 개발 PC가 서버의 C#을 보고 있을 때 같이 돌면 신호가 두 번 나갈 수 있다.
+ * 개발 PC가 서버의 C#을 보고 있을 때 같이 돌면 서로 다른 값을 쓸 수 있다.
  * </p>
  */
 @Component
@@ -59,9 +59,6 @@ public class AutoHeatReserveScheduler {
 
     /** scada_setting의 키 — 화면(AutoHeatPage)과 updateSetting의 검사도 이 이름을 쓴다 */
     public static final String SETTING_KEY = "auto_heat_reserve_at";
-
-    /** 이미 처리한(보냈거나 늦어서 버린) 예약 값 — 설정 값이 이것과 같으면 보내지 않는다 */
-    public static final String SENT_KEY = "auto_heat_reserve_sent";
 
     /** 값 형식 — 화면이 보내는 형식 그대로 */
     public static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -77,14 +74,11 @@ public class AutoHeatReserveScheduler {
     /** 제어 로그(scada_log)에 남을 이름 — 사람이 아니라 예약이 보냈다는 표시 */
     private static final String LOG_USER = "자동승온 예약";
 
-    /** 설정 시간 + 1초에서 이만큼 지나면 보내지 않고 예약을 버린다 */
-    private static final long LATE_LIMIT_SEC = 60;
-
     @Autowired
     private ScadaService scadaService;
 
-    /** 이 서버가 처리한 마지막 예약 값 — null이면 처음 볼 때 DB의 SENT_KEY를 읽어 온다 */
-    private String handled;
+    /** 마지막으로 M553에 쓴 값("0"/"1") — null이면 서버가 켜진 뒤 아직 안 썼다 */
+    private String lastSent;
 
     @Scheduled(fixedDelay = 1000)
     public void check() {
@@ -92,88 +86,51 @@ public class AutoHeatReserveScheduler {
         try {
             value = scadaService.getSettingValue(SETTING_KEY);
         } catch (RuntimeException e) {
-            // DB가 잠깐 안 될 때 — 다음 초에 다시 본다
+            // DB가 잠깐 안 될 때 — 지금 값을 그대로 두고 다음 초에 다시 본다
             log.warn("자동승온 예약 조회 실패", e);
             return;
         }
-        if (value == null || value.isBlank()) {
-            return;
-        }
-        value = value.trim();
-        if (value.equals(handled)) {
-            return;
-        }
-        if (handled == null) {
-            // 서버가 켜진 뒤 처음 — 재시작 전에 처리한 예약을 다시 보내지 않도록 DB에서 읽는다
+        value = value == null ? "" : value.trim();
+
+        boolean on = false;
+        if (!value.isEmpty()) {
             try {
-                String sent = scadaService.getSettingValue(SENT_KEY);
-                handled = sent == null ? "" : sent.trim();
-            } catch (RuntimeException e) {
-                log.warn("자동승온 예약 처리 기록 조회 실패", e);
-                return;
+                LocalDateTime reserveAt = LocalDateTime.parse(value, FORMAT);
+                // 분까지만 비교한다
+                on = reserveAt.equals(LocalDateTime.now(ZONE).truncatedTo(ChronoUnit.MINUTES));
+            } catch (DateTimeParseException e) {
+                // 화면·updateSetting이 형식을 막으니 DB를 직접 고친 경우뿐이다 — 지운다
+                log.warn("자동승온 예약 시각 형식 오류 '{}' — 예약을 지웁니다", value);
+                clear();
             }
-            if (value.equals(handled)) {
-                return;
-            }
         }
 
-        LocalDateTime reserveAt;
+        String want = on ? "1" : "0";
+        if (want.equals(lastSent)) {
+            return;
+        }
         try {
-            reserveAt = LocalDateTime.parse(value, FORMAT);
-        } catch (DateTimeParseException e) {
-            // 화면·updateSetting이 형식을 막으니 DB를 직접 고친 경우뿐이다 — 버린다
-            log.warn("자동승온 예약 시각 형식 오류 '{}' — 예약을 지웁니다", value);
-            clear();
-            markHandled(value);
-            return;
-        }
-
-        LocalDateTime fireAt = reserveAt.plusSeconds(1);
-        LocalDateTime now = LocalDateTime.now(ZONE);
-        if (now.isBefore(fireAt)) {
-            return;
-        }
-
-        if (now.isAfter(fireAt.plusSeconds(LATE_LIMIT_SEC))) {
-            log.warn("자동승온 예약 {} — {}초 넘게 지나 보내지 않습니다(지금 {})",
-                    value, LATE_LIMIT_SEC, now.format(FORMAT));
-            markHandled(value);
-            return;
-        }
-
-        ScadaUser write = new ScadaUser();
-        write.setFolderId(FOLDER_ID);
-        write.setTagName(START_TAG);
-        write.setSendValue("1");
-        write.setWriteLog(true);
-        write.setUserName(LOG_USER);
-        try {
-            scadaService.writeTag(write);
-            log.info("자동승온 예약 {} — {}에 1을 보냈습니다", value, START_TAG);
-            markHandled(value);
+            write(want);
+            lastSent = want;
+            log.info("자동승온 예약 {} — {}에 {}을 보냈습니다", value.isEmpty() ? "(없음)" : value, START_TAG, want);
         } catch (RuntimeException e) {
-            // 처리한 것으로 적지 않는다 — 다음 초에 다시 보낸다(LATE_LIMIT_SEC까지)
-            log.warn("자동승온 예약 {} — {} 쓰기 실패, 다시 시도합니다: {}", value, START_TAG, e.getMessage());
+            // lastSent를 바꾸지 않는다 — 다음 초에 다시 보낸다
+            log.warn("자동승온 예약 — {}에 {} 쓰기 실패, 다시 시도합니다: {}", START_TAG, want, e.getMessage());
         }
     }
 
-    /** 처리한 예약 값을 메모리와 SENT_KEY에 적는다 — 메모리는 DB 결과와 상관없이 바로 바꾼다 */
-    private void markHandled(String value) {
-        handled = value;
-        ScadaSetting s = new ScadaSetting();
-        s.setSettingKey(SENT_KEY);
-        s.setSettingValue(value);
-        s.setUpdateUser(LOG_USER);
-        try {
-            if (!scadaService.updateSetting(s)) {
-                log.warn("자동승온 예약 처리 기록 실패 — scada_setting에 {} 행이 없습니다", SENT_KEY);
-            }
-        } catch (RuntimeException e) {
-            log.error("자동승온 예약 처리 기록 실패", e);
-        }
+    /** M553에 값을 쓴다 — 제어 로그에 '자동승온 예약'으로 남는다 */
+    private void write(String sendValue) {
+        ScadaUser w = new ScadaUser();
+        w.setFolderId(FOLDER_ID);
+        w.setTagName(START_TAG);
+        w.setSendValue(sendValue);
+        w.setWriteLog(true);
+        w.setUserName(LOG_USER);
+        scadaService.writeTag(w);
     }
 
-    /** 형식이 틀린 값만 비운다 — 정상 예약은 처리한 뒤에도 화면에 남긴다 */
+    /** 형식이 틀린 값만 비운다 — 정상 예약은 지난 뒤에도 화면에 남긴다 */
     private void clear() {
         ScadaSetting s = new ScadaSetting();
         s.setSettingKey(SETTING_KEY);

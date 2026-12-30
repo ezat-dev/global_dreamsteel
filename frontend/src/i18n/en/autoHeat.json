@@ -16,6 +16,12 @@
     "heatTime": "Step {{n}} heat-up time (min)"
   },
   "cellTip": "{{what}} / {{tag}} — same tag for read and write",
+  "stepState": {
+    "heating": "HEATING",
+    "holdWait": "HOLD WAIT",
+    "holding": "HOLDING"
+  },
+  "stepStateTip": "Step {{n}} status / {{tags}} — lit by the state that is 1 (heating orange · hold wait yellow · holding green)",
   "time": {
     "now": "NOW",
     "set": "SET TIME",
@@ -26,7 +32,7 @@
     "clear": "Cancel reservation"
   },
   "nowTip": "Current time — this device's clock",
-  "reserveTip": "Auto heat-up reservation time — tap to open the calendar. 1 s after this time the server writes 1 to {{tag}} (M553)",
+  "reserveTip": "Auto heat-up reservation time — tap to open the calendar. While the current minute equals this time the server holds {{tag}} (M553) at 1, otherwise 0",
   "reservePast": "You cannot reserve a time that has already passed.",
   "btn": {
     "manual": "MANUAL\nHEAT-UP",

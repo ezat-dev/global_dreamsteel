@@ -301,8 +301,8 @@ public class ScadaController {
             }
         }
         /*
-         * 자동승온 예약 시각 — 'yyyy-MM-dd HH:mm' 또는 빈 값(예약 취소). 지나간 시각은 받지 않는다:
-         * 받으면 스케줄러가 다음 초에 바로 승온 시작 신호를 보낸다.
+         * 자동승온 예약 시각 — 'yyyy-MM-dd HH:mm' 또는 빈 값(예약 취소). 지나간 시각과
+         * 지금 분은 받지 않는다(지금 분을 받으면 그 즉시 M553이 1이 된다).
          */
         if (AutoHeatReserveScheduler.SETTING_KEY.equals(scadaSetting.getSettingKey())) {
             String v = scadaSetting.getSettingValue() == null ? "" : scadaSetting.getSettingValue().trim();

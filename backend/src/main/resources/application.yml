@@ -86,7 +86,7 @@ scada:
   # 아래 세 폴더가 전부 이 안에 있다 — 드라이브를 옮길 때는 이 한 줄만 고치면 된다.
   # 폴더는 없으면 처음 저장할 때 만든다.
   data-dir: D:/온도데이터
-  # 자동승온 예약(AutoHeatReserveScheduler) — 설정 시간이 지나면 M553에 1을 보낸다.
+  # 자동승온 예약(AutoHeatReserveScheduler) — 지금 시각(분까지)이 설정 시간과 같으면 M553을 1, 아니면 0으로 둔다.
   # 서버 PC만 켠다. 개발 PC가 서버의 C#을 보고 있을 때 같이 켜져 있으면 신호가 두 번 나갈 수 있어서,
   # 개발 PC는 local.yml에 AUTO_HEAT_RESERVE: false를 적는다.
   auto-heat-reserve:

@@ -9,7 +9,9 @@ import { LedInput } from '../../components/scada/HmiParts';
 import { useStageStretch } from '../../components/scada/useStageScale';
 import useFolderTagValues from '../../components/scada/useFolderTagValues';
 import useCalLocale from '../../components/scada/useCalLocale';
-import { lampClassOf, lampOf, writeTag } from '../../api/scada/foldertagApi';
+import {
+  lampClassOf, lampOf, tagState, TAG_ON, TAG_UNKNOWN, writeTag,
+} from '../../api/scada/foldertagApi';
 import { getSettingList, updateSetting } from '../../api/scada/scadaSettingApi';
 import { useHoldMs } from '../../components/scada/HoldMsContext';
 import { beginPress, endPress } from '../../components/scada/pressGuard';
@@ -23,7 +25,7 @@ import './AutoHeatPage.css';
 
    위: 연소화면과 같은 설비 그림(CombustionStage) — 그림 맨 아래 '버너 제어 순서'까지.
        값·버튼·SV 입력이 연소화면과 똑같이 동작한다(같은 폴더·같은 태그).
-   아래 왼쪽: 승온 표 — 승온 시작온도 / 1~3단계 존별 온도, 단계별 유지시간 설정·경과, 승온시간 설정.
+   아래 왼쪽: 승온 표 — 1~3단계 존별 온도, 단계별 유지시간 설정·경과, 승온시간 설정 / 맨 아래 승온 시작온도.
    아래 오른쪽: 현재 시간·설정 시간(월·일·시·분)과 수동승온 선택·자동승온 선택·자동승온 예약 버튼.
 
    아래 판의 태그는 이 화면 폴더(AH_FOLDER_ID)에 있다. 주소는 사용자가 준 표 그대로다(R1000~,
@@ -31,8 +33,8 @@ import './AutoHeatPage.css';
 
    현재 시간은 PLC 값이 아니라 이 기기의 지금 시각이다. 설정 시간(자동승온 예약 시각)도 PLC로
    보내지 않는다 — 웹 설정(scada_setting의 auto_heat_reserve_at)에 두고, 서버
-   (AutoHeatReserveScheduler)가 그 시각 + 1초가 지나면 M553(auto_heat_reserve_start_cmd)에 1을 보낸다
-   (2026-12-28 사용자 지정). 화면을 떠나거나 로그아웃돼도 예약이 지켜지게 서버가 맡는다.
+   (AutoHeatReserveScheduler)가 지금 시각(분까지)이 그 시각과 같으면 M553(auto_heat_reserve_start_cmd)을
+   1, 아니면 0으로 둔다(2026-12-28 사용자 지정, 12-30 0/1 규칙으로 변경). 화면을 떠나거나 로그아웃돼도 예약이 지켜지게 서버가 맡는다.
 
    화면 글자는 사전 i18n/{ko,en}/autoHeat.json에 있다.
    =========================================================================== */
@@ -57,6 +59,19 @@ const stepTempTag = (k, n) => `auto_heat_step${k}_z${n}_temp_sv`;
 const holdSetTag = (k) => `auto_heat_step${k}_hold_time_sv`;
 const holdElapsedTag = (k) => `auto_heat_step${k}_hold_time_pv`;
 const heatTimeTag = (k) => `auto_heat_step${k}_heat_time_sv`;
+
+/* k단계 진행 상태 — 1인 상태로 그 단계 줄 머리 칸이 램프처럼 켜진다(2026-12-30 사용자 지정).
+   태그는 단계마다 셋, 주소는 사용자가 준 표 그대로:
+     승온 중    auto_heat_step{k}_heating     M880 / M883 / M886  → 주황
+     유지 대기  auto_heat_step{k}_hold_wait   M881 / M884 / M887  → 노랑
+     유지 중    auto_heat_step{k}_holding     M882 / M885 / M888  → 초록
+   둘 이상 1이면 앞의 것(승온 중 → 유지 대기 → 유지 중 순)을 보인다. */
+const STEP_STATES = [
+  { key: 'heating', cls: ' is-heating' },
+  { key: 'holdWait', suffix: 'hold_wait', cls: ' is-hold-wait' },
+  { key: 'holding', cls: ' is-holding' },
+];
+const stepStateTag = (k, s) => `auto_heat_step${k}_${s.suffix ?? s.key}`;
 
 /* 온도 칸 허용 범위(℃) — 존 SV와 같다 */
 const TEMP_MIN = 0;
@@ -292,6 +307,25 @@ export default function AutoHeatPage() {
     return v == null || v === '' ? '---' : String(v);
   };
 
+  /** k단계 줄 머리 칸 — 진행 상태 램프. 켜진 상태가 없으면 지금처럼 꺼진 칸,
+      하나도 못 읽었으면 점선(꺼진 것으로 그리면 진행 중인 단계를 멈춘 것으로 보인다) */
+  const stepHead = (k) => {
+    const states = STEP_STATES.map((s) => tagState(ahValues?.[stepStateTag(k, s)]));
+    const lit = STEP_STATES.find((s, i) => states[i] === TAG_ON);
+    const unknown = !lit && states.some((st) => st === TAG_UNKNOWN);
+    const tags = STEP_STATES.map((s) => stepStateTag(k, s)).join(' · ');
+    return (
+      <th
+        scope="row"
+        className={`auh-step-head${lit ? lit.cls : ''}${unknown ? ' is-unknown' : ''}`}
+        title={t('stepStateTip', { n: k, tags })}
+      >
+        <span className="auh-step-name">{t('row.step', { n: k })}</span>
+        {lit && <span className="auh-step-state">{t(`stepState.${lit.key}`)}</span>}
+      </th>
+    );
+  };
+
   /** 승온 표의 입력 칸 하나 */
   const svCell = (tag, what, range = {}) => (
     <LedInput
@@ -339,18 +373,9 @@ export default function AutoHeatPage() {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <th scope="row">{t('row.startTemp')}</th>
-                {/* 7존 공통 한 칸 */}
-                <td colSpan={ZONES.length} className="auh-span">
-                  {svCell(START_TEMP_TAG, t('cell.startTemp'), { min: TEMP_MIN, max: TEMP_MAX })}
-                </td>
-                {/* 이 줄에는 시간 칸이 없다(사진의 회색 칸) */}
-                <td className="is-empty" /><td className="is-empty" /><td className="is-empty" />
-              </tr>
               {STEPS.map((k) => (
                 <tr key={k}>
-                  <th scope="row">{t('row.step', { n: k })}</th>
+                  {stepHead(k)}
                   {ZONES.map((n) => (
                     <td key={n}>
                       {svCell(
@@ -365,6 +390,16 @@ export default function AutoHeatPage() {
                   <td>{svCell(heatTimeTag(k), t('cell.heatTime', { n: k }), TIME_RANGE)}</td>
                 </tr>
               ))}
+              {/* 승온 시작온도 — 맨 아랫줄(2026-12-30 사용자 요청) */}
+              <tr>
+                <th scope="row">{t('row.startTemp')}</th>
+                {/* 7존 공통 한 칸 */}
+                <td colSpan={ZONES.length} className="auh-span">
+                  {svCell(START_TEMP_TAG, t('cell.startTemp'), { min: TEMP_MIN, max: TEMP_MAX })}
+                </td>
+                {/* 이 줄에는 시간 칸이 없다(사진의 회색 칸) */}
+                <td className="is-empty" /><td className="is-empty" /><td className="is-empty" />
+              </tr>
             </tbody>
           </table>
         </div>

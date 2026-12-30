@@ -108,11 +108,12 @@ const GUIDE_STEPS = {
     { id: 'zones', target: '.cb-zone-title, .cb-val-row' },
     { id: 'per', target: '.cb-per, .cb-next', split: true },
     { id: 'stage', target: '.cb-stage' },
-    { id: 'startTemp', target: '.auh-table tbody tr:first-child' },
     // 1~3단계 줄의 머리 + 1~7존 온도 칸(오른쪽 시간 세 열은 다음 카드)
-    { id: 'steps', target: '.auh-table tbody tr:not(:first-child) > :nth-child(-n+8)' },
-    // 표 오른쪽 세 열(유지시간 설정·경과, 승온시간 설정) — 맨 윗줄의 회색 빈칸은 빼고 짚는다
+    { id: 'steps', target: '.auh-table tbody tr:not(:last-child) > :nth-child(-n+8)' },
+    // 표 오른쪽 세 열(유지시간 설정·경과, 승온시간 설정) — 맨 아랫줄의 회색 빈칸은 빼고 짚는다
     { id: 'times', target: '.auh-table th:nth-last-child(-n+3), .auh-table td:nth-last-child(-n+3):not(.is-empty)' },
+    // 승온 시작온도는 표 맨 아랫줄
+    { id: 'startTemp', target: '.auh-table tbody tr:last-child' },
     { id: 'clock', target: '.auh-time' },
     { id: 'buttons', target: '.auh-btns' },
     { id: 'end' },

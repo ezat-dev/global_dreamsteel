@@ -368,7 +368,8 @@
       "title": "STEP 1–3 TEMP SV",
       "body": [
         "Heat-up runs in three steps. Each row holds the target temperature of every zone for that step.",
-        "Tap a box to open the number pad (0–1000℃)."
+        "Tap a box to open the number pad (0–1000℃).",
+        "The step name box on the left lights while that step is in progress, with the status shown below the name: HEATING in orange, HOLD WAIT in yellow [[warn]], HOLDING in green [[on]]."
       ]
     },
     "times": {
@@ -377,7 +378,7 @@
         "HOLD TIME: how long to stay once the step's target temperature is reached.",
         "ELAPSED TIME: how long the step has stayed so far. You can tap it to change it too.",
         "HEAT-UP TIME: how long to take to reach the step's target temperature.",
-        "All three columns are in minutes, from 0 to 3000. The grey boxes in the top row (start temp) are not used."
+        "All three columns are in minutes, from 0 to 3000. The grey boxes in the bottom row (start temp) are not used."
       ]
     },
     "clock": {
@@ -385,7 +386,7 @@
       "body": [
         "NOW is the current time (month, day, hour, minute).",
         "SET TIME is the auto heat-up reservation time. Tap it to open the calendar; pick a date and time, then close the calendar to save. Past times cannot be picked.",
-        "When SET TIME passes, the auto heat-up start signal is sent once, even if you have left this screen. SET TIME stays shown after it has passed.",
+        "When SET TIME is reached, the auto heat-up start signal is sent once, even if you have left this screen. SET TIME stays shown after it has passed.",
         "Tap ✕ on the right to cancel the reservation."
       ]
     },
