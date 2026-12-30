@@ -17,9 +17,9 @@
   },
   "cellTip": "{{what}} / {{tag}} — 읽기·쓰기 같은 태그",
   "stepState": {
-    "heating": "승온 중",
-    "holdWait": "유지 대기",
-    "holding": "유지 중"
+    "heating": "{{n}}단계 승온 중",
+    "holdWait": "{{n}}단계 유지 대기",
+    "holding": "{{n}}단계 유지 중"
   },
   "stepStateTip": "{{n}}단계 진행 상태 / {{tags}} — 1인 상태로 켜짐(승온 중 주황 · 유지 대기 노랑 · 유지 중 초록)",
   "time": {

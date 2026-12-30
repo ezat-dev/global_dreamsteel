@@ -320,8 +320,10 @@ export default function AutoHeatPage() {
         className={`auh-step-head${lit ? lit.cls : ''}${unknown ? ' is-unknown' : ''}`}
         title={t('stepStateTip', { n: k, tags })}
       >
-        <span className="auh-step-name">{t('row.step', { n: k })}</span>
-        {lit && <span className="auh-step-state">{t(`stepState.${lit.key}`)}</span>}
+        {/* 켜지면 이름 대신 'k단계 승온 중'처럼 상태를 보인다(2026-12-30 사용자 지정) */}
+        {lit
+          ? <span className="auh-step-state">{t(`stepState.${lit.key}`, { n: k })}</span>
+          : <span className="auh-step-name">{t('row.step', { n: k })}</span>}
       </th>
     );
   };

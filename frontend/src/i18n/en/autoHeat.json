@@ -17,9 +17,9 @@
   },
   "cellTip": "{{what}} / {{tag}} — same tag for read and write",
   "stepState": {
-    "heating": "HEATING",
-    "holdWait": "HOLD WAIT",
-    "holding": "HOLDING"
+    "heating": "STEP {{n}} HEATING",
+    "holdWait": "STEP {{n}} HOLD WAIT",
+    "holding": "STEP {{n}} HOLDING"
   },
   "stepStateTip": "Step {{n}} status / {{tags}} — lit by the state that is 1 (heating orange · hold wait yellow · holding green)",
   "time": {

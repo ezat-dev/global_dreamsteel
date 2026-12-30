@@ -371,7 +371,7 @@
       "body": [
         "Heat-up runs in three steps. Each row holds the target temperature of every zone for that step.",
         "Tap a box to open the number pad (0–1000℃).",
-        "The step name box on the left lights while that step is in progress, with the status shown below the name: HEATING in orange, HOLD WAIT in yellow [[warn]], HOLDING in green [[on]]."
+        "The step name box on the left lights while that step is in progress and shows the status instead of the name (e.g. STEP 1 HEATING): HEATING in orange, HOLD WAIT in yellow [[warn]], HOLDING in green [[on]]."
       ]
     },
     "times": {

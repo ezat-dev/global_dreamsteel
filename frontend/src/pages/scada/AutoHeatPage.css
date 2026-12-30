@@ -68,7 +68,7 @@
   font-size: 12.5px;
 }
 
-/* 1~3단계 줄 머리 칸 — 진행 상태 램프(2026-12-30). 켜지면 칸 전체가 상태 색, 이름 아래에 상태 글자.
+/* 1~3단계 줄 머리 칸 — 진행 상태 램프(2026-12-30). 켜지면 칸 전체가 상태 색, 이름 대신 'k단계 승온 중'.
    램프 색은 다크 테마에서도 그대로 쓴다. */
 .auh-table tbody th.auh-step-head.is-heating {
   background: var(--hmi-lamp-warn);
@@ -97,7 +97,6 @@
 }
 
 .auh-step-state {
-  margin-top: 2px;
   font-size: 14px;
   font-weight: 900;
 }
@@ -303,7 +302,6 @@
   }
 
   .auh-step-state {
-    margin-top: 1px;
     font-size: 11.5px;
   }
 
