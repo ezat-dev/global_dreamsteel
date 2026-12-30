@@ -140,13 +140,18 @@
   background: var(--hmi-panel);
 }
 
+/* 시간 두 줄이 버튼 줄을 뺀 남는 세로를 나눠 갖는다 — 판 안에 빈칸이 남지 않게(2026-12-30) */
 .auh-time {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
 .auh-time-row {
+  flex: 1 1 0;
+  min-height: 0;
   display: flex;
   align-items: stretch;
   gap: 6px;
@@ -190,10 +195,11 @@
   gap: 3px;
 }
 
+/* 줄이 높아져서(버튼 한 줄 배치 후 약 75px) 숫자도 키운다 */
 .auh-time-box .hmi-led-input {
   text-align: center;
-  padding: 4px 2px;
-  font-size: 16px;
+  padding: 7px 2px;
+  font-size: 20px;
   border-color: rgba(255, 255, 255, .22);
 }
 
@@ -258,32 +264,32 @@
   font-weight: 800;
 }
 
-/* 버튼 — 위 줄 둘(수동·자동 선택), 아래 줄 가운데 하나(예약). 남는 세로를 버튼이 나눠 갖는다. */
+/* 버튼 — 수동·자동 선택, 예약을 한 줄로(2026-12-30 사용자 선택). 양 끝을 위 시간 줄과 맞춰
+   고르게 벌린다. 높이는 버튼 높이 그대로이고 남는 세로는 시간 줄이 가져간다. */
 .auh-btns {
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 0 0 auto;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 6px 10px;
+  grid-template-columns: repeat(3, 108px);
+  justify-content: space-between;
 }
 
-/* .auh-btns를 앞에 붙인다 — button.cb-action-lamp(font-size: inherit)보다 우선해야 글씨가 커진다 */
+/* 크기는 온도제어의 자동/수동모드 버튼(.tz-mode-btn 108×47, 14px, 모서리 8px)과 같게(2026-12-30 사용자 지정).
+   모든 폭에서 같은 크기다 — 온도제어 버튼도 폭에 따라 바뀌지 않는다.
+   .auh-btns를 앞에 붙인다 — button.cb-action-lamp(font-size: inherit)보다 우선해야 글씨가 바뀐다 */
 .auh-btns .auh-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  width: 108px;
+  height: 47px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.2;
   /* .cb-action-lamp의 nowrap을 풀어 "수동승온\n선택"을 두 줄로 */
   white-space: pre-line;
-  padding: 2px 6px;
+  padding: 0 4px;
 }
 
-.auh-btn--reserve {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: calc(50% - 5px);
-}
 
 /* ===== 좁은 화면(태블릿 가로) =============================================== */
 @media (max-width: 1100px) {
@@ -312,7 +318,18 @@
   }
 
   .auh-time-box .hmi-led-input {
-    font-size: 13px;
+    padding: 6px 1px;
+    font-size: 15px;
+  }
+
+  /* 판이 좁아(안쪽 292px) 108px 셋이 안 들어간다 — 폭만 칸에 맞춰 나눈다(높이 47은 그대로) */
+  .auh-btns {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .auh-btns .auh-btn {
+    width: auto;
   }
 
   .auh-side {
@@ -327,9 +344,5 @@
 
   .auh-time-box .hmi-led-unit {
     font-size: 11px;
-  }
-
-  .auh-btns .auh-btn {
-    font-size: 13px;
   }
 }

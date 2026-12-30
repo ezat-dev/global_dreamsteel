@@ -37,6 +37,6 @@
   "btn": {
     "manual": "MANUAL\nHEAT-UP",
     "auto": "AUTO\nHEAT-UP",
-    "reserve": "AUTO HEAT-UP\nRESERVE"
+    "reserve": "HEAT-UP\nRESERVE"
   }
 }
