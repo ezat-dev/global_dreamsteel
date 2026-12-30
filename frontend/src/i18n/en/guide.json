@@ -140,7 +140,8 @@
       "title": "Zone 1–7 temperatures",
       "body": [
         "PV is each zone's current temperature; SV is the set temperature.",
-        "Tap SV to open the number pad (0–1000℃). These are the same values as on the Temp Control and Drive screens."
+        "Tap SV to open the number pad (0–1000℃). These are the same values as on the Temp Control and Drive screens.",
+        "The box next to each zone name shows its burner mode: NO FLAME in red [[alarm]], NORMAL in green [[on]]."
       ]
     },
     "per": {
@@ -334,7 +335,8 @@
       "title": "Zone 1–7 temperatures",
       "body": [
         "PV is each zone's current temperature; SV is the set temperature.",
-        "Tap SV to open the number pad (0–1000℃). These are the same values as on the Combustion, Temp Control and Drive screens."
+        "Tap SV to open the number pad (0–1000℃). These are the same values as on the Combustion, Temp Control and Drive screens.",
+        "The box next to each zone name shows its burner mode: NO FLAME in red [[alarm]], NORMAL in green [[on]]."
       ]
     },
     "per": {

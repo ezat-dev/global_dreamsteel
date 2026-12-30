@@ -10,6 +10,12 @@
     "misfire_alarm_misfire_lamp": "MISFIRE",
     "burner_alarm_abnormal_lamp": "ABNORMAL"
   },
+  "flameMode": {
+    "noFlame": "NO FLAME",
+    "normal": "NORMAL",
+    "unknown": "---",
+    "tip": "{{n}}ZONE no-flame mode / {{tag}} — 1: no flame (red), 0: normal mode (green)"
+  },
   "nextBurner": {
     "label": "BURN ORDER:",
     "tip": "{{n}}ZONE {{row}} burner control order — tag: {{tag}}"

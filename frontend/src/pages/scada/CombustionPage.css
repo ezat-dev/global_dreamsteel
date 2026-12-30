@@ -548,10 +548,25 @@ html[lang="en"] .cb-pipe-label {
 
 .cb-zone-title {
   transform: translateX(-50%);
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   font-size: 17px;
   font-weight: 800;
+  line-height: 20px;
   color: var(--hmi-text);
+}
+
+/* 존 이름 옆 무화염 모드 램프(2026-12-30). 이름표 줄(217~237) 안에 들어가게 작게 —
+   위 불꽃(195~231) 끝과 조금 겹치지만 이름표 줄 자체가 원래 그 높이다. 작화 위라 바탕은 불투명. */
+.cb-flame-mode.hmi-lampbox {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 14px;
+  white-space: nowrap;
 }
 
 .cb-val-row {

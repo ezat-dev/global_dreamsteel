@@ -10,6 +10,12 @@
     "misfire_alarm_misfire_lamp": "실화",
     "burner_alarm_abnormal_lamp": "이상"
   },
+  "flameMode": {
+    "noFlame": "무화염",
+    "normal": "일반",
+    "unknown": "---",
+    "tip": "{{n}}존 무화염 모드 / {{tag}} — 1이면 무화염(빨강), 0이면 일반모드(초록)"
+  },
   "nextBurner": {
     "label": "버너 제어 순서:",
     "tip": "{{n}}존 {{row}} 버너 제어 순서 — 태그: {{tag}}"

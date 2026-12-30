@@ -240,6 +240,9 @@ const PIPE_LABELS = [
 const zoneTag = (n, suffix) => `tic_z${n}_${suffix}`;
 // 다음에 켜질 버너 번호(버너 제어 순서) — 존마다 하나(위아래 줄이 같은 값을 보여 준다)
 const nextBurnerTag = (n) => `cb_z${n}_next_burner`;
+/* 무화염 모드 램프 — 존마다 하나(1: 무화염, 0: 일반모드). 1존 M890 ~ 7존 M896(2026-12-30 사용자 표).
+   존 이름 옆에 붙는다 — 무화염이면 빨강 '무화염', 일반이면 초록 '일반'(2026-12-30 사용자 지정), 못 읽으면 점선 */
+const noFlameTag = (n) => `cb_z${n}_no_flame_mode_lamp`;
 
 export {
   CB_FOLDER_ID, STAGE_W, STAGE_TOTAL_H, ZONES, ZONE_STEP, topCx,
@@ -507,16 +510,28 @@ export default function CombustionStage({
               );
             }))}
 
-            {/* ── 존 이름표 + PV/SV ── */}
-            {ZONES.map((n) => (
-              <span
-                className="cb-zone-title"
-                key={`zt${n}`}
-                style={{ left: topCx(n), top: ZONE_TITLE_TOP, width: ZONE_BOX_W }}
-              >
-                {t('common:term.zone', { n })}
-              </span>
-            ))}
+            {/* ── 존 이름표(+ 무화염 모드 램프) + PV/SV ── */}
+            {ZONES.map((n) => {
+              const st = tagState(tagValues?.[noFlameTag(n)]);
+              const mode = st === TAG_ON ? 'noFlame' : st === TAG_OFF ? 'normal' : 'unknown';
+              return (
+                <span
+                  className="cb-zone-title"
+                  key={`zt${n}`}
+                  style={{ left: topCx(n), top: ZONE_TITLE_TOP, width: ZONE_BOX_W }}
+                >
+                  {t('common:term.zone', { n })}
+                  <b
+                    className={`cb-flame-mode hmi-lampbox${
+                      mode === 'noFlame' ? ' is-alarm' : mode === 'normal' ? ' is-on' : ' is-unknown'}`}
+                    data-tag={noFlameTag(n)}
+                    title={t('flameMode.tip', { n, tag: noFlameTag(n) })}
+                  >
+                    {t(`flameMode.${mode}`)}
+                  </b>
+                </span>
+              );
+            })}
             {ZONES.map((n) => (
               <span
                 className="cb-val-row"
