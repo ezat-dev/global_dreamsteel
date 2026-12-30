@@ -11,8 +11,8 @@
     "burner_alarm_abnormal_lamp": "이상"
   },
   "flameMode": {
-    "noFlame": "무화염",
-    "normal": "일반",
+    "noFlame": "무화염모드",
+    "normal": "일반모드",
     "unknown": "---",
     "tip": "{{n}}존 무화염 모드 / {{tag}} — 1이면 무화염(빨강), 0이면 일반모드(초록)"
   },
