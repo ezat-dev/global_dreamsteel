@@ -159,6 +159,9 @@ const BURNER_NOS = ZONES.flatMap((z) => {
   return [...top, ...bot];
 });
 
+/* 글자 눌림 되돌리기 배율(--cb-fy)의 상한 — 무대 style 참고 */
+const FY_MAX = 1.5;
+
 const ZONE_TITLE_TOP = 217;
 const ZONE_PV_TOP = 247;
 const ZONE_SV_TOP = 288;
@@ -378,6 +381,10 @@ export default function CombustionStage({
             transform: `scale(${scale.x}, ${scale.y})`,
             visibility: scale.x ? 'visible' : 'hidden',
             '--cb-top-drop': `${TOP_DROP}px`,
+            /* 글자 눌림 되돌리기 배율 — 세로가 짧은 화면(태블릿)에서 무대가 세로로만 더 줄면
+               (scale.y < scale.x) 그림 위 글자·판에 세로로 이만큼 되키운다(CombustionPage.css 맨 아래).
+               1.5에서 멈춘다 — 그 이상은 판이 원래 칸을 넘친다. PC처럼 세로가 넉넉하면 1(그대로). */
+            '--cb-fy': scale.x && scale.y ? Math.min(Math.max(scale.x / scale.y, 1), FY_MAX) : 1,
             ...styleVars,
           }}
         >
