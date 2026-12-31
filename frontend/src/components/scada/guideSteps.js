@@ -48,6 +48,14 @@ const ENG_BASIC_TAB = {
   check: '.eng-section--operation',
 };
 
+/* 엔지니어링 버너제어 5~7존 탭 — 속도비 판이 이 탭에만 있다. 다른 단계로 가면 기본 설정 탭으로
+   돌려놓는다(close) — 설명서 나머지가 기본 설정 탭을 짚는다 */
+const ENG_BURNER_B_TAB = {
+  trigger: '.eng-tab[data-tab="burnerB"]',
+  check: '.eng-speed-panel',
+  close: '.eng-tab[data-tab="basic"]',
+};
+
 const GUIDE_STEPS = {
   drive: [
     { id: 'intro' },
@@ -234,6 +242,8 @@ const GUIDE_STEPS = {
     { id: 'operation', target: '.eng-section--operation', opens: ENG_BASIC_TAB },
     { id: 'hold', target: '.eng-rows--operation > .eng-row:nth-child(1)', opens: ENG_BASIC_TAB },
     { id: 'session', target: '.eng-rows--operation > .eng-row:nth-child(2)', opens: ENG_BASIC_TAB },
+    // 버너제어 5~7존 탭의 넷째 칸 — 탭을 넘겨 짚고, 다음 단계로 가면 기본 설정 탭으로 돌아온다
+    { id: 'speedRatio', target: '.eng-speed-panel', opens: ENG_BURNER_B_TAB },
     { id: 'end' },
   ],
 };

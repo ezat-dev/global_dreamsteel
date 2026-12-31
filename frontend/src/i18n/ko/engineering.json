@@ -22,6 +22,12 @@
     "secBurners": "버너 수 (개)",
     "unitBurners": "개"
   },
+  "speedRatio": {
+    "title": "속도비",
+    "charge": "입구 테이블 속도비",
+    "main": "메인 테이블 속도비",
+    "discharge": "출구 테이블 속도비"
+  },
   "section": {
     "drive": "구동부 설정",
     "autoTime": "구동부 자동운전 시간 설정",

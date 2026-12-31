@@ -138,8 +138,16 @@ public class ScadaServiceImpl implements ScadaService {
         /*
          * {f}/{n}/{v} 자리에 인수가 순서대로 들어가고 URL 인코딩도 RestTemplate이 처리한다 —
          * 태그 이름을 직접 문자열로 붙이면 특수문자가 들어갔을 때 깨진다.
+         *
+         * 실수 태그(realTag)는 C#의 다른 주소로 간다 — 테이블(real_folders_tags)이 따로이고, 워드 두 개를
+         * IEEE 754 실수로 바꿔 쓴다. 응답 모양(success/address/error)은 정수 쪽과 같다.
+         * C#은 실수 쓰기를 서버 PC에서 온 요청만 받는데(RealTagWriteGuard), 이 자바가 같은 PC에서
+         * localhost로 부르므로 통과한다 — 태블릿이 C#을 직접 부르면 막힌다.
          */
-        String url = plcApiBaseUrl + "/api/foldertag/write/by-name"
+        String url = plcApiBaseUrl
+                + (Boolean.TRUE.equals(scadaUser.getRealTag())
+                        ? "/api/admin/realtags/write/by-name"
+                        : "/api/foldertag/write/by-name")
                 + "?folderId={f}&name={n}&value={v}";
 
         /*

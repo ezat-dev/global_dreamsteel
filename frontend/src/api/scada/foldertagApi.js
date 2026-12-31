@@ -169,3 +169,27 @@ export function writeTag(folderId, name, value, log = true, logValue) {
       return body;
     });
 }
+
+/**
+ * 실수 태그(real_folders_tags)에 값을 쓴다 — 2026-12-31 추가(엔지니어링 속도비).
+ *
+ * writeTag와 같은 자바 경로(로그인 확인·scada_log 기록)를 타고, realTag 표시만 붙인다 —
+ * 자바가 C#의 실수 쓰기 주소로 보내고 C#이 워드 두 개로 나눠 쓴다. 그래서 소수 칸이어도
+ * ×10 정수로 바꾸지 않고 넣은 값(12.5)을 그대로 보낸다(로그에도 그 값이 남는다).
+ * 화면이 C#을 직접 부르지 않는 이유: C#은 실수 쓰기를 서버 PC에서 온 요청만 받는다.
+ */
+export function writeRealTag(folderId, name, value) {
+  return axiosInstance
+    .post('/api/scada/writeTag', {
+      folderId,
+      tagName: name,
+      sendValue: String(value),
+      writeLog: true,
+      realTag: true,
+    })
+    .then((res) => {
+      const body = res.data ?? {};
+      if (!body.success) throw new Error(body.message || i18n.t('api.plcWriteFailed'));
+      return body;
+    });
+}

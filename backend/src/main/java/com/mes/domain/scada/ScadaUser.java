@@ -36,6 +36,8 @@ public class ScadaUser {
     private String folderId;
     private String tagName;
     private Boolean writeLog;
+    /** writeTag 요청 전용 — true면 실수 태그(ez_scada.real_folders_tags)에 쓴다. 값은 소수 그대로(12.5) */
+    private Boolean realTag;
     private Boolean writeSuccess;
     private String failReason;
     private String authEngineering;

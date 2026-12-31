@@ -22,6 +22,12 @@
     "secBurners": "burners",
     "unitBurners": "pcs"
   },
+  "speedRatio": {
+    "title": "Speed Ratio",
+    "charge": "Charge TABLE speed ratio",
+    "main": "MAIN TABLE speed ratio",
+    "discharge": "Discharge TABLE speed ratio"
+  },
   "section": {
     "drive": "Drive Settings",
     "autoTime": "Drive Auto-Run TIME Settings",

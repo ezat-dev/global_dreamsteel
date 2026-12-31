@@ -858,7 +858,7 @@
       "title": "Engineering screen at a glance",
       "body": [
         "Change equipment settings and how the screens are operated. Use the tabs at the top to switch between General and Burner Control (zones 1–4, 5–7).",
-        "This guide covers the Drive Auto-Run TIME Settings panel, Burner Control Settings and the Operation Settings panel on the General tab.",
+        "This guide covers the Drive Auto-Run TIME Settings panel, Burner Control Settings and the Operation Settings panel on the General tab, plus the Speed Ratio panel on the Burner Control 5–7 tab.",
         "Without control permission, 'View only' appears next to the title and inputs are locked."
       ]
     },
@@ -896,6 +896,13 @@
       "body": [
         "Once this time has passed since login, the screen returns to the login page and the user must log in again.",
         "Enter minutes. 0 means unlimited; the maximum is 1440 min (24 h)."
+      ]
+    },
+    "speedRatio": {
+      "title": "Speed Ratio",
+      "body": [
+        "The bottom-right panel of the Burner Control 5–7 tab. Sets the speed ratio of the Charge, MAIN and Discharge TABLEs.",
+        "Tap a box to open the number pad; you can enter up to one decimal place. The value is applied right away."
       ]
     },
     "end": {

@@ -113,11 +113,12 @@ const BURNER_MODES = [
 /* 온도 보정 판(1~7존·예열대·냉각대 PV / PV보정)은 2026-11-18 사용자 지시로 지웠다 —
    한동안 CSS로 숨겨 둔 채였다. */
 
-/* 화면 위 탭. 글자는 사전의 tab.<key>. 버너제어 탭은 놓을 존(zones)만 다르다. */
+/* 화면 위 탭. 글자는 사전의 tab.<key>. 버너제어 탭은 놓을 존(zones)만 다르다.
+   5~7존 탭은 존 판이 셋이라 비는 넷째 칸에 속도비 판을 놓는다(speedRatio, 2026-12-31). */
 const TABS = [
   { key: 'basic' },
   { key: 'burnerA', zones: [1, 2, 3, 4] },
-  { key: 'burnerB', zones: [5, 6, 7] },
+  { key: 'burnerB', zones: [5, 6, 7], speedRatio: true },
 ];
 
 export default function EngineeringPage() {
@@ -367,7 +368,10 @@ export default function EngineeringPage() {
         ))}
       </div>
 
-      {tab !== 'basic' && <EngBurnerSettings zones={TABS.find((tb) => tb.key === tab).zones} />}
+      {tab !== 'basic' && (() => {
+        const tb = TABS.find((x) => x.key === tab);
+        return <EngBurnerSettings zones={tb.zones} speedRatio={Boolean(tb.speedRatio)} />;
+      })()}
 
       {tab === 'basic' && (
       <>
